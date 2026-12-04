@@ -1,0 +1,176 @@
+##gff-version 3
+##source-version geneious 2027.0.2
+##sequence-region	PX236816	1	13305
+PX236816	Geneious	source	1	13305	.	+	.	Name=source Wobbly possum disease virus
+PX236816	Geneious	CDS	657	6656	.	+	0	Name=replicase polyprotein 1a CDS
+PX236816	Geneious	CDS	6752	10864	.	+	0	Name=replicase polyprotein 1ab CDS
+PX236816	Geneious	CDS	10723	11343	.	+	0	Name=glycoprotein 2 CDS
+PX236816	Geneious	CDS	11205	11855	.	+	0	Name=glycoprotein 3 CDS
+PX236816	Geneious	CDS	11738	12517	.	+	0	Name=glycoprotein 4 CDS
+PX236816	Geneious	CDS	12406	12996	.	+	0	Name=membrane protein CDS
+PX236816	Geneious	CDS	12827	13207	.	+	0	Name=nucleocapsid protein CDS
+##sequence-region	PX236815	1	13306
+PX236815	Geneious	source	1	13306	.	+	.	Name=source Wobbly possum disease virus
+PX236815	Geneious	CDS	650	6649	.	+	0	Name=replicase polyprotein 1a CDS
+PX236815	Geneious	CDS	6691	10860	.	+	0	Name=replicase polyprotein 1ab CDS
+PX236815	Geneious	CDS	11201	11851	.	+	0	Name=glycoprotein 2 CDS
+PX236815	Geneious	CDS	11734	12519	.	+	0	Name=glycoprotein 3 CDS
+PX236815	Geneious	CDS	12456	12998	.	+	0	Name=glycoprotein 4 CDS
+PX236815	Geneious	CDS	12829	13209	.	+	0	Name=nucleocapsid protein CDS
+##sequence-region	NC_026811	1	12917
+NC_026811	Geneious	source	1	12917	.	+	.	Name=source Wobbly possum disease virus
+NC_026811	Geneious	five_prime_UTR	1	245	.	+	.	
+NC_026811	Geneious	gene	246	10453	.	+	.	
+NC_026811	Geneious	CDS	246	6218	.	+	0	Name=replicase polyprotein 1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194995.9
+NC_026811	Geneious	CDS	6218	10453	.	+	0	Name=replicase polyprotein 1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194995.9
+NC_026811	Geneious	gene	246	6242	.	+	.	
+NC_026811	Geneious	CDS	246	6242	.	+	0	Name=replicase polyprotein 1a CDS
+NC_026811	Geneious	misc_feature	6212	6218	.	+	.	Name=ribosomal slippage site
+NC_026811	Geneious	gene	10309	10932	.	+	.	
+NC_026811	Geneious	CDS	10309	10932	.	+	0	Name=glycoprotein 2 CDS
+NC_026811	Geneious	gene	10553	10690	.	+	.	
+NC_026811	Geneious	CDS	10553	10690	.	+	0	Name=envelope protein CDS
+NC_026811	Geneious	gene	10794	11447	.	+	.	
+NC_026811	Geneious	CDS	10794	11447	.	+	0	Name=glycoprotein 3 CDS
+NC_026811	Geneious	gene	11330	11581	.	+	.	
+NC_026811	Geneious	CDS	11330	11581	.	+	0	Name=glycoprotein 4 CDS
+NC_026811	Geneious	gene	11578	12114	.	+	.	
+NC_026811	Geneious	CDS	11578	12114	.	+	0	Name=glycoprotein 5 CDS
+NC_026811	Geneious	gene	11603	11839	.	+	.	
+NC_026811	Geneious	CDS	11603	11839	.	+	0	Name=glycoprotein 5a CDS
+NC_026811	Geneious	gene	12051	12593	.	+	.	
+NC_026811	Geneious	CDS	12051	12593	.	+	0	Name=membrane protein CDS
+NC_026811	Geneious	gene	12424	12804	.	+	.	
+NC_026811	Geneious	CDS	12424	12804	.	+	0	Name=nucleocapsid protein CDS
+NC_026811	Geneious	three_prime_UTR	12805	12901	.	+	.	
+NC_026811	Geneious	polyA_site	12902	12902	.	.	.	Name=polyA site
+##sequence-region	JN116253	1	12917
+JN116253	Geneious	source	1	12917	.	+	.	Name=source Wobbly possum disease virus
+JN116253	Geneious	five_prime_UTR	1	245	.	+	.	
+JN116253	Geneious	CDS	246	6218	.	+	0	Name=replicase polyprotein 1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194995.10
+JN116253	Geneious	CDS	6218	10453	.	+	0	Name=replicase polyprotein 1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194995.10
+JN116253	Geneious	CDS	246	6242	.	+	0	Name=replicase polyprotein 1a CDS
+JN116253	Geneious	misc_feature	6212	6218	.	+	.	Name=ribosomal slippage site
+JN116253	Geneious	CDS	10309	10932	.	+	0	Name=glycoprotein 2 CDS
+JN116253	Geneious	CDS	10553	10690	.	+	0	Name=envelope protein CDS
+JN116253	Geneious	CDS	10794	11447	.	+	0	Name=glycoprotein 3 CDS
+JN116253	Geneious	CDS	11330	11581	.	+	0	Name=glycoprotein 4 CDS
+JN116253	Geneious	CDS	11578	12114	.	+	0	Name=glycoprotein 5 CDS
+JN116253	Geneious	CDS	11603	11839	.	+	0	Name=glycoprotein 5a CDS
+JN116253	Geneious	CDS	12051	12593	.	+	0	Name=membrane protein CDS
+JN116253	Geneious	CDS	12424	12804	.	+	0	Name=nucleocapsid protein CDS
+JN116253	Geneious	three_prime_UTR	12805	12901	.	+	.	
+JN116253	Geneious	polyA_site	12902	12902	.	.	.	Name=polyA site
+##sequence-region	MN508188	1	13302
+MN508188	Geneious	source	1	13302	.	+	.	Name=source Wobbly possum disease virus
+MN508188	Geneious	five_prime_UTR	1	647	.	+	.	
+MN508188	Geneious	gene	648	10852	.	+	.	Name=RdRP1ab gene
+MN508188	Geneious	CDS	648	6617	.	+	0	Name=RdRP1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194996.11
+MN508188	Geneious	CDS	6617	10852	.	+	0	Name=RdRP1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194996.11
+MN508188	Geneious	gene	648	6641	.	+	.	Name=RdRp1a gene
+MN508188	Geneious	CDS	648	6641	.	+	0	Name=RdRp1a CDS
+MN508188	Geneious	gene	10708	11334	.	+	.	Name=GP2 gene
+MN508188	Geneious	CDS	10708	11334	.	+	0	Name=GP2 CDS
+MN508188	Geneious	gene	11196	11846	.	+	.	Name=GP3 gene
+MN508188	Geneious	CDS	11196	11846	.	+	0	Name=GP3 CDS
+MN508188	Geneious	gene	11729	12514	.	+	.	Name=GP4 gene
+MN508188	Geneious	CDS	11729	12514	.	+	0	Name=GP4 CDS
+MN508188	Geneious	gene	12451	12993	.	+	.	Name=M gene
+MN508188	Geneious	CDS	12451	12993	.	+	0	Name=M CDS
+MN508188	Geneious	gene	12824	13204	.	+	.	Name=N gene
+MN508188	Geneious	CDS	12824	13204	.	+	0	Name=N CDS
+MN508188	Geneious	three_prime_UTR	13205	13302	.	+	.	
+##sequence-region	MN508191	1	13302
+MN508191	Geneious	source	1	13302	.	+	.	Name=source Wobbly possum disease virus
+MN508191	Geneious	five_prime_UTR	1	647	.	+	.	
+MN508191	Geneious	gene	648	10852	.	+	.	Name=RdRp1ab gene
+MN508191	Geneious	CDS	648	6617	.	+	0	Name=RdRp1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194997.12
+MN508191	Geneious	CDS	6617	10852	.	+	0	Name=RdRp1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194997.12
+MN508191	Geneious	gene	648	6641	.	+	.	Name=RdRp1a gene
+MN508191	Geneious	CDS	648	6641	.	+	0	Name=RdRp1a CDS
+MN508191	Geneious	gene	10708	11334	.	+	.	Name=GP2 gene
+MN508191	Geneious	CDS	10708	11334	.	+	0	Name=GP2 CDS
+MN508191	Geneious	gene	11196	11846	.	+	.	Name=GP3 gene
+MN508191	Geneious	CDS	11196	11846	.	+	0	Name=GP3 CDS
+MN508191	Geneious	gene	11729	12514	.	+	.	Name=GP4 gene
+MN508191	Geneious	CDS	11729	12514	.	+	0	Name=GP4 CDS
+MN508191	Geneious	gene	12451	12993	.	+	.	Name=M gene
+MN508191	Geneious	CDS	12451	12993	.	+	0	Name=M CDS
+MN508191	Geneious	gene	12824	13204	.	+	.	Name=N gene
+MN508191	Geneious	CDS	12824	13204	.	+	0	Name=N CDS
+MN508191	Geneious	three_prime_UTR	13205	13302	.	+	.	
+##sequence-region	MN508189	1	13309
+MN508189	Geneious	source	1	13309	.	+	.	Name=source Wobbly possum disease virus
+MN508189	Geneious	five_prime_UTR	1	651	.	+	.	
+MN508189	Geneious	gene	652	10856	.	+	.	Name=RdRP1ab gene
+MN508189	Geneious	CDS	652	6621	.	+	0	Name=RdRP1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194997.13
+MN508189	Geneious	CDS	6621	10856	.	+	0	Name=RdRP1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194997.13
+MN508189	Geneious	gene	652	6645	.	+	.	Name=RdRP1a gene
+MN508189	Geneious	CDS	652	6645	.	+	0	Name=RdRP1a CDS
+MN508189	Geneious	gene	10712	11341	.	+	.	Name=GP2 gene
+MN508189	Geneious	CDS	10712	11341	.	+	0	Name=GP2 CDS
+MN508189	Geneious	gene	11203	11853	.	+	.	Name=GP3 gene
+MN508189	Geneious	CDS	11203	11853	.	+	0	Name=GP3 CDS
+MN508189	Geneious	gene	11736	12521	.	+	.	Name=GP4 gene
+MN508189	Geneious	CDS	11736	12521	.	+	0	Name=GP4 CDS
+MN508189	Geneious	gene	12458	13000	.	+	.	Name=M gene
+MN508189	Geneious	CDS	12458	13000	.	+	0	Name=M CDS
+MN508189	Geneious	gene	12831	13211	.	+	.	Name=N gene
+MN508189	Geneious	CDS	12831	13211	.	+	0	Name=N CDS
+MN508189	Geneious	three_prime_UTR	13212	13309	.	+	.	
+##sequence-region	MN508190	1	13336
+MN508190	Geneious	source	1	13336	.	+	.	Name=source Wobbly possum disease virus
+MN508190	Geneious	five_prime_UTR	1	649	.	+	.	
+MN508190	Geneious	gene	650	10899	.	+	.	Name=RdRp1ab gene
+MN508190	Geneious	CDS	650	6664	.	+	0	Name=RdRp1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194998.14
+MN508190	Geneious	CDS	6664	10899	.	+	0	Name=RdRp1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194998.14
+MN508190	Geneious	gene	650	6688	.	+	.	Name=RdRP1a gene
+MN508190	Geneious	CDS	650	6688	.	+	0	Name=RdRP1a CDS
+MN508190	Geneious	gene	10755	11372	.	+	.	Name=GP2 gene
+MN508190	Geneious	CDS	10755	11372	.	+	0	Name=GP2 CDS
+MN508190	Geneious	gene	11234	11884	.	+	.	Name=GP3 gene
+MN508190	Geneious	CDS	11234	11884	.	+	0	Name=GP3 CDS
+MN508190	Geneious	gene	11767	12546	.	+	.	Name=GP4 gene
+MN508190	Geneious	CDS	11767	12546	.	+	0	Name=GP4 CDS
+MN508190	Geneious	gene	12483	13025	.	+	.	Name=M gene
+MN508190	Geneious	CDS	12483	13025	.	+	0	Name=M CDS
+MN508190	Geneious	gene	12856	13236	.	+	.	Name=N gene
+MN508190	Geneious	CDS	12856	13236	.	+	0	Name=N CDS
+MN508190	Geneious	three_prime_UTR	13237	13336	.	+	.	
+##sequence-region	MN508192	1	13339
+MN508192	Geneious	source	1	13339	.	+	.	Name=source Wobbly possum disease virus
+MN508192	Geneious	five_prime_UTR	1	649	.	+	.	
+MN508192	Geneious	gene	650	10899	.	+	.	Name=RdRp1ab gene
+MN508192	Geneious	CDS	650	6664	.	+	0	Name=RdRp1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194998.15
+MN508192	Geneious	CDS	6664	10899	.	+	0	Name=RdRp1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194998.15
+MN508192	Geneious	gene	650	6688	.	+	.	Name=RdRp1a gene
+MN508192	Geneious	CDS	650	6688	.	+	0	Name=RdRp1a CDS
+MN508192	Geneious	gene	10755	11375	.	+	.	Name=GP2 gene
+MN508192	Geneious	CDS	10755	11375	.	+	0	Name=GP2 CDS
+MN508192	Geneious	gene	11237	11887	.	+	.	Name=GP3 gene
+MN508192	Geneious	CDS	11237	11887	.	+	0	Name=GP3 CDS
+MN508192	Geneious	gene	11770	12549	.	+	.	Name=GP4 gene
+MN508192	Geneious	CDS	11770	12549	.	+	0	Name=GP4 CDS
+MN508192	Geneious	gene	12486	13028	.	+	.	Name=M gene
+MN508192	Geneious	CDS	12486	13028	.	+	0	Name=M CDS
+MN508192	Geneious	gene	12859	13239	.	+	.	Name=N gene
+MN508192	Geneious	CDS	12859	13239	.	+	0	Name=N CDS
+MN508192	Geneious	three_prime_UTR	13240	13339	.	+	.	
+##sequence-region	MN635448	1	12488
+MN635448	Geneious	source	1	12488	.	+	.	Name=source Kappaarterivirus wobum
+MN635448	Geneious	CDS	1	5810	.	+	2	Name=polyprotein 1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194999.16
+MN635448	Geneious	CDS	5810	10045	.	+	2	Name=polyprotein 1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194999.16
+MN635448	Geneious	CDS	1	5834	.	+	2	Name=polyprotein 1a CDS
+MN635448	Geneious	CDS	9901	10527	.	+	0	Name=glycoprotein 2 CDS
+MN635448	Geneious	CDS	10389	11039	.	+	0	Name=glycoprotein 3 CDS
+MN635448	Geneious	CDS	10922	11707	.	+	0	Name=glycoprotein 4 CDS
+MN635448	Geneious	CDS	11644	12186	.	+	0	Name=membrane protein CDS
+##sequence-region	MN635447	1	12639
+MN635447	Geneious	source	1	12639	.	+	.	Name=source Kappaarterivirus wobum
+MN635447	Geneious	CDS	17	6034	.	+	0	Name=polyprotein 1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194999.17
+MN635447	Geneious	CDS	6034	10269	.	+	0	Name=polyprotein 1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194999.17
+MN635447	Geneious	CDS	17	6058	.	+	0	Name=polyprotein 1a CDS
+MN635447	Geneious	CDS	10125	10751	.	+	0	Name=glycoprotein 2 CDS
+MN635447	Geneious	CDS	10613	11263	.	+	0	Name=glycoprotein 3 CDS
+MN635447	Geneious	CDS	11146	11931	.	+	0	Name=glycoprotein 4 CDS
+MN635447	Geneious	CDS	11868	12410	.	+	0	Name=membrane protein CDS

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Smart-Align in your research, please cite this software."
+type: software
+title: "Smart-Align: Codon-Aware Partitioned Viral Genome Multiple Sequence Aligner"
+version: "0.1.0"
+license: GPL-3.0
+repository-code: "https://github.com/jsede/smart-align"
+url: "https://github.com/jsede/smart-align"
+authors:
+  - family-names: "Eden"
+    given-names: "John-Sebastian"
+    affiliation: "The Westmead Institute for Medical Research / The University of Sydney"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+keywords:
+  - viral genomics
+  - multiple sequence alignment
+  - codon-aware alignment
+  - bioinformatics
+  - phylogenetics

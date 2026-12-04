@@ -1,0 +1,140 @@
+##gff-version 3
+##source-version geneious 2027.0.2
+##sequence-region	OK067319	1	29122
+OK067319	Geneious	source	1	29122	.	+	.	Name=source Pteropus rufus nobecovirus
+OK067319	Geneious	gene	192	12707	.	+	.	Name=ORF1a gene
+OK067319	Geneious	CDS	192	12707	.	+	0	Name=ORF1a CDS
+OK067319	Geneious	gene	12708	20749	.	+	.	Name=ORF1b gene
+OK067319	Geneious	CDS	12708	20749	.	+	2	Name=ORF1b CDS
+OK067319	Geneious	gene	20742	24602	.	+	.	Name=S gene
+OK067319	Geneious	CDS	20742	24602	.	+	0	Name=S CDS
+OK067319	Geneious	gene	24602	25240	.	+	.	Name=NS3 gene
+OK067319	Geneious	CDS	24602	25240	.	+	0	Name=NS3 CDS
+OK067319	Geneious	gene	25249	25482	.	+	.	Name=E gene
+OK067319	Geneious	CDS	25249	25482	.	+	0	Name=E CDS
+OK067319	Geneious	gene	25472	26137	.	+	.	Name=M gene
+OK067319	Geneious	CDS	25472	26137	.	+	0	Name=M CDS
+OK067319	Geneious	gene	26182	27483	.	+	.	Name=N gene
+OK067319	Geneious	CDS	26182	27483	.	+	0	Name=N CDS
+OK067319	Geneious	gene	27657	28451	.	+	.	Name=NS7a gene
+OK067319	Geneious	CDS	27657	28451	.	+	0	Name=NS7a CDS
+OK067319	Geneious	gene	28454	28891	.	+	.	Name=NS7b gene
+OK067319	Geneious	CDS	28454	28891	.	+	0	Name=NS7b CDS
+##sequence-region	PV683367	1	28998
+PV683367	Geneious	source	1	28998	.	+	.	Name=source Betacoronavirus sp.
+PV683367	Geneious	CDS	183	12671	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194968.0
+PV683367	Geneious	CDS	12671	20737	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194968.0
+PV683367	Geneious	CDS	183	12695	.	+	0	Name=ORF1a CDS
+PV683367	Geneious	gap	7868	7967	.	+	.	
+PV683367	Geneious	gap	12305	12475	.	+	.	
+PV683367	Geneious	CDS	20730	24587	.	+	0	Name=spike glycoprotein CDS
+PV683367	Geneious	CDS	24587	25225	.	+	0	Name=nonstructural protein 3 CDS
+PV683367	Geneious	CDS	25235	25477	.	+	0	Name=small membrane protein CDS
+PV683367	Geneious	CDS	25458	26114	.	+	0	Name=membrane glycoprotein CDS
+PV683367	Geneious	CDS	26159	27460	.	+	0	Name=nucleocapsid phosphoprotein CDS
+PV683367	Geneious	gap	27546	27676	.	+	.	
+PV683367	Geneious	CDS	27690	28334	.	+	0	Name=nonstructural protein 7a CDS
+PV683367	Geneious	CDS	28336	28773	.	+	0	Name=nonstructural protein 7b CDS
+##sequence-region	PV683361	1	29120
+PV683361	Geneious	source	1	29120	.	+	.	Name=source Betacoronavirus sp.
+PV683361	Geneious	CDS	150	12608	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194969.1
+PV683361	Geneious	CDS	12608	20674	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194969.1
+PV683361	Geneious	CDS	150	12632	.	+	0	Name=ORF1a CDS
+PV683361	Geneious	CDS	20667	24524	.	+	0	Name=spike glycoprotein CDS
+PV683361	Geneious	CDS	24524	25162	.	+	0	Name=nonstructural protein 3 CDS
+PV683361	Geneious	CDS	25172	25414	.	+	0	Name=small membrane protein CDS
+PV683361	Geneious	CDS	25395	26051	.	+	0	Name=membrane glycoprotein CDS
+PV683361	Geneious	CDS	26097	27392	.	+	0	Name=nucleocapsid phosphoprotein CDS
+PV683361	Geneious	CDS	27649	28446	.	+	0	Name=nonstructural protein 7a CDS
+PV683361	Geneious	CDS	28457	28894	.	+	0	Name=nonstructural protein 7b CDS
+##sequence-region	PV683362	1	29089
+PV683362	Geneious	source	1	29089	.	+	.	Name=source Betacoronavirus sp.
+PV683362	Geneious	CDS	125	12583	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194971.2
+PV683362	Geneious	CDS	12583	20649	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194971.2
+PV683362	Geneious	CDS	125	12607	.	+	0	Name=ORF1a CDS
+PV683362	Geneious	gap	17663	17847	.	+	.	
+PV683362	Geneious	CDS	20642	24493	.	+	0	Name=spike glycoprotein CDS
+PV683362	Geneious	CDS	24493	25131	.	+	0	Name=nonstructural protein 3 CDS
+PV683362	Geneious	CDS	25141	25383	.	+	0	Name=small membrane protein CDS
+PV683362	Geneious	CDS	25364	26020	.	+	0	Name=membrane glycoprotein CDS
+PV683362	Geneious	CDS	26066	27361	.	+	0	Name=nucleocapsid phosphoprotein CDS
+PV683362	Geneious	CDS	27618	28415	.	+	0	Name=nonstructural protein 7a CDS
+PV683362	Geneious	CDS	28426	28863	.	+	0	Name=nonstructural protein 7b CDS
+##sequence-region	PV683366	1	29759
+PV683366	Geneious	source	1	29759	.	+	.	Name=source Betacoronavirus sp.
+PV683366	Geneious	CDS	148	12606	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194972.3
+PV683366	Geneious	CDS	12606	20672	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194972.3
+PV683366	Geneious	CDS	148	12630	.	+	0	Name=ORF1a CDS
+PV683366	Geneious	CDS	20665	24579	.	+	0	Name=spike glycoprotein CDS
+PV683366	Geneious	CDS	24579	25217	.	+	0	Name=nonstructural protein 3 CDS
+PV683366	Geneious	CDS	25227	25472	.	+	0	Name=small membrane protein CDS
+PV683366	Geneious	CDS	25450	26109	.	+	0	Name=membrane glycoprotein CDS
+PV683366	Geneious	CDS	26151	27461	.	+	0	Name=nucleocapsid phosphoprotein CDS
+PV683366	Geneious	CDS	27762	28559	.	+	0	Name=nonstructural protein 7a CDS
+PV683366	Geneious	CDS	28574	29143	.	+	0	Name=hypothetical protein CDS
+PV683366	Geneious	CDS	29164	29601	.	+	0	Name=nonstructural protein 7b CDS
+##sequence-region	PV683365	1	29733
+PV683365	Geneious	source	1	29733	.	+	.	Name=source Betacoronavirus sp.
+PV683365	Geneious	CDS	148	12606	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194973.4
+PV683365	Geneious	CDS	12606	20672	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194973.4
+PV683365	Geneious	CDS	148	12630	.	+	0	Name=ORF1a CDS
+PV683365	Geneious	CDS	20665	24579	.	+	0	Name=spike glycoprotein CDS
+PV683365	Geneious	CDS	24579	25217	.	+	0	Name=nonstructural protein 3 CDS
+PV683365	Geneious	CDS	25227	25472	.	+	0	Name=small membrane protein CDS
+PV683365	Geneious	CDS	25450	26109	.	+	0	Name=membrane glycoprotein CDS
+PV683365	Geneious	CDS	26151	27461	.	+	0	Name=nucleocapsid phosphoprotein CDS
+PV683365	Geneious	CDS	27762	28559	.	+	0	Name=nonstructural protein 7a CDS
+PV683365	Geneious	CDS	28574	29143	.	+	0	Name=hypothetical protein CDS
+PV683365	Geneious	CDS	29164	29601	.	+	0	Name=nonstructural protein 7b CDS
+##sequence-region	PV683359	1	29903
+PV683359	Geneious	source	1	29903	.	+	.	Name=source Betacoronavirus sp.
+PV683359	Geneious	CDS	148	12690	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194973.5
+PV683359	Geneious	CDS	12690	20756	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194973.5
+PV683359	Geneious	CDS	148	12714	.	+	0	Name=ORF1a CDS
+PV683359	Geneious	CDS	20749	24663	.	+	0	Name=spike glycoprotein CDS
+PV683359	Geneious	CDS	24663	25301	.	+	0	Name=nonstructural protein 3 CDS
+PV683359	Geneious	CDS	25311	25544	.	+	0	Name=small membrane protein CDS
+PV683359	Geneious	CDS	25537	26199	.	+	0	Name=membrane glycoprotein CDS
+PV683359	Geneious	CDS	26242	27546	.	+	0	Name=nucleocapsid phosphoprotein CDS
+PV683359	Geneious	CDS	27844	28641	.	+	0	Name=nonstructural protein 7a CDS
+PV683359	Geneious	CDS	28650	29228	.	+	0	Name=hypothetical protein CDS
+PV683359	Geneious	CDS	29240	29677	.	+	0	Name=nonstructural protein 7b CDS
+##sequence-region	PV683360	1	29903
+PV683360	Geneious	source	1	29903	.	+	.	Name=source Betacoronavirus sp.
+PV683360	Geneious	CDS	148	12690	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194974.6
+PV683360	Geneious	CDS	12690	20756	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194974.6
+PV683360	Geneious	CDS	148	12714	.	+	0	Name=ORF1a CDS
+PV683360	Geneious	CDS	20749	24663	.	+	0	Name=spike glycoprotein CDS
+PV683360	Geneious	CDS	24663	25301	.	+	0	Name=nonstructural protein 3 CDS
+PV683360	Geneious	CDS	25311	25544	.	+	0	Name=small membrane protein CDS
+PV683360	Geneious	CDS	25537	26199	.	+	0	Name=membrane glycoprotein CDS
+PV683360	Geneious	CDS	26242	27546	.	+	0	Name=nucleocapsid phosphoprotein CDS
+PV683360	Geneious	CDS	27844	28641	.	+	0	Name=nonstructural protein 7a CDS
+PV683360	Geneious	CDS	28650	29228	.	+	0	Name=hypothetical protein CDS
+PV683360	Geneious	CDS	29240	29677	.	+	0	Name=nonstructural protein 7b CDS
+##sequence-region	PV683363	1	29794
+PV683363	Geneious	source	1	29794	.	+	.	Name=source Betacoronavirus sp.
+PV683363	Geneious	CDS	147	12752	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194976.7
+PV683363	Geneious	CDS	12752	20818	.	+	0	Name=ORF1ab CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194976.7
+PV683363	Geneious	CDS	147	12776	.	+	0	Name=ORF1a CDS
+PV683363	Geneious	CDS	20811	24665	.	+	0	Name=spike glycoprotein CDS
+PV683363	Geneious	CDS	24665	25282	.	+	0	Name=nonstructural protein 3 CDS
+PV683363	Geneious	gap	25283	25421	.	+	.	
+PV683363	Geneious	CDS	25422	25555	.	+	2	Name=small membrane protein CDS
+PV683363	Geneious	CDS	25548	26201	.	+	0	Name=membrane glycoprotein CDS
+PV683363	Geneious	CDS	26258	27559	.	+	0	Name=nucleocapsid phosphoprotein CDS
+PV683363	Geneious	CDS	27829	28512	.	+	0	Name=nonstructural protein 7a CDS
+PV683363	Geneious	CDS	28518	29126	.	+	0	Name=hypothetical protein CDS
+PV683363	Geneious	CDS	29128	29565	.	+	0	Name=nonstructural protein 7b CDS
+##sequence-region	ON872523	1	29811
+ON872523	Geneious	source	1	29811	.	+	.	Name=source Bat faecal coronavirus
+ON872523	Geneious	CDS	191	12763	.	+	0	Name=ORF1ab polyprotein CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194977.8
+ON872523	Geneious	CDS	12763	20829	.	+	0	Name=ORF1ab polyprotein CDS;ID=U1/7WyktXqp0bDBOgubzbJgWUHE.1796353194977.8
+ON872523	Geneious	CDS	20822	24676	.	+	0	Name=spike protein CDS
+ON872523	Geneious	CDS	24676	25320	.	+	0	Name=NS3 CDS
+ON872523	Geneious	CDS	25330	25566	.	+	0	Name=envelope protein CDS
+ON872523	Geneious	CDS	25559	26215	.	+	0	Name=membrane protein CDS
+ON872523	Geneious	CDS	26272	27573	.	+	0	Name=nucleocapsid protein CDS
+ON872523	Geneious	CDS	27839	28522	.	+	0	Name=NS7a CDS
+ON872523	Geneious	CDS	28528	29136	.	+	0	Name=NS7b CDS
+ON872523	Geneious	CDS	29138	29575	.	+	0	Name=NS7c CDS
