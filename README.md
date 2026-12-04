@@ -1,7 +1,7 @@
 # Smart-Align: Codon-Aware Partitioned Viral Genome Multiple Sequence Aligner
 
 [![CI](https://github.com/jsede/smart-align/actions/workflows/ci.yml/badge.svg)](https://github.com/jsede/smart-align/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
 **Smart-Align** is a codon-aware, synteny-partitioned multiple sequence aligner engineered specifically for multi-gene viral genomes. It partitions viral cohorts into coding (`CDS`, `CDS_OVERLAP`) and non-coding (`5'UTR`, `INTERGENIC`, `3'UTR`) blocks, aligns coding blocks in their biological reading frames via amino acid translation and back-translation, and stitches the full-genome alignment together under a **100% lossless round-trip invariant**.
@@ -71,7 +71,7 @@ Smart-Align **orchestrates** MAFFT (and optionally `miniprot`, `FAMSA`, `MACSE`,
 ## Requirements & Installation
 
 ### 1. Required Prerequisites
-- **Python:** `>= 3.9` (pure Python standard library at runtime; zero required third-party Python runtime packages)
+- **Python:** `>= 3.10` (pure Python standard library at runtime; zero required third-party Python runtime packages)
 - **MAFFT (`>= 7.490` recommended/tested):** required on `PATH` (or passed via `--mafft-path`) for nucleotide/protein MSAs, pairwise liftover, and `--scale-mode` placement:
   ```bash
   # macOS (Homebrew)
@@ -479,7 +479,7 @@ mem_result = align_genomes(records=records, reference=records[2], threads=4)
 
 ## Development, Linting & Testing
 
-Continuous Integration (`.github/workflows/ci.yml`) runs across Python `3.9`–`3.12` on `ubuntu-latest` with `mafft` installed via `apt-get`, verifying a non-editable `pip install .` smoke test, `ruff`, and `pytest` across the full unit, regression, and end-to-end test suite:
+Continuous Integration (`.github/workflows/ci.yml`) runs across Python `3.10`–`3.13` on `ubuntu-latest` with `mafft` installed via `apt-get`, verifying a non-editable `pip install .` smoke test, `ruff`, and `pytest` across the full unit, regression, and end-to-end test suite:
 
 ```bash
 # Lint source and tests
