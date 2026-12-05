@@ -666,6 +666,7 @@ def write_per_gene_msas(
                 )
                 trunc_ok = (
                     (ov / flen) >= 0.5
+                    and (ov / seed_len) >= 0.35
                     and ov >= 30
                     and (
                         name_match
@@ -743,17 +744,25 @@ def write_per_gene_msas(
 
     # Map alignment block spans and per-record QC status
     block_spans: List[Tuple[int, int, str, str, Tuple[str, ...], Dict[str, Dict[str, Any]]]] = []
+    aligned_block_spans: List[Tuple[int, int, AlignedBlock]] = []
     aln_cursor = 0
     for b in result.blocks:
         c0 = aln_cursor
         c1 = c0 + b.aligned_length
         aln_cursor = c1
+        if b.aligned_length > 0:
+            aligned_block_spans.append((c0, c1, b))
         b_metrics = b.metrics or {}
         ov_genes = tuple(str(g) for g in (b_metrics.get("overlapping_genes") or ()) if str(g))
         if (b.block_type in ("CDS", "CDS_OVERLAP") or ov_genes) and b.aligned_length > 0:
             qc_map = b_metrics.get("qc_per_seq") or {}
             pri_g = str(b_metrics.get("priority_gene") or b_metrics.get("gene_name") or "")
             block_spans.append((c0, c1, b.block_type, pri_g, ov_genes, qc_map))
+
+    rec_uses_u_map: Dict[str, bool] = {
+        r.id: ("U" in r.seq.upper() and "T" not in r.seq.upper())
+        for r in result.records
+    }
 
     # Resolve clean canonical non-numeric-suffixed filenames when generic names collide
     initial_stems = [
@@ -960,6 +969,8 @@ def write_per_gene_msas(
                     q_info = qm.get(r.id)
                     if not q_info:
                         continue
+                    if f_r is not None and q_info.get("boundary_source") == "OWN_CDS_SPLIT":
+                        continue
                     cls_q = str(q_info.get("classification", ""))
                     istops_q = int(q_info.get("internal_stops", 0))
                     if cls_q in ("FRAMESHIFT_REPAIRED", "DEGRADED"):
@@ -1033,107 +1044,132 @@ def write_per_gene_msas(
                 )
             continue
 
-        active_rids = [r.id for r in result.records if gene_seqs.get(r.id)]
-        eff_seed_id = seed_rec.id if gene_seqs.get(seed_rec.id) else active_rids[0]
-        seed_gene_len = len(gene_seqs[eff_seed_id])
-        seed_reading_frame = seq_frames.get(eff_seed_id, 0)
-        gene_block = GenomeBlock(
-            name=raw_name,
-            block_type="CDS",
-            strand=1,
-            reading_frame=seed_reading_frame,
-            ref_start=0,
-            ref_end=seed_gene_len,
-            sequences=gene_seqs,
-            seq_frames=seq_frames,
-            metadata={"gene": raw_name, "boundary_info": binfo},
-        )
-        aln_blk = align_codon_block(
-            gene_block,
-            mafft_bin=mafft_bin,
-            genetic_code=genetic_code,
-            algorithm=algorithm,
-            threads=threads,
-            accuracy=accuracy,
-            protein_aligner=protein_aligner,
-            famsa_bin=famsa_bin,
-            scale_mode=scale_mode,
-            core_size=core_size,
-            core_ids=core_ids,
-        )
-        aln_qc = (aln_blk.metrics or {}).get("qc_per_seq") or {}
-        newly_defective: Dict[str, str] = {}
-        newly_absent: List[str] = []
-        if not include_defective_per_gene:
-            for r in result.records:
-                if not gene_seqs.get(r.id):
-                    continue
-                q_rec = aln_qc.get(r.id, {})
-                cls_a = str(q_rec.get("classification", ""))
-                istops_a = int(q_rec.get("internal_stops", 0))
-                if cls_a in ("FRAMESHIFT_REPAIRED", "DEGRADED", "PREMATURE_STOP"):
-                    newly_defective[r.id] = cls_a
-                elif strip_stops and istops_a >= 1:
-                    newly_defective[r.id] = "PREMATURE_STOP"
-                elif (
-                    is_overlapping_cluster
-                    and cl["members"].get(r.id) is None
-                    and bool(r.get_cds_features())
-                    and cls_a == "ABSENT"
-                ):
-                    newly_absent.append(r.id)
-        elif is_overlapping_cluster:
-            for r in result.records:
-                if (
-                    gene_seqs.get(r.id)
-                    and cl["members"].get(r.id) is None
-                    and bool(r.get_cds_features())
-                ):
-                    q_rec = aln_qc.get(r.id, {})
-                    cls_a = str(q_rec.get("classification", ""))
-                    if cls_a in ("ABSENT", "DEGRADED") or (
-                        cls_a == "PREMATURE_STOP" and int(q_rec.get("internal_stops", 0)) >= 1
-                    ):
-                        newly_absent.append(r.id)
+        def _try_direct_extract_single_block(
+            _is_ov: bool = is_overlapping_cluster,
+            _seed_subs: List[Tuple[int, int]] = seed_subs,
+            _seed_strand: int = seed_f.strand,
+            _gene_seqs: Dict[str, str] = gene_seqs,
+            _seq_frames: Dict[str, int] = seq_frames,
+        ) -> Optional[Tuple[Dict[str, str], int]]:
+            if _is_ov:
+                return None
+            matching_blks = [
+                (b0, b1, blk)
+                for b0, b1, blk in aligned_block_spans
+                if _interval_overlap_total(_seed_subs, [(b0, b1)]) > 0
+            ]
+            if len(matching_blks) != 1:
+                return None
+            _b0, _b1, src_blk = matching_blks[0]
+            if src_blk.block_type != "CDS" or src_blk.strand != _seed_strand or src_blk.aligned_length <= 0:
+                return None
+            src_metrics = src_blk.metrics or {}
+            if src_metrics.get("codon_fallback"):
+                return None
+            if include_defective_per_gene and (
+                src_metrics.get("case4_insertion_cols")
+                or src_metrics.get("frameshifted_sequences")
+                or src_metrics.get("degraded_sequences")
+                or src_metrics.get("premature_stop_sequences")
+            ):
+                return None
 
-        if newly_defective or newly_absent:
-            for rid_d, rsn_d in newly_defective.items():
-                excluded_map[rid_d] = rsn_d
-                gene_seqs[rid_d] = ""
-                seq_frames[rid_d] = 0
-                binfo.pop(rid_d, None)
-            for rid_a in newly_absent:
-                gene_seqs[rid_a] = ""
-                seq_frames[rid_a] = 0
-                binfo.pop(rid_a, None)
-            if not any(gene_seqs.values()):
-                for rid_ex, rsn_ex in sorted(excluded_map.items()):
-                    excluded_entries.append(
-                        {
-                            "gene": stem,
-                            "gene_name": raw_name,
-                            "record_id": rid_ex,
-                            "reason": rsn_ex,
-                            "cluster_skipped": True,
-                        }
-                    )
-                continue
+            pfx_c = int(src_metrics.get("prefix_cols", 0))
+            sfx_c = int(src_metrics.get("suffix_cols", 0))
+            b_end = max(pfx_c, src_blk.aligned_length - sfx_c)
+            raw_b_len = b_end - pfx_c
+            if raw_b_len <= 0:
+                return None
+            excl_rel: Set[int] = {
+                int(c) - pfx_c
+                for c in (src_metrics.get("case4_insertion_cols") or [])
+                if pfx_c <= int(c) < b_end
+            }
+            if strip_stops:
+                excl_rel |= {
+                    int(c) - pfx_c
+                    for c in (src_metrics.get("stop_cols") or [])
+                    if pfx_c <= int(c) < b_end
+                }
+            keep_cols_blk = [pfx_c + c for c in range(raw_b_len) if c not in excl_rel]
+            if not keep_cols_blk or (len(keep_cols_blk) % 3) != 0:
+                return None
+
+            src_qc = src_metrics.get("qc_per_seq") or {}
+            direct_seqs: Dict[str, str] = {}
+            out_len = len(keep_cols_blk)
+            for r_rec in result.records:
+                rid_r = r_rec.id
+                raw_nt_r = _gene_seqs.get(rid_r, "")
+                if not raw_nt_r:
+                    direct_seqs[rid_r] = "-" * out_len
+                    continue
+                b_aln_full = src_blk.aligned_seqs.get(rid_r, "")
+                if len(b_aln_full) != src_blk.aligned_length:
+                    return None
+                q_src = src_qc.get(rid_r, {})
+                cls_src = str(q_src.get("classification", ""))
+                if not include_defective_per_gene and (
+                    cls_src in ("FRAMESHIFT_REPAIRED", "DEGRADED", "PREMATURE_STOP", "ABSENT")
+                    or (strip_stops and int(q_src.get("internal_stops", 0)) >= 1)
+                ):
+                    return None
+                chosen_fr_b = int(q_src.get("chosen_frame", src_blk.reading_frame)) % 3
+                if (_seq_frames.get(rid_r, 0) % 3) != chosen_fr_b:
+                    return None
+
+                uses_u = rec_uses_u_map[rid_r]
+                b_ug = b_aln_full.replace("-", "")
+                if src_blk.strand == -1:
+                    b_ug = reverse_complement(b_ug, preserve_u=(uses_u or "U" in b_ug.upper()))
+                    if uses_u:
+                        b_ug = b_ug.replace("T", "U")
+                if b_ug != raw_nt_r:
+                    return None
+
+                exp_pfx_len = (3 - (_seq_frames.get(rid_r, 0) % 3)) % 3
+                if src_blk.strand == -1:
+                    bio_pfx_str = b_aln_full[b_end:].replace("-", "")
+                    bio_sfx_str = b_aln_full[:pfx_c].replace("-", "")
+                else:
+                    bio_pfx_str = b_aln_full[:pfx_c].replace("-", "")
+                    bio_sfx_str = b_aln_full[b_end:].replace("-", "")
+                if len(bio_pfx_str) != exp_pfx_len:
+                    return None
+                if len(bio_sfx_str) != ((len(raw_nt_r) - exp_pfx_len) % 3):
+                    return None
+
+                sl = "".join(b_aln_full[c] for c in keep_cols_blk)
+                if src_blk.strand == -1:
+                    sl = reverse_complement(sl, preserve_u=(uses_u or "U" in sl.upper()))
+                    if uses_u:
+                        sl = sl.replace("T", "U")
+                if any("-" in sl[pos : pos + 3] and sl[pos : pos + 3] != "---" for pos in range(0, out_len, 3)):
+                    return None
+                direct_seqs[rid_r] = sl
+            return direct_seqs, out_len
+
+        direct_extracted = _try_direct_extract_single_block()
+        if direct_extracted is not None:
+            body_seqs, body_len = direct_extracted
+        else:
             active_rids = [r.id for r in result.records if gene_seqs.get(r.id)]
             eff_seed_id = seed_rec.id if gene_seqs.get(seed_rec.id) else active_rids[0]
             seed_gene_len = len(gene_seqs[eff_seed_id])
             seed_reading_frame = seq_frames.get(eff_seed_id, 0)
+            gene_block = GenomeBlock(
+                name=raw_name,
+                block_type="CDS",
+                strand=1,
+                reading_frame=seed_reading_frame,
+                ref_start=0,
+                ref_end=seed_gene_len,
+                sequences=gene_seqs,
+                seq_frames=seq_frames,
+                metadata={"gene": raw_name, "boundary_info": binfo},
+            )
             aln_blk = align_codon_block(
-                GenomeBlock(
-                    name=raw_name,
-                    block_type="CDS",
-                    strand=1,
-                    reading_frame=seed_reading_frame,
-                    ref_start=0,
-                    ref_end=seed_gene_len,
-                    sequences=gene_seqs,
-                    seq_frames=seq_frames,
-                    metadata={"gene": raw_name, "boundary_info": binfo},
-                ),
+                gene_block,
                 mafft_bin=mafft_bin,
                 genetic_code=genetic_code,
                 algorithm=algorithm,
@@ -1145,37 +1181,121 @@ def write_per_gene_msas(
                 core_size=core_size,
                 core_ids=core_ids,
             )
+            aln_qc = (aln_blk.metrics or {}).get("qc_per_seq") or {}
+            newly_defective: Dict[str, str] = {}
+            newly_absent: List[str] = []
+            if not include_defective_per_gene:
+                for r in result.records:
+                    if not gene_seqs.get(r.id):
+                        continue
+                    q_rec = aln_qc.get(r.id, {})
+                    cls_a = str(q_rec.get("classification", ""))
+                    istops_a = int(q_rec.get("internal_stops", 0))
+                    if cls_a in ("FRAMESHIFT_REPAIRED", "DEGRADED", "PREMATURE_STOP"):
+                        newly_defective[r.id] = cls_a
+                    elif strip_stops and istops_a >= 1:
+                        newly_defective[r.id] = "PREMATURE_STOP"
+                    elif (
+                        is_overlapping_cluster
+                        and cl["members"].get(r.id) is None
+                        and bool(r.get_cds_features())
+                        and cls_a == "ABSENT"
+                    ):
+                        newly_absent.append(r.id)
+            elif is_overlapping_cluster:
+                for r in result.records:
+                    if (
+                        gene_seqs.get(r.id)
+                        and cl["members"].get(r.id) is None
+                        and bool(r.get_cds_features())
+                    ):
+                        q_rec = aln_qc.get(r.id, {})
+                        cls_a = str(q_rec.get("classification", ""))
+                        if cls_a in ("ABSENT", "DEGRADED") or (
+                            cls_a == "PREMATURE_STOP" and int(q_rec.get("internal_stops", 0)) >= 1
+                        ):
+                            newly_absent.append(r.id)
 
-        metrics = aln_blk.metrics or {}
-        pfx_cols = int(metrics.get("prefix_cols", 0))
-        sfx_cols = int(metrics.get("suffix_cols", 0))
-        body_end = max(pfx_cols, aln_blk.aligned_length - sfx_cols)
-        body_seqs = {
-            rid: aln_blk.aligned_seqs.get(rid, "-" * aln_blk.aligned_length)[pfx_cols:body_end]
-            for rid in [r.id for r in result.records]
-        }
-        body_len = body_end - pfx_cols
+            if newly_defective or newly_absent:
+                for rid_d, rsn_d in newly_defective.items():
+                    excluded_map[rid_d] = rsn_d
+                    gene_seqs[rid_d] = ""
+                    seq_frames[rid_d] = 0
+                    binfo.pop(rid_d, None)
+                for rid_a in newly_absent:
+                    gene_seqs[rid_a] = ""
+                    seq_frames[rid_a] = 0
+                    binfo.pop(rid_a, None)
+                if not any(gene_seqs.values()):
+                    for rid_ex, rsn_ex in sorted(excluded_map.items()):
+                        excluded_entries.append(
+                            {
+                                "gene": stem,
+                                "gene_name": raw_name,
+                                "record_id": rid_ex,
+                                "reason": rsn_ex,
+                                "cluster_skipped": True,
+                            }
+                        )
+                    continue
+                active_rids = [r.id for r in result.records if gene_seqs.get(r.id)]
+                eff_seed_id = seed_rec.id if gene_seqs.get(seed_rec.id) else active_rids[0]
+                seed_gene_len = len(gene_seqs[eff_seed_id])
+                seed_reading_frame = seq_frames.get(eff_seed_id, 0)
+                aln_blk = align_codon_block(
+                    GenomeBlock(
+                        name=raw_name,
+                        block_type="CDS",
+                        strand=1,
+                        reading_frame=seed_reading_frame,
+                        ref_start=0,
+                        ref_end=seed_gene_len,
+                        sequences=gene_seqs,
+                        seq_frames=seq_frames,
+                        metadata={"gene": raw_name, "boundary_info": binfo},
+                    ),
+                    mafft_bin=mafft_bin,
+                    genetic_code=genetic_code,
+                    algorithm=algorithm,
+                    threads=threads,
+                    accuracy=accuracy,
+                    protein_aligner=protein_aligner,
+                    famsa_bin=famsa_bin,
+                    scale_mode=scale_mode,
+                    core_size=core_size,
+                    core_ids=core_ids,
+                )
 
-        exclude_rel: Set[int] = {
-            int(c) - pfx_cols
-            for c in (metrics.get("case4_insertion_cols") or [])
-            if pfx_cols <= int(c) < body_end
-        }
-        if strip_stops and body_len > 0:
-            stop_cols = {
+            metrics = aln_blk.metrics or {}
+            pfx_cols = int(metrics.get("prefix_cols", 0))
+            sfx_cols = int(metrics.get("suffix_cols", 0))
+            body_end = max(pfx_cols, aln_blk.aligned_length - sfx_cols)
+            body_seqs = {
+                rid: aln_blk.aligned_seqs.get(rid, "-" * aln_blk.aligned_length)[pfx_cols:body_end]
+                for rid in [r.id for r in result.records]
+            }
+            body_len = body_end - pfx_cols
+
+            exclude_rel: Set[int] = {
                 int(c) - pfx_cols
-                for c in (metrics.get("stop_cols") or [])
+                for c in (metrics.get("case4_insertion_cols") or [])
                 if pfx_cols <= int(c) < body_end
             }
-            exclude_rel |= stop_cols
+            if strip_stops and body_len > 0:
+                stop_cols = {
+                    int(c) - pfx_cols
+                    for c in (metrics.get("stop_cols") or [])
+                    if pfx_cols <= int(c) < body_end
+                }
+                exclude_rel |= stop_cols
 
-        if exclude_rel and body_len > 0:
-            keep_cols = [c for c in range(body_len) if c not in exclude_rel]
-            body_seqs = {
-                rid: "".join(seq[c] for c in keep_cols)
-                for rid, seq in body_seqs.items()
-            }
-            body_len = len(keep_cols)
+            if exclude_rel and body_len > 0:
+                keep_cols = [c for c in range(body_len) if c not in exclude_rel]
+                body_seqs = {
+                    rid: "".join(seq[c] for c in keep_cols)
+                    for rid, seq in body_seqs.items()
+                }
+                body_len = len(keep_cols)
 
         if strip_stops and body_len > 0:
             # Strip trailing all-gap codon columns if any

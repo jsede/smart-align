@@ -870,10 +870,12 @@ def _check_record_exclusion_for_block(
         n_bases_blk = len(non_gap_set)
         if same_strand and n_bases_blk > 0:
             cov_items: List[Tuple[FeatureSpan, Set[int], float]] = []
-            for feat, fm, _ in same_strand:
+            ps_by_fid: Dict[int, List[Tuple[int, int, Dict[int, int]]]] = {}
+            for feat, fm, ps in same_strand:
                 cov_cols = non_gap_set & fm.keys()
                 frac = len(cov_cols) / n_bases_blk
                 cov_items.append((feat, cov_cols, frac))
+                ps_by_fid[id(feat)] = ps
 
             if b_type == "CDS_OVERLAP" and pri_gene:
                 cand_items = [
@@ -924,7 +926,40 @@ def _check_record_exclusion_for_block(
                             and min_ab > 0
                             and (ov_ab / min_ab) <= 0.30
                         ):
-                            return "SPLIT_GENE_DEGRADED"
+                            non_mod3_gaps: List[Tuple[int, int]] = []
+                            g_pos = c0
+                            while g_pos < c1:
+                                if aln_seq[g_pos] == "-":
+                                    gs_b = g_pos
+                                    while gs_b > 0 and aln_seq[gs_b - 1] == "-":
+                                        gs_b -= 1
+                                    ge_b = g_pos + 1
+                                    while ge_b < len(aln_seq) and aln_seq[ge_b] == "-":
+                                        ge_b += 1
+                                    if ((ge_b - gs_b) % 3) != 0:
+                                        non_mod3_gaps.append((gs_b, ge_b))
+                                    g_pos = ge_b
+                                else:
+                                    g_pos += 1
+                            if not non_mod3_gaps:
+                                return "SPLIT_GENE_DEGRADED"
+                            slen_b = sum(1 for ch in aln_seq if ch != "-")
+                            if any(
+                                not _feature_mod3_intact_strict(fp, ps_by_fid[id(fp)], slen_b)
+                                or not _feature_has_zero_internal_stops(
+                                    fp, ps_by_fid[id(fp)], aln_seq, slen_b
+                                )
+                                for fp in (part_covs[i][0], part_covs[j][0])
+                            ):
+                                return "SPLIT_GENE_DEGRADED"
+                            if len(non_mod3_gaps) == 1 and ov_ab > 0:
+                                gs0, ge0 = non_mod3_gaps[0]
+                                min_a, max_a = min(cov_a), max(cov_a)
+                                min_b, max_b = min(cov_b), max(cov_b)
+                                if (min_a < gs0 and ge0 - 1 < max_a) or (
+                                    min_b < gs0 and ge0 - 1 < max_b
+                                ):
+                                    return "SPLIT_GENE_DEGRADED"
     return None
 
 
@@ -1214,6 +1249,7 @@ def _audit_coding_block(
     circular: bool = False,
     qc_bsrc_by_bname: Optional[Dict[Tuple[str, str], str]] = None,
     qc_bsrc_by_ref_span: Optional[Dict[str, List[Tuple[int, int, str]]]] = None,
+    genetic_code: int = 1,
 ) -> Optional[Dict[str, Any]]:
     b_name = str(blk["block_name"])
     b_type = str(blk["block_type"])
@@ -1356,6 +1392,16 @@ def _audit_coding_block(
         same_strand = [item for item in overlapping_cds if item[0].strand == b_strand]
         pool = same_strand
         if not pool:
+            if (
+                b_type == "CDS_OVERLAP"
+                and has_pri_match_in_cohort
+                and overlapping_cds
+                and not any(
+                    _feat_matches_any_target(f_c, [pri_gene]) and (non_gap_set & fm_c.keys())
+                    for f_c, fm_c, _ in cds_list
+                )
+            ):
+                excluded_records[rid] = "DEGRADED"
             continue
 
         bsrc_r = ""
@@ -1476,17 +1522,41 @@ def _audit_coding_block(
                         else 1.0
                     )
                     anc_cov_of_anchor = anc_ov / max(1, len(anchor_seg_cols))
-                    is_unanchored_bsrc = (
-                        bsrc_r in ("LIFTOVER", "CODON_SNAPPED")
-                        if bsrc_r
-                        else (anc_jacc < 0.50 and anc_cov_of_anchor < 0.85)
-                    )
+                    if bsrc_r:
+                        is_unanchored_bsrc = bsrc_r in ("LIFTOVER", "CODON_SNAPPED")
+                    elif anc_jacc < 0.50 and anc_cov_of_anchor < 0.85 and cand_cols:
+                        # Without qc.tsv, only skip gap-free alternative-frame isoforms
+                        # (never mask frameshifted overlapping features containing non-mod-3 gaps).
+                        c_min_f, c_max_f = min(cand_cols), max(cand_cols)
+                        has_non_mod3_gap_in_f = False
+                        gf_pos = c_min_f
+                        while gf_pos <= c_max_f:
+                            if aln_seq[gf_pos] == "-":
+                                gs_f = gf_pos
+                                while gs_f > 0 and aln_seq[gs_f - 1] == "-":
+                                    gs_f -= 1
+                                ge_f = gf_pos + 1
+                                while ge_f < len(aln_seq) and aln_seq[ge_f] == "-":
+                                    ge_f += 1
+                                if ((ge_f - gs_f) % 3) != 0:
+                                    has_non_mod3_gap_in_f = True
+                                    break
+                                gf_pos = ge_f
+                            else:
+                                gf_pos += 1
+                        is_unanchored_bsrc = not has_non_mod3_gap_in_f
+                    else:
+                        is_unanchored_bsrc = False
                     feat_matches_blk = bool(
                         feat.gene_name and _bname_has_gene_token(b_name, feat.gene_name)
                     )
-                    if is_unanchored_bsrc and not feat_matches_blk:
-                        if frame_ratio < 0.50 or (anc_jacc < 0.50 and anc_cov_of_anchor < 0.85):
-                            continue
+                    if (
+                        is_unanchored_bsrc
+                        and not feat_matches_blk
+                        and shared_cols
+                        and frame_ratio < 0.50
+                    ):
+                        continue
                 rank_key: Tuple[Any, ...] = (round(anc_jacc, 6), name_bonus, best_ov)
             else:
                 rank_key = (name_bonus, best_ov)
@@ -1520,45 +1590,12 @@ def _audit_coding_block(
         c4_excluded = {rid for rid, st_val in excluded_records.items() if st_val in _C4_QC_STATUSES}
         non_excl_rids = [rid for rid in aln_seqs if rid not in excluded_records]
         if c4_excluded and non_excl_rids:
-            cand_c4_cols = [
-                ci
-                for ci in range(c_body_start, c_body_end)
-                if all(aln_seqs[rid][ci] == "-" for rid in non_excl_rids)
-                and any(aln_seqs[rid][ci] != "-" for rid in c4_excluded)
-            ]
-            if cand_c4_cols:
-                body_is_mod3 = ((c_body_end - c_body_start) % 3) == 0
-                c4_runs: List[Tuple[int, int]] = []
-                run_s = cand_c4_cols[0]
-                run_p = cand_c4_cols[0]
-                for ci_c4 in cand_c4_cols[1:]:
-                    if ci_c4 == run_p + 1:
-                        run_p = ci_c4
-                    else:
-                        c4_runs.append((run_s, run_p + 1))
-                        run_s = ci_c4
-                        run_p = ci_c4
-                c4_runs.append((run_s, run_p + 1))
-                for run_s, run_e in c4_runs:
-                    if body_is_mod3 and ((run_e - run_s) % 3) != 0:
-                        active_ex = [
-                            rid_e
-                            for rid_e in c4_excluded
-                            if any(aln_seqs[rid_e][ci_x] != "-" for ci_x in range(run_s, run_e))
-                        ]
-                        is_shifted_seam = False
-                        for adj_c in (run_s - 1, run_e):
-                            if c_body_start <= adj_c < c_body_end and any(
-                                aln_seqs[r_ne][adj_c] != "-" for r_ne in non_excl_rids
-                            ):
-                                if any(aln_seqs[rid_e][adj_c] == "-" for rid_e in active_ex):
-                                    is_shifted_seam = True
-                                    break
-                        if not is_shifted_seam:
-                            continue
-                    for ci_c4 in range(run_s, run_e):
-                        interior_c4_cols.add(ci_c4)
-                        colpos.pop(ci_c4, None)
+            for ci in range(c_body_start, c_body_end):
+                if all(aln_seqs[rid][ci] == "-" for rid in non_excl_rids) and any(
+                    aln_seqs[rid][ci] != "-" for rid in c4_excluded
+                ):
+                    interior_c4_cols.add(ci)
+                    colpos.pop(ci, None)
 
     body_cols = [
         ci for ci in range(c_body_start, c_body_end)
@@ -1948,6 +1985,85 @@ def _audit_coding_block(
                         ):
                             col_consistent[cg] = False
                             discordant_cols[cg].add(rid_e)
+
+    if (
+        b_type == "CDS"
+        and not qc_by_bname
+        and not qc_by_ref_span
+        and not qc_by_aln_span
+        and c1 > c0
+    ):
+        has_stop_free_pri_peer = False
+        partial_pri_cands: List[
+            Tuple[str, FeatureSpan, Dict[int, int], List[Tuple[int, int, Dict[int, int]]], str, int]
+        ] = []
+        for rid_s, (f_s, _fm_s, bm_s, ps_s) in matched_feat_by_rid.items():
+            if rid_s in excluded_records:
+                continue
+            has_name_match_s = bool(pri_gene) and (
+                _feature_matches_name(f_s, pri_gene)
+                or f_s.gene_name.lower() == pri_gene.lower()
+            )
+            if not has_name_match_s:
+                continue
+            aln_s = aln_seqs.get(rid_s, "")
+            seq_len_s = (
+                seq_len_by_id.get(rid_s, 0)
+                if seq_len_by_id
+                else len(aln_s.replace("-", ""))
+            )
+            if not _feature_per_seg_is_intact(f_s, ps_s, seq_len_s, circular=circular):
+                continue
+            if _feature_has_zero_internal_stops(
+                f_s,
+                ps_s,
+                aln_s,
+                seq_len_s,
+                genetic_code=genetic_code,
+                circular=circular,
+            ):
+                has_stop_free_pri_peer = True
+                continue
+            if f_s.is_partial_start or f_s.is_partial_end:
+                partial_pri_cands.append((rid_s, f_s, bm_s, ps_s, aln_s, seq_len_s))
+        if has_stop_free_pri_peer and partial_pri_cands:
+            for rid_s, f_s, bm_s, ps_s, aln_s, seq_len_s in partial_pri_cands:
+                wrapped_s = is_origin_wrapped_feature(f_s, seq_len=seq_len_s, circular=circular)
+                eff_ph_s = resolve_feature_bio_5p_phase(f_s, seq_len=seq_len_s, circular=wrapped_s)
+                bio_cols: List[int] = []
+                ps_iter = reversed(ps_s) if f_s.strand == -1 else ps_s
+                for _sg_s, _sg_e, sm_sg in ps_iter:
+                    if not sm_sg:
+                        continue
+                    ordered_c = (
+                        sorted(sm_sg.keys(), reverse=True)
+                        if f_s.strand == -1
+                        else sorted(sm_sg.keys())
+                    )
+                    for ci_b in ordered_c:
+                        if 0 <= ci_b < len(aln_s) and aln_s[ci_b] != "-":
+                            bio_cols.append(ci_b)
+                bio_cols = bio_cols[eff_ph_s:]
+                n_cod_s = len(bio_cols) // 3
+                is_bio_3p_p = f_s.is_partial_start if f_s.strand == -1 else f_s.is_partial_end
+                flagged_stop = False
+                for k_c in range(n_cod_s):
+                    trip = bio_cols[k_c * 3 : k_c * 3 + 3]
+                    cod_nt = "".join(aln_s[ci_t] for ci_t in trip)
+                    if f_s.strand == -1:
+                        cod_nt = reverse_complement(cod_nt)
+                    aa_c = translate_dna(cod_nt, table=genetic_code, allow_partial=False)
+                    if aa_c == "*" and (k_c < n_cod_s - 1 or is_bio_3p_p):
+                        for ci_t in trip:
+                            if c0 <= ci_t < c1:
+                                col_consistent[ci_t] = False
+                                discordant_cols[ci_t].add(rid_s)
+                                flagged_stop = True
+                if not flagged_stop:
+                    for ci_b in body_cols:
+                        if ci_b in bm_s and aln_s[ci_b] != "-":
+                            col_consistent[ci_b] = False
+                            discordant_cols[ci_b].add(rid_s)
 
     discordant: Counter = Counter()
     for rids in discordant_cols.values():
@@ -8605,6 +8721,7 @@ def validate_alignment(
             circular=eff_circular,
             qc_bsrc_by_bname=qc_bsrc_by_bname,
             qc_bsrc_by_ref_span=qc_bsrc_by_ref_span,
+            genetic_code=genetic_code,
         )
         if audit is None:
             continue

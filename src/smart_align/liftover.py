@@ -76,6 +76,19 @@ class PairwiseLiftover:
         self._query_aln: str = ""
         self._aligned = False
 
+    def release_alignments(self) -> None:
+        """
+        Frees large pairwise alignment strings and coordinate lookup tables while
+        keeping sequence inputs and scalar config intact for lazy re-alignment.
+        """
+        self._ref_to_col = []
+        self._col_to_query = []
+        self._query_to_col = []
+        self._col_to_ref = []
+        self._ref_aln = ""
+        self._query_aln = ""
+        self._aligned = False
+
     def _align(self) -> None:
         if self._aligned:
             return

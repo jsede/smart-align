@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from smart_align.codon import (
     align_codons_with_gaps,
     blosum62_score,
+    get_genetic_code_table,
     is_stop_codon,
     reverse_complement,
     translate_codon,
@@ -38,6 +39,15 @@ _FS_PENALTY = -20
 _FS_N_PENALTY_1 = -1
 _FS_N_PENALTY_2 = -1
 _FS_MIN_GAIN = 15
+
+_DP_AA_ALPHA = "ARNDCQEGHILKMFPSTWYVX*"
+_DP_AA_TO_IDX: Dict[str, int] = {ch: idx for idx, ch in enumerate(_DP_AA_ALPHA)}
+_DP_X_IDX = 20
+_DP_STOP_IDX = 21
+_DP_BLOSUM62_FLAT: Tuple[Tuple[int, ...], ...] = tuple(
+    tuple(blosum62_score(a1, a2) for a2 in _DP_AA_ALPHA)
+    for a1 in _DP_AA_ALPHA
+)
 
 
 def _merge_time_intervals_sec(intervals: List[Tuple[float, float]]) -> float:
@@ -88,7 +98,14 @@ def _append_thread_flag(
         cmd.extend(["--thread", str(threads)])
 
 
-def _resolve_mafft_flags(algorithm: str, accuracy: str = "default") -> List[str]:
+def _resolve_mafft_flags(
+    algorithm: str,
+    accuracy: str = "default",
+    *,
+    n_seqs: int = 0,
+    max_seq_len: int = 0,
+    is_protein: bool = False,
+) -> List[str]:
     if algorithm == "localpair":
         return ["--localpair", "--maxiterate", "1000"]
     if algorithm == "genafpair":
@@ -97,6 +114,11 @@ def _resolve_mafft_flags(algorithm: str, accuracy: str = "default") -> List[str]
         return ["--retree", "2"]
     if accuracy == "high":
         return ["--localpair", "--maxiterate", "1000"]
+    if (
+        (n_seqs >= 40 and ((is_protein and max_seq_len > 1000) or (not is_protein and max_seq_len > 3000)))
+        or (n_seqs >= 4 and ((is_protein and max_seq_len > 2500) or (not is_protein and max_seq_len > 7500)))
+    ):
+        return ["--retree", "2", "--maxiterate", "2"]
     return ["--auto"]
 
 
@@ -258,7 +280,13 @@ def _align_with_core_and_add(
         if accuracy == "default" and algorithm == "auto" and len(core_seqs) <= 200:
             core_flags = ["--localpair", "--maxiterate", "1000"]
         else:
-            core_flags = _resolve_mafft_flags(algorithm, accuracy)
+            core_flags = _resolve_mafft_flags(
+                algorithm,
+                accuracy,
+                n_seqs=len(core_seqs),
+                max_seq_len=max((len(v) for v in core_seqs.values()), default=0),
+                is_protein=is_protein,
+            )
         cmd_core = [mafft_bin]
         if is_protein:
             cmd_core.append("--amino")
@@ -455,13 +483,14 @@ def _score_single_frame_detail(
             bt[0][j] = 2
 
         for i in range(1, n + 1):
-            a1 = aa_seq[i - 1]
+            a1_row = _DP_BLOSUM62_FLAT[_DP_AA_TO_IDX.get(aa_seq[i - 1], _DP_X_IDX)]
             dp_i = dp[i]
             dp_prev = dp[i - 1]
             bt_i = bt[i]
+            aa_to_idx = _DP_AA_TO_IDX
+            x_idx = _DP_X_IDX
             for j in range(1, m + 1):
-                a2 = target_prot[j - 1]
-                sc_diag = dp_prev[j - 1] + blosum62_score(a1, a2)
+                sc_diag = dp_prev[j - 1] + a1_row[aa_to_idx.get(target_prot[j - 1], x_idx)]
                 sc_up = dp_prev[j] + gap_p
                 sc_left = dp_i[j - 1] + gap_p
                 if sc_diag >= sc_up and sc_diag >= sc_left:
@@ -495,68 +524,140 @@ def _score_single_frame_detail(
                 j -= 1
         return dp[n][m], matches / max(1, cols), n, matches, q_ins
 
-    # Banded NW for long sequences
+    # Banded NW for long sequences (flat 2-row list + bytearray traceback)
+    aa_to_idx = _DP_AA_TO_IDX
+    x_idx = _DP_X_IDX
+    b62_flat = _DP_BLOSUM62_FLAT
+    aa_idx_list = [aa_to_idx.get(ch, x_idx) for ch in aa_seq]
+    target_idx_list = [aa_to_idx.get(ch, x_idx) for ch in target_prot]
+
+    d_lo: Optional[int] = None
+    d_hi: Optional[int] = None
     half_w = max(80, abs(n - m) + 40)
-    dp_rows: List[Dict[int, int]] = [{0: 0}]
-    bt_rows: List[Dict[int, int]] = [{0: 0}]
-    for j in range(1, min(m, half_w) + 1):
-        dp_rows[0][j] = j * gap_p
-        bt_rows[0][j] = 2
+    if n >= 60 and m >= 60:
+        t_5mers: Dict[str, int] = {}
+        for j_p in range(m - 4):
+            km = target_prot[j_p : j_p + 5]
+            if "-" not in km and "X" not in km and "*" not in km:
+                t_5mers[km] = -1 if km in t_5mers else j_p
+        if t_5mers:
+            dbkts: Dict[int, int] = {}
+            for i_p in range(n - 4):
+                j_hit = t_5mers.get(aa_seq[i_p : i_p + 5], -1)
+                if j_hit >= 0:
+                    bkt = (j_hit - i_p) // 10
+                    dbkts[bkt] = dbkts.get(bkt, 0) + 1
+            min_cnt = 4 if m >= 100 else 2
+            gbkts = [bkt for bkt, cnt in dbkts.items() if cnt >= min_cnt]
+            if gbkts:
+                d_lo = min(gbkts) * 10
+                d_hi = max(gbkts) * 10 + 9
+                half_w = min(200, max(60, int(0.03 * max(n, m)) + 30))
+
+    neg_inf = _NEG_INF
+    neg_thresh = _NEG_INF // 2
+    prev_dp = [neg_inf] * (m + 1)
+    cur_dp = [neg_inf] * (m + 1)
+    has_diag = (d_lo is not None) and (d_hi is not None)
+    d_min_v = d_lo if d_lo is not None else 0
+    d_max_v = d_hi if d_hi is not None else 0
+
+    hi_0 = min(m, max(0, d_max_v + half_w) if has_diag else half_w)
+    row_los: List[int] = [0] * (n + 1)
+    row_his: List[int] = [0] * (n + 1)
+    bt_rows: List[bytearray] = [bytearray()] * (n + 1)
+
+    row_los[0] = 0
+    row_his[0] = hi_0
+    bt_0 = bytearray(hi_0 + 1)
+    prev_dp[0] = 0
+    for j in range(1, hi_0 + 1):
+        prev_dp[j] = j * gap_p
+        bt_0[j] = 2
+    bt_rows[0] = bt_0
+    prev_lo = 0
+    prev_hi = hi_0
 
     for i in range(1, n + 1):
-        a1 = aa_seq[i - 1]
-        center = int(round(i * m / max(1, n)))
-        j_lo = max(0, center - half_w)
-        j_hi = min(m, center + half_w)
-        prev_dp = dp_rows[i - 1]
-        cur_dp: Dict[int, int] = {}
-        cur_bt: Dict[int, int] = {}
-        for j in range(j_lo, j_hi + 1):
-            best = _NEG_INF
-            op = 0
-            if j > 0 and (j - 1) in prev_dp:
-                cand = prev_dp[j - 1] + blosum62_score(a1, target_prot[j - 1])
-                if cand > best:
-                    best = cand
-                    op = 0
-            if j in prev_dp:
-                cand = prev_dp[j] + gap_p
-                if cand > best:
-                    best = cand
-                    op = 1
-            if j > 0 and (j - 1) in cur_dp:
-                cand = cur_dp[j - 1] + gap_p
-                if cand > best:
-                    best = cand
-                    op = 2
-            if best > _NEG_INF // 2:
-                cur_dp[j] = best
-                cur_bt[j] = op
-        dp_rows.append(cur_dp)
-        bt_rows.append(cur_bt)
+        a1_row = b62_flat[aa_idx_list[i - 1]]
+        if has_diag:
+            j_lo = i + d_min_v - half_w
+            if j_lo < 0:
+                j_lo = 0
+            elif j_lo > m:
+                j_lo = m
+            j_hi = m if i == n else (i + d_max_v + half_w)
+            if j_hi < 0:
+                j_hi = 0
+            elif j_hi > m:
+                j_hi = m
+        else:
+            center = int(round(i * m / max(1, n)))
+            j_lo = center - half_w
+            if j_lo < 0:
+                j_lo = 0
+            j_hi = center + half_w
+            if j_hi > m:
+                j_hi = m
 
+        row_los[i] = j_lo
+        row_his[i] = j_hi
+        bt_i = bytearray(j_hi - j_lo + 1)
+        if j_lo == 0:
+            v = prev_dp[0] + gap_p
+            if v > neg_thresh:
+                cur_dp[0] = v
+                bt_i[0] = 1
+        j_start = 1 if j_lo == 0 else j_lo
+        for j in range(j_start, j_hi + 1):
+            v1 = prev_dp[j - 1] + a1_row[target_idx_list[j - 1]]
+            v2 = prev_dp[j] + gap_p
+            v3 = cur_dp[j - 1] + gap_p
+            if v1 >= v2 and v1 >= v3:
+                best = v1
+                op = 0
+            elif v2 >= v3:
+                best = v2
+                op = 1
+            else:
+                best = v3
+                op = 2
+            if best > neg_thresh:
+                cur_dp[j] = best
+                bt_i[j - j_lo] = op
+        bt_rows[i] = bt_i
+        if i < n:
+            prev_dp[prev_lo : prev_hi + 1] = [neg_inf] * (prev_hi - prev_lo + 1)
+            prev_dp, cur_dp = cur_dp, prev_dp
+            prev_lo = j_lo
+            prev_hi = j_hi
+
+    best_score = cur_dp[m] if (row_los[n] <= m <= row_his[n] and cur_dp[m] > neg_thresh) else neg_inf
     i, j = n, m
     matches = 0
     cols = 0
     q_ins = 0
     while i > 0 or j > 0:
-        op = bt_rows[i].get(j, -1)
-        if op == 0:
+        lo_r, hi_r = row_los[i], row_his[i]
+        if not (lo_r <= j <= hi_r):
+            break
+        op = bt_rows[i][j - lo_r]
+        if op == 0 and i > 0 and j > 0:
             cols += 1
             if aa_seq[i - 1] == target_prot[j - 1] and aa_seq[i - 1] != "*":
                 matches += 1
             i -= 1
             j -= 1
-        elif op == 1:
+        elif op == 1 and i > 0:
             cols += 1
             q_ins += 1
             i -= 1
-        elif op == 2:
+        elif op == 2 and j > 0:
             cols += 1
             j -= 1
         else:
             break
-    return dp_rows[n].get(m, _NEG_INF), matches / max(1, cols), n, matches, q_ins
+    return best_score, matches / max(1, cols), n, matches, q_ins
 
 
 def _score_short_fragment_local(
@@ -629,6 +730,71 @@ def _score_short_fragment_local(
     return best_sc, matches / max(1, cols), n, matches, indels
 
 
+_TERM_STOP_SCORES: Tuple[int, ...] = tuple(6 if aa == "*" else -8 for aa in _DP_AA_ALPHA)
+_ALL_GAP_SCORES: Tuple[int, ...] = tuple(-8 if aa == "*" else -1 for aa in _DP_AA_ALPHA)
+
+
+def _build_profile_score_table_idx(
+    prot_aln_seqs: List[str],
+    has_stop_col: bool,
+) -> Tuple[List[Tuple[int, ...]], List[Set[str]]]:
+    """
+    Precomputes per-column BLOSUM62 score lookup tuples (indexed by _DP_AA_TO_IDX)
+    and non-gap residue sets.
+    """
+    if not prot_aln_seqs:
+        return [], []
+    m_cols = len(prot_aln_seqs[0])
+    n_seqs = len(prot_aln_seqs)
+    col_scores_idx: List[Tuple[int, ...]] = []
+    col_aas_list: List[Set[str]] = []
+    aa_to_idx = _DP_AA_TO_IDX
+    x_idx = _DP_X_IDX
+    b62_flat = _DP_BLOSUM62_FLAT
+    term_scores = _TERM_STOP_SCORES
+    gap_scores = _ALL_GAP_SCORES
+    n_alpha = len(_DP_AA_ALPHA)
+
+    if n_seqs == 1:
+        seq0 = prot_aln_seqs[0]
+        last_j = m_cols - 1
+        for j, ch in enumerate(seq0):
+            if has_stop_col and j == last_j:
+                col_aas_list.append(set() if ch in ("-", "X", "*") else {ch})
+                col_scores_idx.append(term_scores)
+            elif ch in ("-", "X", "*"):
+                col_aas_list.append(set())
+                col_scores_idx.append(gap_scores)
+            else:
+                col_aas_list.append({ch})
+                col_scores_idx.append(b62_flat[aa_to_idx.get(ch, x_idx)])
+        return col_scores_idx, col_aas_list
+
+    for j in range(m_cols):
+        aas = [s[j] for s in prot_aln_seqs if s[j] not in ("-", "X", "*")]
+        col_aas_list.append(set(aas))
+        is_term_stop_col = has_stop_col and (j == m_cols - 1)
+        if is_term_stop_col:
+            col_scores_idx.append(term_scores)
+        elif not aas:
+            col_scores_idx.append(gap_scores)
+        else:
+            n_aas = len(aas)
+            aa_indices = [aa_to_idx.get(ref_aa, x_idx) for ref_aa in aas]
+            row = []
+            for a_idx in range(n_alpha):
+                if a_idx == _DP_STOP_IDX:
+                    row.append(-8)
+                elif a_idx == x_idx:
+                    row.append(-1)
+                else:
+                    b_row = b62_flat[a_idx]
+                    row.append(round(sum(b_row[r_idx] for r_idx in aa_indices) / n_aas))
+            col_scores_idx.append(tuple(row))
+
+    return col_scores_idx, col_aas_list
+
+
 def _build_profile_score_table(
     prot_aln_seqs: List[str],
     has_stop_col: bool,
@@ -636,36 +802,180 @@ def _build_profile_score_table(
     """
     Precomputes per-column BLOSUM62 score lookup dicts and non-gap residue sets.
     """
-    if not prot_aln_seqs:
-        return [], []
-    m_cols = len(prot_aln_seqs[0])
-    aa_alphabet = "ARNDCQEGHILKMFPSTWYVX*"
-    col_scores: List[Dict[str, int]] = []
-    col_aas_list: List[Set[str]] = []
-
-    for j in range(m_cols):
-        aas = [s[j] for s in prot_aln_seqs if s[j] not in ("-", "X", "*")]
-        col_aas_list.append(set(aas))
-        sc_map: Dict[str, int] = {}
-        is_term_stop_col = has_stop_col and (j == m_cols - 1)
-        if is_term_stop_col:
-            for aa in aa_alphabet:
-                sc_map[aa] = 6 if aa == "*" else -8
-        elif not aas:
-            for aa in aa_alphabet:
-                sc_map[aa] = -8 if aa == "*" else -1
-        else:
-            n_aas = len(aas)
-            for aa in aa_alphabet:
-                if aa == "*":
-                    sc_map[aa] = -8
-                elif aa == "X":
-                    sc_map[aa] = -1
-                else:
-                    sc_map[aa] = round(sum(blosum62_score(aa, ref_aa) for ref_aa in aas) / n_aas)
-        col_scores.append(sc_map)
-
+    col_scores_idx, col_aas_list = _build_profile_score_table_idx(
+        prot_aln_seqs, has_stop_col=has_stop_col
+    )
+    col_scores: List[Dict[str, int]] = [
+        {aa: row[idx] for idx, aa in enumerate(_DP_AA_ALPHA)}
+        for row in col_scores_idx
+    ]
     return col_scores, col_aas_list
+
+
+def _solve_3frame_dp_pass(
+    L: int,
+    M: int,
+    codons3_idx: List[int],
+    is_n1: List[bool],
+    is_nn2: List[bool],
+    col_scores_idx: List[Tuple[int, ...]],
+    half_w: int,
+    use_full: bool,
+    d_min: Optional[int] = None,
+    d_max: Optional[int] = None,
+) -> Tuple[int, List[bytearray], List[int], List[int]]:
+    neg_inf = _NEG_INF
+    neg_thresh = _NEG_INF // 2
+    g_open = _G_OPEN
+    g_ext = _G_EXT
+    fs_p = _FS_PENALTY
+    fs_p_m1 = _FS_PENALTY - 1
+    fs_n1 = _FS_N_PENALTY_1
+    fs_n2 = _FS_N_PENALTY_2
+    has_diag_bounds = (not use_full) and (d_min is not None) and (d_max is not None)
+    d_lo = d_min if d_min is not None else 0
+    d_hi = d_max if d_max is not None else 0
+
+    row_len = L + 4
+    dp_prev = [neg_inf] * row_len
+    dp_curr = [neg_inf] * row_len
+    bt_prev = bytearray(row_len)
+    bt_curr = bytearray(row_len)
+
+    bt_cols: List[bytearray] = [bytearray()] * (M + 1)
+    col_los: List[int] = [0] * (M + 1)
+    col_his: List[int] = [0] * (M + 1)
+
+    # j == 0
+    lo_0 = 0
+    if use_full:
+        hi_0 = L
+    elif has_diag_bounds:
+        hi_0 = min(L, max(0, d_hi + half_w))
+    else:
+        hi_0 = min(L, half_w)
+    col_los[0] = lo_0
+    col_his[0] = hi_0
+    bt_0 = bytearray(hi_0 - lo_0 + 1)
+    dp_curr[3] = 0
+    for i in range(1, hi_0 + 1):
+        p = i + 3
+        best = neg_thresh
+        op = 0
+        cand = dp_curr[p - 3] + g_open
+        if cand > best:
+            best = cand
+            op = 3
+        cand = dp_curr[p - 1] + (fs_n1 if is_n1[i] else fs_p)
+        if cand > best:
+            best = cand
+            op = 6
+        cand = dp_curr[p - 2] + (fs_n2 if is_nn2[i] else fs_p_m1)
+        if cand > best:
+            best = cand
+            op = 7
+        if op:
+            dp_curr[p] = best
+            bt_curr[p] = op
+            bt_0[i] = op
+    bt_cols[0] = bt_0
+    dp_prev, dp_curr = dp_curr, dp_prev
+    bt_prev, bt_curr = bt_curr, bt_prev
+    prev_lo = lo_0
+    prev_hi = hi_0
+
+    for j in range(1, M + 1):
+        if use_full:
+            lo_i = 0
+            hi_i = L
+        elif has_diag_bounds:
+            lo_i = 3 * j + d_lo - half_w
+            if lo_i < 0:
+                lo_i = 0
+            elif lo_i > L:
+                lo_i = L
+            hi_i = L if j == M else (3 * j + d_hi + half_w)
+            if hi_i < 0:
+                hi_i = 0
+            elif hi_i > L:
+                hi_i = L
+        else:
+            center = int(round(j * L / M))
+            lo_i = center - half_w
+            if lo_i < 0:
+                lo_i = 0
+            hi_i = center + half_w
+            if hi_i > L:
+                hi_i = L
+        col_los[j] = lo_i
+        col_his[j] = hi_i
+        bt_j = bytearray(hi_i - lo_i + 1)
+        sc_row = col_scores_idx[j - 1]
+
+        for i in range(lo_i, hi_i + 1):
+            p = i + 3
+            best = neg_thresh
+            op = 0
+
+            # 1. Codon match/sub (i-3, j-1)
+            cand = dp_prev[p - 3] + sc_row[codons3_idx[i]]
+            if cand > best:
+                best = cand
+                op = 1
+
+            # 2. Codon deletion (i, j-1)
+            cand = dp_prev[p] + (g_ext if bt_prev[p] == 2 else g_open)
+            if cand > best:
+                best = cand
+                op = 2
+
+            # 3. Codon insertion (i-3, j)
+            cand = dp_curr[p - 3] + (g_ext if bt_curr[p - 3] == 3 else g_open)
+            if cand > best:
+                best = cand
+                op = 3
+
+            # 4. 1-nt FS deletion (2 nt consumed, 1 gap in codon col j-1)
+            cand = dp_prev[p - 2] + (fs_n2 if is_nn2[i] else fs_p)
+            if cand > best:
+                best = cand
+                op = 4
+
+            # 5. 2-nt FS deletion (1 nt consumed, 2 gaps in codon col j-1)
+            cand = dp_prev[p - 1] + (fs_n1 if is_n1[i] else fs_p_m1)
+            if cand > best:
+                best = cand
+                op = 5
+
+            # 6. 1-nt FS insertion (1 nt consumed, '---' in cohort)
+            cand = dp_curr[p - 1] + (fs_n1 if is_n1[i] else fs_p)
+            if cand > best:
+                best = cand
+                op = 6
+
+            # 7. 2-nt FS insertion (2 nt consumed, '---' in cohort)
+            cand = dp_curr[p - 2] + (fs_n2 if is_nn2[i] else fs_p_m1)
+            if cand > best:
+                best = cand
+                op = 7
+
+            if op:
+                dp_curr[p] = best
+                bt_curr[p] = op
+                bt_j[i - lo_i] = op
+
+        bt_cols[j] = bt_j
+        if j < M:
+            clr_len = prev_hi - prev_lo + 1
+            dp_prev[prev_lo + 3 : prev_hi + 4] = [neg_inf] * clr_len
+            bt_prev[prev_lo + 3 : prev_hi + 4] = bytearray(clr_len)
+            dp_prev, dp_curr = dp_curr, dp_prev
+            bt_prev, bt_curr = bt_curr, bt_prev
+            prev_lo = lo_i
+            prev_hi = hi_i
+
+    total_score = dp_curr[L + 3] if (col_los[M] <= L <= col_his[M] and dp_curr[L + 3] > neg_thresh) else neg_inf
+    return total_score, bt_cols, col_los, col_his
 
 
 def _run_3frame_dp(
@@ -676,6 +986,8 @@ def _run_3frame_dp(
 ) -> Dict[str, Any]:
     """
     Banded (or exact for L*M <= 400_000) 3-frame codon-to-protein-profile DP.
+    Uses flat integer/tuple BLOSUM62 lookups and 2-row list + bytearray traceback
+    with automatic widened/unbanded fallback if the optimal path approaches a band edge.
     Returns classification metrics plus MACSE-style 3-char codon tokens aligned to
     the profile columns and per-slot insertions.
     """
@@ -694,170 +1006,199 @@ def _run_3frame_dp(
             "insertions": [[] for _ in range(M + 1)],
         }
 
-    col_scores, col_aas_list = _build_profile_score_table(prot_aln_seqs, has_stop_col=has_stop_col)
+    col_scores_idx, col_aas_list = _build_profile_score_table_idx(
+        prot_aln_seqs, has_stop_col=has_stop_col
+    )
+
+    nt_u = nt_seq.upper().replace("U", "T")
+    code_map = get_genetic_code_table(table)
+    aa_to_idx = _DP_AA_TO_IDX
+    x_idx = _DP_X_IDX
+
+    codons3: List[str] = ["X"] * (L + 1)
+    codons3_idx: List[int] = [x_idx] * (L + 1)
+    for i in range(3, L + 1):
+        cod = nt_u[i - 3 : i]
+        aa = code_map.get(cod)
+        if aa is None:
+            aa = translate_codon(cod, table=table)
+        codons3[i] = aa
+        codons3_idx[i] = aa_to_idx.get(aa, x_idx)
+
+    use_full = (L * M) <= 400_000
+    half_w = max(80, abs(L - 3 * M) + int(0.05 * max(L, 3 * M)) + 30)
+    d_min: Optional[int] = None
+    d_max: Optional[int] = None
+
+    if not use_full and M >= 20 and L >= 60:
+        # O(L + M) unique 3-frame AA 5-mer diagonal check along i - 3*j:
+        # Tracks actual coding diagonal offsets (works for partial/prefix CDSs like
+        # ORF1a vs ORF1ab) and automatically widens when off-diagonal indels exist.
+        p0 = prot_aln_seqs[0]
+        p0_5mers: Dict[str, int] = {}
+        for j_p in range(M - 4):
+            km = p0[j_p : j_p + 5]
+            if "-" not in km and "X" not in km and "*" not in km:
+                p0_5mers[km] = -1 if km in p0_5mers else j_p
+        if p0_5mers:
+            diag_buckets: Dict[int, int] = {}
+            for fr in (0, 1, 2):
+                fr_aas = "".join(codons3[3 + fr : L + 1 : 3])
+                n_fr = len(fr_aas)
+                for idx_a in range(n_fr - 4):
+                    j_hit = p0_5mers.get(fr_aas[idx_a : idx_a + 5], -1)
+                    if j_hit >= 0:
+                        bkt = ((fr + idx_a * 3) - 3 * j_hit) // 30
+                        diag_buckets[bkt] = diag_buckets.get(bkt, 0) + 1
+            min_cnt = 4 if M >= 100 else 2
+            good_bkts = [bkt for bkt, cnt in diag_buckets.items() if cnt >= min_cnt]
+            if good_bkts:
+                d_min = min(good_bkts) * 30
+                d_max = max(good_bkts) * 30 + 29
+                half_w = min(350, max(80, int(0.03 * max(L, 3 * M)) + 40))
+                if (d_max - d_min) + 2 * half_w >= L:
+                    use_full = True
 
     # Single-frame baseline score (no frameshift jumps) for FS_MIN_GAIN comparison
-    single_score = 0
-    # Compute quick single-frame NW against profile
     n_sf = L // 3
-    sf_aas = [translate_codon(nt_seq[t * 3:(t + 1) * 3], table=table) for t in range(n_sf)]
     if n_sf > 0:
-        if L * M <= 400_000:
-            sf_half_w = max(n_sf, M) + 5
+        g_ext = _G_EXT
+        neg_inf = _NEG_INF
+        sf_aa_idx = [0] + [codons3_idx[i_sf * 3] for i_sf in range(1, n_sf + 1)]
+        if d_min is not None and d_max is not None and not use_full:
+            d_sf_lo = (d_min // 3) - 2
+            d_sf_hi = (d_max // 3) + 2
+            sf_hw = (half_w // 3) + 40
+            sf_prev = [neg_inf] * (n_sf + 1)
+            sf_curr = [neg_inf] * (n_sf + 1)
+            hi_0 = min(n_sf, max(0, d_sf_hi + sf_hw))
+            sf_prev[0] = 0
+            for i_sf in range(1, hi_0 + 1):
+                sf_prev[i_sf] = i_sf * g_ext
+            prev_lo_sf = 0
+            prev_hi_sf = hi_0
+            for j in range(1, M + 1):
+                sc_row = col_scores_idx[j - 1]
+                lo_sf = j + d_sf_lo - sf_hw
+                if lo_sf < 0:
+                    lo_sf = 0
+                elif lo_sf > n_sf:
+                    lo_sf = n_sf
+                hi_sf = n_sf if j == M else (j + d_sf_hi + sf_hw)
+                if hi_sf < 0:
+                    hi_sf = 0
+                elif hi_sf > n_sf:
+                    hi_sf = n_sf
+                if lo_sf == 0:
+                    sf_curr[0] = sf_prev[0] + g_ext
+                i_start_sf = 1 if lo_sf == 0 else lo_sf
+                for i_sf in range(i_start_sf, hi_sf + 1):
+                    v1 = sf_prev[i_sf - 1] + sc_row[sf_aa_idx[i_sf]]
+                    v2 = sf_prev[i_sf] + g_ext
+                    v3 = sf_curr[i_sf - 1] + g_ext
+                    sf_curr[i_sf] = v1 if (v1 >= v2 and v1 >= v3) else (v2 if v2 >= v3 else v3)
+                if j < M:
+                    sf_prev[prev_lo_sf : prev_hi_sf + 1] = [neg_inf] * (prev_hi_sf - prev_lo_sf + 1)
+                    sf_prev, sf_curr = sf_curr, sf_prev
+                    prev_lo_sf = lo_sf
+                    prev_hi_sf = hi_sf
+            single_score = sf_curr[n_sf]
         else:
-            sf_half_w = max(80, abs(n_sf - M) + 40)
-        prev_row = [_NEG_INF] * (M + 1)
-        prev_row[0] = 0
-        for j in range(1, min(M + 1, sf_half_w + 1)):
-            prev_row[j] = prev_row[j - 1] + _G_EXT
-        for i_sf in range(1, n_sf + 1):
-            curr_row = [_NEG_INF] * (M + 1)
-            aa = sf_aas[i_sf - 1]
-            c_center = int(round(i_sf * M / max(1, n_sf)))
-            j_lo = max(0, c_center - sf_half_w)
-            j_hi = min(M, c_center + sf_half_w)
-            if j_lo == 0:
-                curr_row[0] = prev_row[0] + _G_EXT
-            for j in range(max(1, j_lo), j_hi + 1):
-                sc = col_scores[j - 1].get(aa, -1)
-                v1 = prev_row[j - 1] + sc
-                v2 = prev_row[j] + _G_EXT
-                v3 = curr_row[j - 1] + _G_EXT
-                curr_row[j] = v1 if (v1 >= v2 and v1 >= v3) else (v2 if v2 >= v3 else v3)
-            prev_row = curr_row
-        single_score = prev_row[M]
+            if L * M <= 400_000:
+                sf_half_w = max(n_sf, M) + 5
+            else:
+                sf_half_w = max(80, abs(n_sf - M) + 40)
+            prev_row = [neg_inf] * (M + 1)
+            curr_row = [neg_inf] * (M + 1)
+            prev_row[0] = 0
+            hi_0 = min(M, sf_half_w)
+            for j in range(1, hi_0 + 1):
+                prev_row[j] = j * g_ext
+            prev_lo_sf = 0
+            prev_hi_sf = hi_0
+            for i_sf in range(1, n_sf + 1):
+                aa_idx = sf_aa_idx[i_sf]
+                c_center = int(round(i_sf * M / n_sf))
+                j_lo = max(0, c_center - sf_half_w)
+                j_hi = min(M, c_center + sf_half_w)
+                if j_lo == 0:
+                    curr_row[0] = prev_row[0] + g_ext
+                for j in range(max(1, j_lo), j_hi + 1):
+                    sc = col_scores_idx[j - 1][aa_idx]
+                    v1 = prev_row[j - 1] + sc
+                    v2 = prev_row[j] + g_ext
+                    v3 = curr_row[j - 1] + g_ext
+                    curr_row[j] = v1 if (v1 >= v2 and v1 >= v3) else (v2 if v2 >= v3 else v3)
+                if i_sf < n_sf:
+                    prev_row[prev_lo_sf : prev_hi_sf + 1] = [neg_inf] * (prev_hi_sf - prev_lo_sf + 1)
+                    prev_row, curr_row = curr_row, prev_row
+                    prev_lo_sf = j_lo
+                    prev_hi_sf = j_hi
+            single_score = curr_row[M]
     else:
         single_score = _NEG_INF
 
-    # Precompute codon translations for nt_seq[i-3:i], [i-2:i], [i-1:i]
-    codons3 = [translate_codon(nt_seq[i - 3:i], table=table) if i >= 3 else "X" for i in range(L + 1)]
+    is_n1 = [False] + [ch == "N" for ch in nt_seq]
+    is_nn2 = [False, False] + [is_n1[k - 1] and is_n1[k] for k in range(2, L + 1)]
 
-    use_full = (L * M) <= 400_000
-    half_w = max(120, abs(L - 3 * M) + int(0.10 * max(L, 3 * M)) + 30)
+    total_score, bt_cols, col_los, col_his = _solve_3frame_dp_pass(
+        L, M, codons3_idx, is_n1, is_nn2, col_scores_idx, half_w, use_full, d_min=d_min, d_max=d_max
+    )
 
-    def _band_bounds(j: int) -> Tuple[int, int]:
-        if use_full:
-            return 0, L
-        center = int(round(j * L / max(1, M)))
-        return max(0, center - half_w), min(L, center + half_w)
+    def _trace_hits_band_edge(
+        _bt_cols: List[bytearray],
+        _col_los: List[int],
+        _col_his: List[int],
+    ) -> bool:
+        ti, tj = L, M
+        while ti > 0 or tj > 0:
+            lo_t, hi_t = _col_los[tj], _col_his[tj]
+            if not (lo_t <= ti <= hi_t):
+                return True
+            if ti > 0 and tj > 0:
+                lo_cut = (0 < lo_t < L) and (ti < L - 3) and (ti <= lo_t + 4)
+                if lo_cut and d_min is not None and hi_t == L and (3 * tj + d_min > L):
+                    lo_cut = False
+                hi_cut = (0 < hi_t < L) and (ti > 3) and (ti >= hi_t - 4)
+                if hi_cut and d_max is not None and lo_t == 0 and (3 * tj + d_max < 0):
+                    hi_cut = False
+                if lo_cut or hi_cut:
+                    return True
+            op = _bt_cols[tj][ti - lo_t]
+            if op == 1:
+                ti -= 3
+                tj -= 1
+            elif op == 2:
+                tj -= 1
+            elif op == 3:
+                ti -= 3
+            elif op == 4:
+                ti -= 2
+                tj -= 1
+            elif op == 5:
+                ti -= 1
+                tj -= 1
+            elif op == 6:
+                ti -= 1
+            elif op == 7:
+                ti -= 2
+            else:
+                return True
+        return False
 
-    # Operations encoded as int:
-    # 1: CODON_MATCH (i-3, j-1)
-    # 2: CODON_DEL   (i,   j-1)
-    # 3: CODON_INS   (i-3, j)
-    # 4: FS_DEL_1    (i-2, j-1) -> 2 nt + '-'
-    # 5: FS_DEL_2    (i-1, j-1) -> 1 nt + '--'
-    # 6: FS_INS_1    (i-1, j)   -> 1 nt + '--' + '---' in cohort
-    # 7: FS_INS_2    (i-2, j)   -> 2 nt + '-'  + '---' in cohort
-    dp_cols: List[Dict[int, int]] = []
-    bt_cols: List[Dict[int, int]] = []
+    if not use_full and (total_score <= _NEG_INF // 2 or _trace_hits_band_edge(bt_cols, col_los, col_his)):
+        wide_hw = max(half_w * 3, int(0.20 * max(L, 3 * M)) + 120)
+        wide_full = (L * M) <= 2_500_000 or (
+            wide_hw >= L if d_min is None else ((d_max - d_min) + 2 * wide_hw >= L)
+        )
+        total_score, bt_cols, col_los, col_his = _solve_3frame_dp_pass(
+            L, M, codons3_idx, is_n1, is_nn2, col_scores_idx, wide_hw, wide_full, d_min=d_min, d_max=d_max
+        )
+        if not wide_full and (total_score <= _NEG_INF // 2 or _trace_hits_band_edge(bt_cols, col_los, col_his)):
+            total_score, bt_cols, col_los, col_his = _solve_3frame_dp_pass(
+                L, M, codons3_idx, is_n1, is_nn2, col_scores_idx, L + 1, True
+            )
 
-    for j in range(M + 1):
-        lo_i, hi_i = _band_bounds(j)
-        dp_j: Dict[int, int] = {}
-        bt_j: Dict[int, int] = {}
-
-        if j == 0:
-            dp_j[0] = 0
-            bt_j[0] = 0
-            for i in range(max(1, lo_i), hi_i + 1):
-                best = _NEG_INF
-                op = 0
-                if i >= 3 and (i - 3) in dp_j:
-                    cand = dp_j[i - 3] + _G_OPEN
-                    if cand > best:
-                        best = cand
-                        op = 3
-                if i >= 1 and (i - 1) in dp_j:
-                    fs_p = _FS_N_PENALTY_1 if nt_seq[i - 1] == "N" else _FS_PENALTY
-                    cand = dp_j[i - 1] + fs_p
-                    if cand > best:
-                        best = cand
-                        op = 6
-                if i >= 2 and (i - 2) in dp_j:
-                    fs_p = _FS_N_PENALTY_2 if nt_seq[i - 2:i] == "NN" else (_FS_PENALTY - 1)
-                    cand = dp_j[i - 2] + fs_p
-                    if cand > best:
-                        best = cand
-                        op = 7
-                if op:
-                    dp_j[i] = best
-                    bt_j[i] = op
-            dp_cols.append(dp_j)
-            bt_cols.append(bt_j)
-            continue
-
-        dp_prev = dp_cols[j - 1]
-        bt_prev = bt_cols[j - 1]
-        sc_col = col_scores[j - 1]
-
-        for i in range(lo_i, hi_i + 1):
-            best = _NEG_INF
-            op = 0
-
-            # 1. Codon match/sub (i-3, j-1)
-            if i >= 3 and (i - 3) in dp_prev:
-                cand = dp_prev[i - 3] + sc_col.get(codons3[i], -1)
-                if cand > best:
-                    best = cand
-                    op = 1
-
-            # 2. Codon deletion (i, j-1)
-            if i in dp_prev:
-                gap_cost = _G_EXT if bt_prev.get(i) == 2 else _G_OPEN
-                cand = dp_prev[i] + gap_cost
-                if cand > best:
-                    best = cand
-                    op = 2
-
-            # 3. Codon insertion (i-3, j)
-            if i >= 3 and (i - 3) in dp_j:
-                gap_cost = _G_EXT if bt_j.get(i - 3) == 3 else _G_OPEN
-                cand = dp_j[i - 3] + gap_cost
-                if cand > best:
-                    best = cand
-                    op = 3
-
-            # 4. 1-nt FS deletion (2 nt consumed, 1 gap in codon col j-1)
-            if i >= 2 and (i - 2) in dp_prev:
-                fs_p = _FS_N_PENALTY_2 if nt_seq[i - 2:i] == "NN" else _FS_PENALTY
-                cand = dp_prev[i - 2] + fs_p
-                if cand > best:
-                    best = cand
-                    op = 4
-
-            # 5. 2-nt FS deletion (1 nt consumed, 2 gaps in codon col j-1)
-            if i >= 1 and (i - 1) in dp_prev:
-                fs_p = _FS_N_PENALTY_1 if nt_seq[i - 1] == "N" else (_FS_PENALTY - 1)
-                cand = dp_prev[i - 1] + fs_p
-                if cand > best:
-                    best = cand
-                    op = 5
-
-            # 6. 1-nt FS insertion (1 nt consumed, '---' in cohort)
-            if i >= 1 and (i - 1) in dp_j:
-                fs_p = _FS_N_PENALTY_1 if nt_seq[i - 1] == "N" else _FS_PENALTY
-                cand = dp_j[i - 1] + fs_p
-                if cand > best:
-                    best = cand
-                    op = 6
-
-            # 7. 2-nt FS insertion (2 nt consumed, '---' in cohort)
-            if i >= 2 and (i - 2) in dp_j:
-                fs_p = _FS_N_PENALTY_2 if nt_seq[i - 2:i] == "NN" else (_FS_PENALTY - 1)
-                cand = dp_j[i - 2] + fs_p
-                if cand > best:
-                    best = cand
-                    op = 7
-
-            if op:
-                dp_j[i] = best
-                bt_j[i] = op
-
-        dp_cols.append(dp_j)
-        bt_cols.append(bt_j)
-
-    total_score = dp_cols[M].get(L, _NEG_INF)
     if total_score <= _NEG_INF // 2:
         return {
             "score": _NEG_INF,
@@ -882,7 +1223,8 @@ def _run_3frame_dp(
 
     i, j = L, M
     while i > 0 or j > 0:
-        op = bt_cols[j].get(i, 0)
+        lo_t, hi_t = col_los[j], col_his[j]
+        op = bt_cols[j][i - lo_t] if (lo_t <= i <= hi_t) else 0
         if op == 1:  # CODON_MATCH
             tok = nt_seq[i - 3:i]
             col_tokens[j - 1] = tok
@@ -1074,7 +1416,15 @@ def align_nucleotide_block(
             tmp_in = f.name
 
         cmd = [mafft_bin, "--quiet"]
-        cmd.extend(_resolve_mafft_flags(algorithm, accuracy))
+        cmd.extend(
+            _resolve_mafft_flags(
+                algorithm,
+                accuracy,
+                n_seqs=len(active_seqs),
+                max_seq_len=max((len(v) for v in active_seqs.values()), default=0),
+                is_protein=False,
+            )
+        )
 
         _append_thread_flag(cmd, threads, extra_flags)
         if extra_flags:
@@ -2044,7 +2394,15 @@ def align_codon_block(
                 tmp_in = f.name
 
             cmd = [mafft_bin, "--amino", "--quiet"]
-            cmd.extend(_resolve_mafft_flags(algorithm, accuracy))
+            cmd.extend(
+                _resolve_mafft_flags(
+                    algorithm,
+                    accuracy,
+                    n_seqs=len(active_prots),
+                    max_seq_len=max((len(v) for v in active_prots.values()), default=0),
+                    is_protein=True,
+                )
+            )
 
             _append_thread_flag(cmd, threads, extra_flags)
             if extra_flags:
@@ -3490,12 +3848,16 @@ def align_all_blocks_parallel(
 
     total_threads = max(1, threads)
     work: List[int] = []
+    is_heavy: List[bool] = []
     for b in blocks:
         active = [v for v in b.sequences.values() if v]
         if len(set(active)) <= 1:
             work.append(0)
+            is_heavy.append(False)
         else:
             work.append(sum(len(v) for v in active))
+            max_seq_l = max((len(v) for v in active), default=0)
+            is_heavy.append(len(active) >= 40 and max_seq_l > 3000)
 
     extra_kw: Dict[str, Any] = {}
     if frameshift_backend != "builtin":
@@ -3563,37 +3925,37 @@ def align_all_blocks_parallel(
     aligned_blocks = [None] * len(blocks)
     budget_cond = threading.Condition()
     avail_threads = total_threads
+    max_heavy = 1 if total_threads <= 4 else max(1, total_threads // 4)
+    heavy_sem = threading.Semaphore(max_heavy)
 
     def _run_block(idx: int) -> AlignedBlock:
         nonlocal avail_threads
         b = blocks[idx]
-        if work[idx] == 0:
-            return align_block(
-                b,
-                mafft_bin=mafft_bin,
-                genetic_code=genetic_code,
-                algorithm=algorithm,
-                threads=1,
-                **extra_kw,
-            )
-        need = k_alloc[idx]
-        with budget_cond:
-            while avail_threads < need:
-                budget_cond.wait()
-            avail_threads -= need
+        heavy = is_heavy[idx]
+        need = 1 if work[idx] == 0 else k_alloc[idx]
+        if heavy:
+            heavy_sem.acquire()
         try:
-            return align_block(
-                b,
-                mafft_bin=mafft_bin,
-                genetic_code=genetic_code,
-                algorithm=algorithm,
-                threads=need,
-                **extra_kw,
-            )
-        finally:
             with budget_cond:
-                avail_threads += need
-                budget_cond.notify_all()
+                while avail_threads < need:
+                    budget_cond.wait()
+                avail_threads -= need
+            try:
+                return align_block(
+                    b,
+                    mafft_bin=mafft_bin,
+                    genetic_code=genetic_code,
+                    algorithm=algorithm,
+                    threads=need,
+                    **extra_kw,
+                )
+            finally:
+                with budget_cond:
+                    avail_threads += need
+                    budget_cond.notify_all()
+        finally:
+            if heavy:
+                heavy_sem.release()
 
     max_workers = min(total_threads, len(blocks))
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:

@@ -551,15 +551,26 @@ class TestR04ValidatorHardening(unittest.TestCase):
             self.assertTrue(val_exp["per_block"][0]["coding_width_ok"])
             self.assertEqual(val_exp["per_block"][0]["consistent_cols"], 6)
 
-            # B) Legacy blocks.tsv WITHOUT case4_insertion_cols column
+            # B) Legacy blocks.tsv WITHOUT case4_insertion_cols column (_has_case4_meta=False):
+            # uncompensated 1-nt Case-4 base fails as coding_width=8, while a clean 3-nt Case-4 codon passes.
             bt_legacy = td / "blocks_legacy.tsv"
             bt_legacy.write_text(
                 "block_name\tblock_type\tstrand\taln_start\taln_end\tprefix_cols\tsuffix_cols\tpriority_gene\tcodon_fallback\n"
                 "CDS_Nef_0_9\tCDS\t1\t0\t9\t0\t0\tNef\t\n",
                 encoding="utf-8",
             )
-            val_leg = validate_alignment(
+            val_leg_uncomp = validate_alignment(
                 aln_fa, gff_path=gff, blocks_tsv_path=bt_legacy, qc_tsv_path=qc
+            )
+            self.assertFalse(val_leg_uncomp["passed"], val_leg_uncomp)
+
+            aln_fa_c4_3 = td / "aln_c4_3.fasta"
+            aln_fa_c4_3.write_text(
+                ">ref\nATG---CCC\n>q1\nATG---CCC\n>qdeg\nATGAAACCC\n",
+                encoding="utf-8",
+            )
+            val_leg = validate_alignment(
+                aln_fa_c4_3, gff_path=gff, blocks_tsv_path=bt_legacy, qc_tsv_path=qc
             )
             self.assertTrue(val_leg["passed"], val_leg)
             self.assertTrue(val_leg["per_block"][0]["coding_width_ok"])

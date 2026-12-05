@@ -3,6 +3,7 @@ Smart-Align: Codon-Aware Partitioned Viral Genome Multiple Sequence Aligner.
 """
 from __future__ import annotations
 
+import gc
 import json
 import time
 import warnings
@@ -583,6 +584,7 @@ def _align_single_cohort(
             reference=anchor_ref,
             circular=circular,
             mafft_bin=mafft_bin,
+            threads=threads,
         )
         anchor_ref = next((r for r in work_records if r.id == anchor_ref.id), anchor_ref)
         sub_auto_orient = max(0.0, time.perf_counter() - t_ao_0)
@@ -648,6 +650,10 @@ def _align_single_cohort(
     blocks = partitioner.build_blocks()
     part_timings = partitioner.last_timings
     preprocessed_records = [r.copy() for r in partitioner.active_records]
+    if hasattr(partitioner, "release_caches"):
+        partitioner.release_caches()
+    if len(work_records) >= 20 and len(partitioner.reference.seq) >= 15000:
+        gc.collect()
 
     scale_core_sec = 0.0
     core_ids: Optional[set[str]] = None
@@ -926,7 +932,12 @@ def align_genomes(
 
     t_align_seg_0 = time.perf_counter()
     t_seg_0 = time.perf_counter()
-    segments = assign_segments(records, explicit_references=ref_list, mafft_bin=mafft_bin)
+    segments = assign_segments(
+        records,
+        explicit_references=ref_list,
+        mafft_bin=mafft_bin,
+        threads=threads,
+    )
     assign_seg_sec = max(0.0, time.perf_counter() - t_seg_0)
     segment_results: Dict[str, AlignmentResult] = {}
     all_records: List[ViralRecord] = []

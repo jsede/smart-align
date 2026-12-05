@@ -13,6 +13,7 @@ import re
 import time
 import warnings
 from collections import Counter, defaultdict
+from functools import lru_cache
 from itertools import accumulate
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -868,6 +869,55 @@ def _fallback_long_rc_scan(r_norm: str, q_norm: str) -> bool:
     return False
 
 
+@lru_cache(maxsize=64)
+def _ref_rc_11mer_info(r_norm: str) -> Tuple[Set[str], str, Set[str]]:
+    km_rf = _extract_acgt_11mers(r_norm)
+    rc_ref = reverse_complement(r_norm)
+    km_rc_only = _extract_acgt_11mers(rc_ref) - km_rf
+    return km_rf, rc_ref, km_rc_only
+
+
+def _aligned_pair_has_no_diverged_runs(
+    ra: str,
+    qa: str,
+    max_contig_run: int = 12,
+    win_sz: int = 24,
+    max_win_mm: int = 8,
+) -> bool:
+    """
+    O(L) column scan verifying that `(ra, qa)` contains zero contiguous
+    mismatch/gap runs of length >= `max_contig_run` and zero `win_sz`-column
+    windows with >= `max_win_mm` mismatches/gaps.
+    """
+    n = min(len(ra), len(qa))
+    if n == 0:
+        return True
+    contig_mm = 0
+    win_mm = 0
+    ring = [0] * win_sz
+    r_idx = 0
+    filled = 0
+    for a, b in zip(ra, qa):
+        is_mm = 1 if (a != b or a == "-" or b == "-") else 0
+        if is_mm:
+            contig_mm += 1
+            if contig_mm >= max_contig_run:
+                return False
+        else:
+            contig_mm = 0
+        if filled < win_sz:
+            ring[r_idx] = is_mm
+            win_mm += is_mm
+            filled += 1
+        else:
+            win_mm += is_mm - ring[r_idx]
+            ring[r_idx] = is_mm
+        if win_mm >= max_win_mm:
+            return False
+        r_idx = (r_idx + 1) % win_sz
+    return True
+
+
 def _detect_partial_or_short_inversion(
     ref_blk_seq: str,
     q_blk_seq: str,
@@ -946,9 +996,7 @@ def _detect_partial_or_short_inversion(
         return False, ""
 
     # 2A. Clustered non-palindromic RC 11-mer window inside q_norm (fast O(L+Q), any block length)
-    km_rf = _extract_acgt_11mers(r_norm)
-    rc_ref = reverse_complement(r_norm)
-    km_rc_only = _extract_acgt_11mers(rc_ref) - km_rf
+    km_rf, rc_ref, km_rc_only = _ref_rc_11mer_info(r_norm)
     km_q = _extract_acgt_11mers(q_norm)
     shared_rc_only = km_rc_only & km_q
     if len(shared_rc_only) >= 6:
@@ -1178,6 +1226,20 @@ def _detect_non_collinear_for_block(
         a_ps, a_pe = own_anchor_span
         if a_pe - a_ps >= 30 and (a_pe <= qs - 15 or a_ps >= qe + 15):
             return True, "anchor_order_inversion"
+        if (
+            not lacks_pri_union
+            and qe > qs
+            and aligned_pair is not None
+            and (
+                lo_ident >= 95.0
+                or (
+                    lo_ident >= 93.0
+                    and abs((qe - qs) - len(ref_blk_seq)) <= max(3, int(0.02 * len(ref_blk_seq)))
+                )
+            )
+            and _aligned_pair_has_no_diverged_runs(aligned_pair[0], aligned_pair[1])
+        ):
+            return False, ""
     if not is_split_gene and not lacks_pri_union:
         if qe > qs:
             inv_hit, inv_reason = _detect_partial_or_short_inversion(
@@ -2251,9 +2313,31 @@ class GenomePartitioner:
             self._resolved_miniprot = None
 
         self.liftovers: Dict[str, PairwiseLiftover] = {}
+        self._temp_caches: List[Any] = []
         self.skipped_records: List[Tuple[str, str]] = []
         self.active_records: List[ViralRecord] = list(self.records)
         self.last_timings: Dict[str, float] = {}
+
+    def release_caches(self) -> None:
+        """
+        Releases cached PairwiseLiftover alignment strings/maps and temporary
+        partitioning caches immediately after `build_blocks()` finishes.
+        """
+        for lo in self.liftovers.values():
+            if hasattr(lo, "release_alignments"):
+                lo.release_alignments()
+        self.liftovers.clear()
+        for cache_obj in self._temp_caches:
+            if isinstance(cache_obj, dict):
+                for v in cache_obj.values():
+                    lo_v = v[0] if (isinstance(v, tuple) and v) else v
+                    if hasattr(lo_v, "release_alignments"):
+                        lo_v.release_alignments()
+                cache_obj.clear()
+            elif isinstance(cache_obj, list):
+                cache_obj.clear()
+        self._temp_caches.clear()
+        _ref_rc_11mer_info.cache_clear()
 
     def _select_priority_feature(
         self,
@@ -3060,9 +3144,7 @@ class GenomePartitioner:
                     ref_blk_sub = ref.seq[block.ref_start : block.ref_end]
                     ap_ref: Optional[Tuple[str, str]] = None
                     if (
-                        lo_ident < 95.0
-                        and (len(ref_blk_sub) > 5000 or lo_ident >= 85.0)
-                        and lo._ref_aln
+                        lo._ref_aln
                         and lo._query_aln
                         and lo._ref_to_col
                         and 0 <= block.ref_start <= block.ref_end <= len(ref.seq)
@@ -6518,9 +6600,7 @@ class GenomePartitioner:
                 ref_blk_sub_r = ref.seq[block.ref_start : block.ref_end]
                 ap_ref_r: Optional[Tuple[str, str]] = None
                 if (
-                    lo_ident < 95.0
-                    and (len(ref_blk_sub_r) > 5000 or lo_ident >= 85.0)
-                    and lo._ref_aln
+                    lo._ref_aln
                     and lo._query_aln
                     and lo._ref_to_col
                     and 0 <= block.ref_start <= block.ref_end <= len(ref.seq)
@@ -6701,6 +6781,19 @@ class GenomePartitioner:
                         phase=(3 - u_fr) % 3,
                     )
                     r.features.append(new_uf)
+
+            for _lo_c in comp_lo_cache.values():
+                if hasattr(_lo_c, "release_alignments"):
+                    _lo_c.release_alignments()
+            comp_lo_cache.clear()
+            for _lo_c in case_c_lo_cache.values():
+                if hasattr(_lo_c, "release_alignments"):
+                    _lo_c.release_alignments()
+            case_c_lo_cache.clear()
+            for _lo_u_tup in union_local_lo.values():
+                if _lo_u_tup and hasattr(_lo_u_tup[0], "release_alignments"):
+                    _lo_u_tup[0].release_alignments()
+            union_local_lo.clear()
 
         if internal_sep_by_boundary:
             for ins_idx in sorted(internal_sep_by_boundary.keys(), reverse=True):
