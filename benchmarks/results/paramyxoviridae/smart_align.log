@@ -1,0 +1,50 @@
+# Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/paramyxoviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/sa_paramyxoviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --overlap-mode primary --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/manifest.json --report
+# Exit code: 0 | Timed out: False | Wall clock: 110.018s | Peak RSS: 305.875 MB
+=== STDOUT ===
+=== Smart-Align v0.1.0 ===
+Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/paramyxoviridae.gb
+Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/sa_paramyxoviridae
+MAFFT binary:  /opt/homebrew/bin/mafft
+Algorithm:     auto
+Threads:       4
+Genetic code:  1
+Overlap mode:  primary
+Loaded 70 viral genome records.
+Selected reference genome: PP887450 (15896 bp, 8 CDS features)
+Partitioned into 17 blocks (10 coding CDS blocks [2 overlap], 7 non-coding blocks).
+Lossless check passed: 100% of sequences match input nucleotide content.
+Final aligned length: 16125 bp
+
+Alignment completed successfully in 109.91s!
+  • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/sa_paramyxoviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/sa_paramyxoviridae.fasta
+  • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/sa_paramyxoviridae.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/sa_paramyxoviridae.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/sa_paramyxoviridae.gbk
+  • Per-Sequence QC:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/qc.tsv
+  • Blocks TSV:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/blocks.tsv
+  • Blocks BED:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/blocks.bed
+  • NEXUS Partitions:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/partitions.nex
+  • Per-Gene MSAs:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/per_gene
+  • Run Manifest:      /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/manifest.json
+
+--- Syntenic Block QC Report ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..107         -      108        92.2%  Nuc MSA
+CDS_N_107_1685                         CDS          108..1685      +1     1578       94.8%  Codon MSA [StopCol]
+INTERGENIC_1685_1806                   NON_CODING   1686..1806     -      121        94.1%  Nuc MSA
+CDS_P/V/C_1806_1828                    CDS          1807..1828     +1     22         97.7%  Codon MSA
+OVERLAP_P/V/C_1828_2389                CDS_OVERLAP  1829..2389     +2     561        96.9%  Overlap Codon MSA (P/V/C)
+CDS_P/V/C_2389_2498                    CDS          2390..2498     +2     316        93.6%  Codon MSA
+OVERLAP_P/V/C_2498_2705                CDS_OVERLAP  2499..2705     +3     207        96.6%  Overlap Codon MSA (P/V/C); Absent:MW916928,MW916930,MW916933,MW916925,+15
+CDS_P/V/C_2705_3330                    CDS          2706..3330     +3     625        95.7%  Codon MSA [StopCol]
+INTERGENIC_3330_3437                   NON_CODING   3331..3437     -      107        92.0%  Nuc MSA
+CDS_M_3437_4445                        CDS          3438..4445     +1     1008       96.8%  Codon MSA [StopCol]
+INTERGENIC_4445_5459                   NON_CODING   4446..5459     -      1026       89.1%  Nuc MSA
+CDS_F_5459_7112                        CDS          5460..7112     +1     1653       95.8%  Codon MSA [StopCol]
+INTERGENIC_7112_7272                   NON_CODING   7113..7272     -      160        89.3%  Nuc MSA
+CDS_H_7272_9126                        CDS          7273..9126     +1     1854       95.4%  Codon MSA [StopCol]
+INTERGENIC_9126_9235                   NON_CODING   9127..9235     -      109        91.7%  Nuc MSA
+CDS_L_9235_15787                       CDS          9236..15787    +1     6552       96.0%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   15788..15896   -      118        92.7%  Nuc MSA

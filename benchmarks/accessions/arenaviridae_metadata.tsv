@@ -1,0 +1,73 @@
+accession	length	year	country	host	cds_count	pct_n	mean_pairwise_nt_id
+NC_004296.1	3402	2018	NA	NA	2	0.00	81.65
+NC_004297.1	7279	2018	NA	NA	2	0.00	81.87
+MK118001.1	3358	2018	Nigeria	Homo sapiens	2	1.28	82.66
+MK117917.1	7208	2018	Nigeria	Homo sapiens	2	2.44	78.71
+OL774861.1	3371	1977	Nigeria	Homo sapiens	2	0.00	80.12
+OL774860.1	7170	1977	Nigeria	Homo sapiens	2	0.00	76.93
+MK117989.1	3258	2018	Nigeria	Homo sapiens	2	0.98	84.43
+MK117905.1	7001	2018	Nigeria	Homo sapiens	2	2.13	81.74
+MG812675.1	3426	1976	Nigeria	Homo sapiens	2	0.00	74.71
+MG812674.1	7327	1976	Nigeria	Homo sapiens	2	0.00	67.61
+LC387478.1	3267	2014	Nigeria	Homo sapiens	2	0.00	81.06
+LC387479.1	7170	2014	Nigeria	Homo sapiens	2	0.00	81.97
+MG812667.1	3347	2017	Liberia	Homo sapiens	2	0.00	82.20
+MG812666.1	7299	2017	Liberia	Homo sapiens	2	0.00	78.98
+OL774863.1	3566	2009	Mali	Homo sapiens	2	0.00	75.85
+OL774862.1	7242	2009	Mali	Homo sapiens	2	0.00	74.20
+MZ169799.1	3368	2018	Nigeria	Homo sapiens	2	0.00	84.41
+MZ169798.1	7127	2018	Nigeria	Homo sapiens	2	0.00	81.59
+OM140827.1	3363	1989	Nigeria	Homo sapiens	2	0.00	81.09
+OM140826.1	7277	1989	Nigeria	Homo sapiens	2	0.00	78.75
+MG812641.1	3457	1989	Nigeria	Homo sapiens	2	0.00	80.46
+MG812640.1	7274	1989	Nigeria	Homo sapiens	2	0.00	78.74
+MG812685.1	3388	1996	Guinea	Homo sapiens	2	0.00	81.95
+MG812684.1	7248	1996	Guinea	Homo sapiens	2	0.00	81.77
+PX115266.1	3389	2021	Guinea	Homo sapiens	2	0.27	82.84
+PX115265.1	7257	2021	Guinea	Homo sapiens	2	0.48	80.75
+MG812658.1	3378	2014	Liberia	Homo sapiens	2	0.38	82.30
+MG812659.1	7255	2014	Liberia	Homo sapiens	2	0.00	79.42
+OM140831.1	3420	2000	Nigeria	Homo sapiens	2	0.00	76.37
+OM140830.1	7237	2000	Nigeria	Homo sapiens	2	0.00	80.68
+PX115287.1	3273	2023	Guinea	Homo sapiens	2	0.21	80.83
+PX115288.1	7087	2023	Guinea	Homo sapiens	2	4.66	77.79
+PZ239818.1	3406	2022	Nigeria	H.sapiens	2	0.00	83.36
+PZ239819.1	7259	2022	Nigeria	H.sapiens	2	0.00	80.02
+MG812650.1	3380	2015	Liberia	Homo sapiens	2	0.00	83.18
+MG812651.1	7168	2015	Liberia	Homo sapiens	2	0.00	80.69
+OM735974.1	3400	2019	Sierra Leone	Lophuromys sikapusi	2	0.00	81.95
+OM735975.1	7240	2019	Sierra Leone	Lophuromys sikapusi	2	0.00	81.31
+OM735968.1	3400	2019	Sierra Leone	Mastomys natalensis	2	0.00	83.04
+OM735969.1	7279	2019	Sierra Leone	Mastomys natalensis	2	0.00	81.67
+PV847663.1	3379	2022	Guinea	Homo sapiens	2	1.66	82.11
+PV847664.1	7246	2022	Guinea	Homo sapiens	2	0.25	81.13
+PX115296.1	3396	2024	Guinea	Homo sapiens	2	0.29	83.19
+PX115295.1	7125	2024	Guinea	Homo sapiens	2	1.11	81.00
+OM791220.1	3401	2020	Sierra Leone	Mastomys natalensis	2	0.00	81.35
+OM791219.1	7275	2020	Sierra Leone	Mastomys natalensis	2	0.00	81.47
+MH215285.1	3398	2018	Liberia	Homo sapiens	2	0.00	83.14
+MH215284.1	7279	2018	Liberia	Homo sapiens	2	0.00	80.97
+MG812632.1	3391	1981	Liberia	Homo sapiens	2	0.00	82.82
+MG812633.1	7238	1981	Liberia	Homo sapiens	2	0.00	75.28
+PX115292.1	3215	2024	Guinea	Homo sapiens	2	0.00	79.95
+PX115291.1	7116	2024	Guinea	Homo sapiens	2	0.96	80.69
+MG812681.1	3400	1974	Nigeria	Homo sapiens	2	0.00	83.95
+MG812680.1	7254	1974	Nigeria	Homo sapiens	2	0.00	80.11
+OM791230.1	3400	2019	Sierra Leone	Mastomys natalensis	2	0.00	83.33
+OM791229.1	7287	2019	Sierra Leone	Mastomys natalensis	2	0.00	81.41
+PZ239820.1	3338	2024	Nigeria	H.sapiens	2	0.00	84.16
+PZ239821.1	7118	2024	Nigeria	H.sapiens	2	0.00	81.70
+MH215279.1	3392	2018	Liberia	Homo sapiens	2	0.00	83.00
+MH215278.1	7173	2018	Liberia	Homo sapiens	2	0.00	80.82
+MG812631.1	3402	1981	Liberia	Homo sapiens	2	0.00	81.05
+MG812630.1	7243	1981	Liberia	Homo sapiens	2	0.00	82.83
+PX115278.1	3401	2023	Guinea	Homo sapiens	2	0.03	83.79
+PX115277.1	7247	2023	Guinea	Homo sapiens	2	0.36	82.07
+MG812679.1	3388	2010	Liberia	Homo sapiens	2	0.00	83.26
+MG812678.1	7175	2010	Liberia	Homo sapiens	2	0.00	80.92
+OL774859.1	3387	2009	Nigeria	Homo sapiens	2	0.00	84.35
+OL774858.1	7183	2009	Nigeria	Homo sapiens	2	0.00	81.97
+PZ239822.1	3338	2024	Nigeria	H.sapiens	2	0.00	86.19
+PZ239823.1	7057	2024	Nigeria	H.sapiens	2	0.00	83.61
+PX115302.1	3398	2021	Guinea	Homo sapiens	2	0.59	79.80
+PX115301.1	7243	2021	Guinea	Homo sapiens	2	0.28	81.27

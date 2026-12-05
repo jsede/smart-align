@@ -1,0 +1,19 @@
+#NEXUS
+begin sets;
+    charset 5UTR = 1-24;
+    charset CDS_PA_24_595_pos1 = 25-594\3;
+    charset CDS_PA_24_595_pos2 = 26-594\3;
+    charset CDS_PA_24_595_pos3 = 27-594\3;
+    charset CDS_PA_24_595_suffix = 595;
+    charset OVERLAP_PA_PA-X_595_784_prefix = 596-597;
+    charset OVERLAP_PA_PA-X_595_784_pos1 = 598-783\3;
+    charset OVERLAP_PA_PA-X_595_784_pos2 = 599-783\3;
+    charset OVERLAP_PA_PA-X_595_784_pos3 = 600-783\3;
+    charset OVERLAP_PA_PA-X_595_784_suffix = 784;
+    charset CDS_PA_784_2175_prefix = 785-786;
+    charset CDS_PA_784_2175_pos1 = 787-2235\3;
+    charset CDS_PA_784_2175_pos2 = 788-2235\3;
+    charset CDS_PA_784_2175_pos3 = 789-2235\3;
+    charset CDS_PA_784_2175_suffix = 2236-2237;
+    charset 3UTR = 2238-2295;
+end;

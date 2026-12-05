@@ -1,0 +1,91 @@
+accession	length	year	country	host	cds_count	pct_n	mean_pairwise_nt_id
+NC_003977.2	3182	2021	NA	NA	7	0.00	91.84
+OR250048.1	3215	2021	French Polynesia	Homo sapiens	6	0.00	85.28
+PV526231.1	3215	2022	China	Homo sapiens	4	0.00	88.97
+PZ495795.1	3221	2023	Kenya	Homo sapiens	6	0.00	89.57
+LC886235.1	3185	2010	Japan	Homo sapiens	4	0.00	87.81
+MW926562.1	3212	2022	United Kingdom	Homo sapiens	6	0.00	90.38
+PV526187.1	3215	2022	China	Homo sapiens	4	0.00	88.75
+LC150335.1	3215	2016	Japan	Homo sapiens	5	0.00	88.51
+PZ495841.1	3221	2024	Kenya	Homo sapiens	6	0.00	90.67
+PZ495692.1	3212	2020	Kenya	Homo sapiens	7	0.00	90.75
+QB060667.1	3215	2023	Venezuela	Homo sapiens	7	0.00	85.65
+PZ495867.1	3182	2022	Kenya	Homo sapiens	7	0.00	90.97
+PV526211.1	3215	2023	China	Homo sapiens	4	0.00	89.15
+PZ954311.1	3182	2024	Russia	Homo sapiens	4	0.00	90.32
+LC773632.1	3221	2021	Gabon	Homo sapiens	7	0.00	90.63
+PZ495860.1	3182	2019	Kenya	Homo sapiens	7	0.00	91.39
+AB674412.1	3152	2026	Turkiye	NA	4	0.00	89.78
+PZ495842.1	3221	2024	Kenya	Homo sapiens	6	0.00	89.85
+PZ954308.1	3182	2024	Russia	Homo sapiens	4	0.00	90.44
+PX116425.1	3182	2024	Guinea	Homo sapiens	5	0.00	90.82
+PZ495863.1	3182	2021	Kenya	Homo sapiens	7	0.00	91.24
+AB674424.1	3182	2026	Turkiye	NA	4	0.00	90.58
+AB674416.1	3182	2026	Turkiye	NA	5	0.00	90.68
+LC791220.1	3215	2021	Japan	Homo sapiens	4	0.00	89.57
+PZ954294.1	3221	2024	Russia	Homo sapiens	4	0.00	89.90
+OR936041.1	3215	2018	Viet Nam	Homo sapiens	7	0.03	89.49
+PZ495792.1	3221	2023	Kenya	Homo sapiens	6	0.00	89.73
+PZ954313.1	3182	2024	Russia	Homo sapiens	4	0.00	91.37
+PX116402.1	3212	2024	Guinea	Homo sapiens	5	0.00	90.56
+PQ046054.1	3215	2018	Viet Nam	Homo sapiens	7	0.00	89.49
+PZ495869.1	3182	2022	Kenya	Homo sapiens	7	0.00	91.24
+PZ495791.1	3221	2023	Kenya	Homo sapiens	6	0.00	89.66
+PZ954357.1	3176	2023	Russia	Homo sapiens	4	0.00	91.38
+PZ495691.1	3212	2019	Kenya	Homo sapiens	7	0.00	90.46
+PZ495868.1	3182	2022	Kenya	Homo sapiens	7	0.00	91.29
+PZ495832.1	3221	2024	Kenya	Homo sapiens	6	0.00	89.43
+PZ495803.1	3221	2023	Kenya	Homo sapiens	6	0.00	89.67
+PX116461.1	3182	2024	Guinea	Homo sapiens	5	0.00	91.37
+PZ954310.1	3182	2024	Russia	Homo sapiens	4	0.00	91.20
+PZ954348.1	3182	2023	Russia	Homo sapiens	4	0.00	91.23
+PZ954318.1	3182	2024	Russia	Homo sapiens	4	0.00	90.68
+AB194948.1	3212	2024	Cameroon	NA	4	0.00	90.77
+PX116419.1	3182	2024	Guinea	Homo sapiens	5	0.00	90.90
+PZ495843.1	3221	2024	Kenya	Homo sapiens	6	0.00	89.62
+AB674425.1	3182	2026	Turkiye	NA	4	0.00	91.13
+PX116426.1	3182	2024	Guinea	Homo sapiens	5	0.00	90.70
+AB674413.1	3167	2026	Turkiye	NA	4	0.00	90.63
+AB674411.1	3182	2026	Turkiye	NA	4	0.00	91.58
+PX116421.1	3182	2024	Guinea	Homo sapiens	5	0.00	91.37
+PZ954292.1	3182	2023	Russia	Homo sapiens	4	0.00	91.12
+PZ577797.1	3182	2025	Russia	Homo sapiens	5	0.00	91.30
+PZ495855.1	3182	2019	Kenya	Homo sapiens	7	0.00	91.24
+OP009532.1	3212	2018	Nigeria	Homo sapiens	7	1.31	89.52
+PZ495882.1	3182	2023	Kenya	Homo sapiens	7	0.00	91.35
+PV526127.1	3215	2022	China	Homo sapiens	4	0.00	88.74
+PZ495849.1	3221	2024	Kenya	Homo sapiens	6	0.00	90.18
+PZ495813.1	3221	2023	Kenya	Homo sapiens	6	0.00	90.00
+PZ954351.1	3182	2023	Russia	Homo sapiens	4	0.00	91.50
+PZ495786.1	3221	2020	Kenya	Homo sapiens	6	0.00	89.88
+PZ495819.1	3221	2020	Kenya	Homo sapiens	6	0.00	89.90
+PX116509.1	3182	2022	Russia	Homo sapiens	5	0.00	91.36
+MW926561.1	3212	2022	United Kingdom	Homo sapiens	7	0.00	90.98
+PZ954339.1	3182	2023	Russia	Homo sapiens	4	0.00	91.16
+QB060665.1	3221	2024	Venezuela	Homo sapiens	7	0.00	89.76
+OR250061.1	3215	2021	French Polynesia	Homo sapiens	6	0.00	89.08
+PV526052.1	3227	2022	China	Homo sapiens	4	0.00	88.56
+PZ954349.1	3182	2023	Russia	Homo sapiens	4	0.00	91.16
+PZ495859.1	3182	2020	Kenya	Homo sapiens	7	0.00	91.22
+PZ495839.1	3221	2024	Kenya	Homo sapiens	6	0.00	89.77
+PP445053.1	3213	2020	Senegal	Homo sapiens	6	0.00	90.84
+PZ495816.1	3221	2020	Kenya	Homo sapiens	6	0.00	89.95
+PX116514.1	3182	2022	Russia	Homo sapiens	5	0.00	91.40
+LC884508.1	3215	2024	Japan	Homo sapiens	4	0.00	89.45
+MW926565.1	3197	2022	United Kingdom	Homo sapiens	7	0.00	90.22
+PZ495858.1	3182	2020	Kenya	Homo sapiens	7	0.00	91.55
+PZ495862.1	3182	2019	Kenya	Homo sapiens	7	0.00	91.42
+LC886238.1	3215	1995	Japan	Homo sapiens	4	0.00	89.13
+OP009528.1	3212	2018	Nigeria	Homo sapiens	7	1.03	90.11
+OR250062.1	3215	2021	French Polynesia	Homo sapiens	6	0.00	89.08
+MW926566.1	3200	2022	United Kingdom	Homo sapiens	7	0.00	90.76
+QB060671.1	3215	2024	Venezuela	Homo sapiens	7	0.00	85.31
+PZ495690.1	3212	2019	Kenya	Homo sapiens	7	0.00	90.76
+OR250060.1	3215	2019	French Polynesia	Homo sapiens	6	0.00	88.95
+MW926564.1	3212	2022	United Kingdom	Homo sapiens	7	0.00	90.95
+AB014366.1	3227	2024	NA	NA	4	0.00	89.08
+PV526134.1	3215	2022	China	Homo sapiens	4	0.00	89.54
+PX116511.1	3182	2022	Russia	Homo sapiens	5	0.00	91.34
+PZ495864.1	3182	2021	Kenya	Homo sapiens	7	0.00	91.89
+MW926563.1	3212	2022	United Kingdom	Homo sapiens	7	0.00	91.01
+PZ495870.1	3182	2022	Kenya	Homo sapiens	7	0.00	91.41

@@ -1,0 +1,329 @@
+# Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/orthomyxoviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --segmented --overlap-mode primary --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/manifest.json --report
+# Exit code: 0 | Timed out: False | Wall clock: 437.012s | Peak RSS: 159.859 MB
+=== STDOUT ===
+=== Smart-Align v0.1.0 ===
+Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/orthomyxoviridae.gb
+Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae
+MAFFT binary:  /opt/homebrew/bin/mafft
+Algorithm:     auto
+Threads:       4
+Genetic code:  1
+Overlap mode:  primary
+Loaded 372 viral genome records.
+Clustered into 18 segment(s).
+  [QB417207] ref=QB417207 (2341 bp, 2 CDS), 5 blocks, aligned_len=2521 bp
+  [QB417206] ref=QB417206 (2233 bp, 2 CDS), 5 blocks, aligned_len=2295 bp
+  [QB417194] ref=QB417194 (1027 bp, 2 CDS), 6 blocks, aligned_len=1029 bp
+  [QB417196] ref=QB417196 (890 bp, 2 CDS), 6 blocks, aligned_len=929 bp
+  [QB416404] ref=QB416404 (838 bp, 2 CDS), 4 blocks, aligned_len=871 bp
+  [PX859855] ref=PX859855 (838 bp, 2 CDS), 4 blocks, aligned_len=838 bp
+  [QB417200] ref=QB417200 (2341 bp, 1 CDS), 3 blocks, aligned_len=2344 bp
+  [PX632400] ref=PX632400 (2280 bp, 1 CDS), 1 blocks, aligned_len=2282 bp
+  [QB417193] ref=QB417193 (1762 bp, 1 CDS), 3 blocks, aligned_len=1762 bp
+  [PV717757] ref=PV717757 (1755 bp, 1 CDS), 3 blocks, aligned_len=1758 bp
+  [PX632403] ref=PX632403 (1735 bp, 1 CDS), 3 blocks, aligned_len=1738 bp
+  [QB416400] ref=QB416400 (1701 bp, 1 CDS), 1 blocks, aligned_len=1701 bp
+  [QB401272] ref=QB401272 (1683 bp, 1 CDS), 1 blocks, aligned_len=1683 bp
+  [QB417197] ref=QB417197 (1566 bp, 1 CDS), 3 blocks, aligned_len=1566 bp
+  [PX632404] ref=PX632404 (1560 bp, 1 CDS), 3 blocks, aligned_len=1567 bp
+  [QB417195] ref=QB417195 (1468 bp, 1 CDS), 3 blocks, aligned_len=1468 bp
+  [PV717767] ref=PV717767 (1458 bp, 1 CDS), 3 blocks, aligned_len=1458 bp
+  [PX632405] ref=PX632405 (1424 bp, 1 CDS), 2 blocks, aligned_len=1426 bp
+Lossless check passed: 100% of sequences match input nucleotide content.
+
+Alignment completed successfully in 436.86s!
+  • QB417207:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417207.geneious
+  • QB417207:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417207.fasta
+  • QB417207:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417207.gbk
+  • QB417207:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417207.gff3
+  • QB417207:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417207.ungapped.gff3
+  • QB417207:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417207.tsv
+  • QB417207:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417207.bed
+  • QB417207:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB417207.nex
+  • QB417207:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB417207
+  • QB417206:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417206.geneious
+  • QB417206:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417206.fasta
+  • QB417206:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417206.gbk
+  • QB417206:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417206.gff3
+  • QB417206:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417206.ungapped.gff3
+  • QB417206:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417206.tsv
+  • QB417206:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417206.bed
+  • QB417206:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB417206.nex
+  • QB417206:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB417206
+  • QB417194:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417194.geneious
+  • QB417194:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417194.fasta
+  • QB417194:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417194.gbk
+  • QB417194:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417194.gff3
+  • QB417194:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417194.ungapped.gff3
+  • QB417194:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417194.tsv
+  • QB417194:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417194.bed
+  • QB417194:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB417194.nex
+  • QB417194:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB417194
+  • QB417196:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417196.geneious
+  • QB417196:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417196.fasta
+  • QB417196:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417196.gbk
+  • QB417196:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417196.gff3
+  • QB417196:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417196.ungapped.gff3
+  • QB417196:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417196.tsv
+  • QB417196:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417196.bed
+  • QB417196:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB417196.nex
+  • QB417196:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB417196
+  • QB416404:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416404.geneious
+  • QB416404:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416404.fasta
+  • QB416404:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416404.gbk
+  • QB416404:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416404.gff3
+  • QB416404:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416404.ungapped.gff3
+  • QB416404:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB416404.tsv
+  • QB416404:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB416404.bed
+  • QB416404:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB416404.nex
+  • QB416404:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB416404
+  • PX859855:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX859855.geneious
+  • PX859855:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX859855.fasta
+  • PX859855:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX859855.gbk
+  • PX859855:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX859855.gff3
+  • PX859855:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX859855.ungapped.gff3
+  • PX859855:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX859855.tsv
+  • PX859855:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX859855.bed
+  • PX859855:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_PX859855.nex
+  • PX859855:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/PX859855
+  • QB417200:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417200.geneious
+  • QB417200:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417200.fasta
+  • QB417200:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417200.gbk
+  • QB417200:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417200.gff3
+  • QB417200:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417200.ungapped.gff3
+  • QB417200:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417200.tsv
+  • QB417200:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417200.bed
+  • QB417200:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB417200.nex
+  • QB417200:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB417200
+  • PX632400:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632400.geneious
+  • PX632400:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632400.fasta
+  • PX632400:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632400.gbk
+  • PX632400:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632400.gff3
+  • PX632400:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632400.ungapped.gff3
+  • PX632400:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX632400.tsv
+  • PX632400:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX632400.bed
+  • PX632400:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_PX632400.nex
+  • PX632400:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/PX632400
+  • QB417193:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417193.geneious
+  • QB417193:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417193.fasta
+  • QB417193:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417193.gbk
+  • QB417193:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417193.gff3
+  • QB417193:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417193.ungapped.gff3
+  • QB417193:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417193.tsv
+  • QB417193:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417193.bed
+  • QB417193:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB417193.nex
+  • QB417193:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB417193
+  • PV717757:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717757.geneious
+  • PV717757:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717757.fasta
+  • PV717757:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717757.gbk
+  • PV717757:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717757.gff3
+  • PV717757:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717757.ungapped.gff3
+  • PV717757:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PV717757.tsv
+  • PV717757:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PV717757.bed
+  • PV717757:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_PV717757.nex
+  • PV717757:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/PV717757
+  • PX632403:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632403.geneious
+  • PX632403:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632403.fasta
+  • PX632403:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632403.gbk
+  • PX632403:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632403.gff3
+  • PX632403:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632403.ungapped.gff3
+  • PX632403:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX632403.tsv
+  • PX632403:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX632403.bed
+  • PX632403:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_PX632403.nex
+  • PX632403:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/PX632403
+  • QB416400:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416400.geneious
+  • QB416400:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416400.fasta
+  • QB416400:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416400.gbk
+  • QB416400:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416400.gff3
+  • QB416400:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB416400.ungapped.gff3
+  • QB416400:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB416400.tsv
+  • QB416400:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB416400.bed
+  • QB416400:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB416400.nex
+  • QB416400:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB416400
+  • QB401272:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB401272.geneious
+  • QB401272:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB401272.fasta
+  • QB401272:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB401272.gbk
+  • QB401272:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB401272.gff3
+  • QB401272:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB401272.ungapped.gff3
+  • QB401272:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB401272.tsv
+  • QB401272:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB401272.bed
+  • QB401272:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB401272.nex
+  • QB401272:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB401272
+  • QB417197:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417197.geneious
+  • QB417197:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417197.fasta
+  • QB417197:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417197.gbk
+  • QB417197:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417197.gff3
+  • QB417197:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417197.ungapped.gff3
+  • QB417197:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417197.tsv
+  • QB417197:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417197.bed
+  • QB417197:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB417197.nex
+  • QB417197:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB417197
+  • PX632404:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632404.geneious
+  • PX632404:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632404.fasta
+  • PX632404:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632404.gbk
+  • PX632404:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632404.gff3
+  • PX632404:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632404.ungapped.gff3
+  • PX632404:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX632404.tsv
+  • PX632404:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX632404.bed
+  • PX632404:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_PX632404.nex
+  • PX632404:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/PX632404
+  • QB417195:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417195.geneious
+  • QB417195:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417195.fasta
+  • QB417195:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417195.gbk
+  • QB417195:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417195.gff3
+  • QB417195:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_QB417195.ungapped.gff3
+  • QB417195:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417195.tsv
+  • QB417195:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_QB417195.bed
+  • QB417195:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_QB417195.nex
+  • QB417195:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/QB417195
+  • PV717767:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717767.geneious
+  • PV717767:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717767.fasta
+  • PV717767:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717767.gbk
+  • PV717767:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717767.gff3
+  • PV717767:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PV717767.ungapped.gff3
+  • PV717767:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PV717767.tsv
+  • PV717767:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PV717767.bed
+  • PV717767:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_PV717767.nex
+  • PV717767:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/PV717767
+  • PX632405:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632405.geneious
+  • PX632405:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632405.fasta
+  • PX632405:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632405.gbk
+  • PX632405:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632405.gff3
+  • PX632405:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/sa_orthomyxoviridae_PX632405.ungapped.gff3
+  • PX632405:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX632405.tsv
+  • PX632405:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/blocks_PX632405.bed
+  • PX632405:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/partitions_PX632405.nex
+  • PX632405:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/per_gene/PX632405
+  • qc_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/qc.tsv
+  • manifest: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/manifest.json
+
+--- Syntenic Block QC Report [QB417207] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..24          -      24         96.2%  Nuc MSA
+CDS_PB1_24_118                         CDS          25..118        +1     210        91.5%  Codon MSA
+OVERLAP_PB1_PB1-F2_118_382             CDS_OVERLAP  119..382       +2     273        89.7%  Overlap Codon MSA (PB1)
+CDS_PB1_382_2301                       CDS          383..2301      +2     1954       88.5%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   2302..2341     -      60         98.8%  Nuc MSA
+
+--- Syntenic Block QC Report [QB417206] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..24          -      24         92.8%  Nuc MSA
+CDS_PA_24_595                          CDS          25..595        +1     571        87.7%  Codon MSA
+OVERLAP_PA_PA-X_595_784                CDS_OVERLAP  596..784       +2     189        94.8%  Overlap Codon MSA (PA)
+CDS_PA_784_2175                        CDS          785..2175      +2     1453       86.6%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   2176..2233     -      58         95.3%  Nuc MSA
+
+--- Syntenic Block QC Report [QB417194] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..25          -      25         90.9%  Nuc MSA
+CDS_M2_part1_25_51                     CDS          26..51         +1     26         97.1%  Codon MSA
+CDS_M1_51_739                          CDS          52..739        +3     688        88.9%  Codon MSA
+OVERLAP_M2_M1_739_784                  CDS_OVERLAP  740..784       +1     45         88.6%  Overlap Codon MSA (M1) [StopCol]
+CDS_M2_part2_784_1007                  CDS          785..1007      +3     225        91.0%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1008..1027     -      20        100.0%  Nuc MSA
+
+--- Syntenic Block QC Report [QB417196] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..26          -      26         97.9%  Nuc MSA
+CDS_NEP_part1_26_56                    CDS          27..56         +1     30         94.5%  Codon MSA
+CDS_NS1_56_528                         CDS          57..528        +1     472        85.3%  Codon MSA
+OVERLAP_NEP_NS1_528_719                CDS_OVERLAP  529..719       +2     191        92.2%  Overlap Codon MSA (NS1) [StopCol]
+CDS_NEP_part2_719_864                  CDS          720..864       +3     184        88.8%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   865..890       -      26         98.4%  Nuc MSA
+
+--- Syntenic Block QC Report [QB416404] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+CDS_NEP_part1_0_30                     CDS          1..30          +1     30         95.6%  Codon MSA
+CDS_NS1_30_502                         CDS          31..502        +1     472        90.4%  Codon MSA
+OVERLAP_NEP_NS1_502_660                CDS_OVERLAP  503..660       +2     191        96.0%  Overlap Codon MSA (NS1) [StopCol]
+CDS_NEP_part2_660_838                  CDS          661..838       +3     178        95.3%  Codon MSA [StopCol]
+
+--- Syntenic Block QC Report [PX859855] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+CDS_NEP_part1_0_30                     CDS          1..30          +1     30        100.0%  Codon MSA
+CDS_NS1_30_502                         CDS          31..502        +1     472        99.8%  Codon MSA
+OVERLAP_NEP_NS1_502_693                CDS_OVERLAP  503..693       +2     191       100.0%  Overlap Codon MSA (NS1) [StopCol]
+CDS_NEP_part2_693_838                  CDS          694..838       +3     145       100.0%  Codon MSA [StopCol]
+
+--- Syntenic Block QC Report [QB417200] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..27          -      27         91.0%  Nuc MSA
+CDS_PB2_27_2307                        CDS          28..2307       +1     2282       86.1%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   2308..2341     -      35         90.4%  Nuc MSA
+
+--- Syntenic Block QC Report [PX632400] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+CDS_PB2_0_2280                         CDS          1..2280        +1     2282       87.8%  Codon MSA [StopCol]
+
+--- Syntenic Block QC Report [QB417193] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..29          -      29        100.0%  Nuc MSA
+CDS_HA_29_1730                         CDS          30..1730       +1     1701       98.7%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1731..1762     -      32        100.0%  Nuc MSA
+
+--- Syntenic Block QC Report [PV717757] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..17          -      17         99.0%  Nuc MSA
+CDS_HA_17_1721                         CDS          18..1721       +1     1707       91.7%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1722..1755     -      34         94.9%  Nuc MSA
+
+--- Syntenic Block QC Report [PX632403] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..26          -      27         93.3%  Nuc MSA
+CDS_HA_26_1709                         CDS          27..1709       +1     1685       87.8%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1710..1735     -      26        100.0%  Nuc MSA
+
+--- Syntenic Block QC Report [QB416400] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+CDS_HA_0_1701                          CDS          1..1701        +1     1701       98.3%  Codon MSA [StopCol]
+
+--- Syntenic Block QC Report [QB401272] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+CDS_HA_0_1683                          CDS          1..1683        +1     1683       87.0%  Codon MSA [StopCol]
+
+--- Syntenic Block QC Report [QB417197] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..45          -      45        100.0%  Nuc MSA
+CDS_NP_45_1542                         CDS          46..1542       +1     1497       98.9%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1543..1566     -      24        100.0%  Nuc MSA
+
+--- Syntenic Block QC Report [PX632404] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..40          -      45         94.2%  Nuc MSA
+CDS_NP_40_1537                         CDS          41..1537       +1     1499       88.3%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1538..1560     -      23         97.8%  Nuc MSA
+
+--- Syntenic Block QC Report [QB417195] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..19          -      19         83.3%  Nuc MSA
+CDS_NA_19_1429                         CDS          20..1429       +1     1410       86.2%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1430..1468     -      39        100.0%  Nuc MSA
+
+--- Syntenic Block QC Report [PV717767] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..20          -      20        100.0%  Nuc MSA
+CDS_NA_20_1430                         CDS          21..1430       +1     1410       87.0%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1431..1458     -      28         94.4%  Nuc MSA
+
+--- Syntenic Block QC Report [PX632405] ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+CDS_NA_0_1410                          CDS          1..1410        +1     1412       85.6%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1411..1424     -      14        100.0%  Nuc MSA

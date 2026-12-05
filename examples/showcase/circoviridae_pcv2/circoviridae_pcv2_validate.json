@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "uniform_length_ok": true,
+  "lossless_ok": true,
+  "alignment_length": 1784,
+  "num_sequences": 18,
+  "min_codon_consistency": 100.0,
+  "overall_consistency_pct": 100.0,
+  "segmented": false,
+  "rearranged_records": [],
+  "per_block": [
+    {
+      "block_name": "CDS_Rep_50_995",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 50,
+      "aln_end": 995,
+      "coding_width_ok": true,
+      "audited_cols": 945,
+      "consistent_cols": 945,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {},
+      "passed": true
+    },
+    {
+      "block_name": "CDS_Cap_1028_1745",
+      "block_type": "CDS",
+      "strand": -1,
+      "aln_start": 1034,
+      "aln_end": 1751,
+      "coding_width_ok": true,
+      "audited_cols": 717,
+      "consistent_cols": 717,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {},
+      "passed": true
+    }
+  ],
+  "lossless_errors": [],
+  "errors": []
+}

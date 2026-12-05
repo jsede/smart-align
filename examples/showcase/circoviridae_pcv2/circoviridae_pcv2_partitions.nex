@@ -1,0 +1,12 @@
+#NEXUS
+begin sets;
+    charset 5UTR = 1-50;
+    charset CDS_Rep_50_995_pos1 = 51-995\3;
+    charset CDS_Rep_50_995_pos2 = 52-995\3;
+    charset CDS_Rep_50_995_pos3 = 53-995\3;
+    charset INTERGENIC_995_1028 = 996-1034;
+    charset CDS_Cap_1028_1745_pos1 = 1037-1751\3;
+    charset CDS_Cap_1028_1745_pos2 = 1036-1751\3;
+    charset CDS_Cap_1028_1745_pos3 = 1035-1751\3;
+    charset 3UTR = 1752-1784;
+end;

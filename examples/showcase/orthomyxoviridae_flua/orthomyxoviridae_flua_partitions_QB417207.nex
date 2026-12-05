@@ -1,0 +1,20 @@
+#NEXUS
+begin sets;
+    charset 5UTR = 1-24;
+    charset CDS_PB1_24_118_prefix = 25-26;
+    charset CDS_PB1_24_118_pos1 = 27-119\3;
+    charset CDS_PB1_24_118_pos2 = 28-119\3;
+    charset CDS_PB1_24_118_pos3 = 29-119\3;
+    charset CDS_PB1_24_118_suffix = 120;
+    charset OVERLAP_PB1_PB1-F2_118_382_prefix = 121-122;
+    charset OVERLAP_PB1_PB1-F2_118_382_pos1 = 123-392\3;
+    charset OVERLAP_PB1_PB1-F2_118_382_pos2 = 124-392\3;
+    charset OVERLAP_PB1_PB1-F2_118_382_pos3 = 125-392\3;
+    charset OVERLAP_PB1_PB1-F2_118_382_suffix = 393;
+    charset CDS_PB1_382_2301_prefix = 394-395;
+    charset CDS_PB1_382_2301_pos1 = 396-2345\3;
+    charset CDS_PB1_382_2301_pos2 = 397-2345\3;
+    charset CDS_PB1_382_2301_pos3 = 398-2345\3;
+    charset CDS_PB1_382_2301_suffix = 2346-2347;
+    charset 3UTR = 2348-2407;
+end;

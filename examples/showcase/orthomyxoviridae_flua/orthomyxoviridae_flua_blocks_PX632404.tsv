@@ -1,0 +1,4 @@
+block_name	block_type	strand	reading_frame	ref_start	ref_end	aln_start	aln_end	aln_length	prefix_cols	suffix_cols	stop_cols	nt_identity	priority_gene	codon_fallback	case4_insertion_cols
+5UTR	NON_CODING	1	0	0	40	0	45	45	0	0		93.27			
+CDS_NP_40_1537	CDS	1	0	40	1537	45	1544	1499	0	2	1494,1495,1496	87.74			
+3UTR	NON_CODING	1	0	1537	1560	1544	1567	23	0	0		92.45			

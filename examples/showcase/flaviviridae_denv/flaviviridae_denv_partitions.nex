@@ -1,0 +1,8 @@
+#NEXUS
+begin sets;
+    charset 5UTR = 1-105;
+    charset CDS_POLY_95_10274_pos1 = 106-10293\3;
+    charset CDS_POLY_95_10274_pos2 = 107-10293\3;
+    charset CDS_POLY_95_10274_pos3 = 108-10293\3;
+    charset 3UTR = 10294-10783;
+end;

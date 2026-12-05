@@ -54,3 +54,12 @@ Example/
 !examples/public/*.gb
 !examples/public/*.fasta
 !examples/public/*.gff
+
+# Virosphere benchmark workspace (raw GenBank, caches, heavy alignments)
+benchmarks/workspace/
+!benchmarks/accessions/
+!benchmarks/accessions/*.tsv
+!benchmarks/results/
+!benchmarks/results/**
+!examples/showcase/
+!examples/showcase/**

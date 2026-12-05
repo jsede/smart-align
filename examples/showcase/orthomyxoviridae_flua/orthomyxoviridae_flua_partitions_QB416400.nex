@@ -1,0 +1,6 @@
+#NEXUS
+begin sets;
+    charset CDS_HA_0_1701_pos1 = 1-1701\3;
+    charset CDS_HA_0_1701_pos2 = 2-1701\3;
+    charset CDS_HA_0_1701_pos3 = 3-1701\3;
+end;

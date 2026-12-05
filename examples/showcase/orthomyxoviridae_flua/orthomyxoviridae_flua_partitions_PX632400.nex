@@ -1,0 +1,7 @@
+#NEXUS
+begin sets;
+    charset CDS_PB2_0_2280_pos1 = 1-2280\3;
+    charset CDS_PB2_0_2280_pos2 = 2-2280\3;
+    charset CDS_PB2_0_2280_pos3 = 3-2280\3;
+    charset CDS_PB2_0_2280_suffix = 2281-2282;
+end;

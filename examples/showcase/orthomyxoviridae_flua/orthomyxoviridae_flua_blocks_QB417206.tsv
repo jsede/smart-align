@@ -1,0 +1,6 @@
+block_name	block_type	strand	reading_frame	ref_start	ref_end	aln_start	aln_end	aln_length	prefix_cols	suffix_cols	stop_cols	nt_identity	priority_gene	codon_fallback	case4_insertion_cols
+5UTR	NON_CODING	1	0	0	24	0	24	24	0	0		88.24			
+CDS_PA_24_595	CDS	1	0	24	595	24	595	571	0	1		88.03			
+OVERLAP_PA_PA-X_595_784	CDS_OVERLAP	1	1	595	784	595	784	189	2	1		95.29	PA		
+CDS_PA_784_2175	CDS	1	1	784	2175	784	2237	1453	2	2	1448,1449,1450	86.87			
+3UTR	NON_CODING	1	0	2175	2233	2237	2295	58	0	0		93.19			

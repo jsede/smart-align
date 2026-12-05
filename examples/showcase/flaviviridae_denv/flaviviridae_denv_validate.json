@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "uniform_length_ok": true,
+  "lossless_ok": true,
+  "alignment_length": 10783,
+  "num_sequences": 16,
+  "min_codon_consistency": 100.0,
+  "overall_consistency_pct": 100.0,
+  "segmented": false,
+  "rearranged_records": [],
+  "per_block": [
+    {
+      "block_name": "CDS_POLY_95_10274",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 105,
+      "aln_end": 10293,
+      "coding_width_ok": true,
+      "audited_cols": 10188,
+      "consistent_cols": 10188,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {},
+      "passed": true
+    }
+  ],
+  "lossless_errors": [],
+  "errors": []
+}

@@ -1,0 +1,15 @@
+{
+  "biopython_gbk_ok": true,
+  "biopython_gbk_errors": [],
+  "gff3_integrity_ok": true,
+  "gff3_integrity_errors": [],
+  "nexus_coverage_ok": true,
+  "nexus_coverage_errors": [],
+  "per_gene_hyphy_ok": false,
+  "per_gene_msa_count": 9,
+  "per_gene_mod3_pct": 88.8889,
+  "per_gene_zero_internal_stops_pct": 100.0,
+  "per_gene_errors": [
+    "ORF3.fasta: split-codon gap 'TC-' in MK796238 at pos 279"
+  ]
+}

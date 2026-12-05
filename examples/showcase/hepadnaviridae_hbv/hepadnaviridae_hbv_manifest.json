@@ -1,0 +1,332 @@
+{
+  "smart_align_version": "0.1.0",
+  "timestamp_utc": "2026-12-05T03:38:41Z",
+  "tool_versions": {
+    "mafft": "v7.490 (2021/Oct/30)",
+    "miniprot": "unavailable",
+    "macse": "unavailable",
+    "famsa": "unavailable",
+    "mash": "unavailable"
+  },
+  "cli_args": {
+    "input": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gb",
+    "output_prefix": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv",
+    "gff": null,
+    "reference": null,
+    "threads": 4,
+    "genetic_code": 1,
+    "algorithm": "auto",
+    "overlap_mode": "primary",
+    "priority_genes": null,
+    "mafft_path": null,
+    "boundary_engine": "auto",
+    "miniprot_path": null,
+    "refine_boundaries": false,
+    "frameshift_backend": "builtin",
+    "macse_path": "macse",
+    "qc_tsv": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_qc.tsv",
+    "blocks_tsv": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_blocks.tsv",
+    "blocks_bed": null,
+    "partitions": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_partitions.nex",
+    "per_gene_dir": null,
+    "strip_stops": false,
+    "accuracy": "default",
+    "protein_aligner": "mafft",
+    "famsa_path": null,
+    "scale_mode": false,
+    "core_size": 100,
+    "manifest": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_manifest.json",
+    "auto_orient": true,
+    "circular": true,
+    "segmented": false,
+    "block_mode": "reference",
+    "skip_failed_liftover": false,
+    "per_seq_annotations": false,
+    "ungapped_genbank": false,
+    "report": true
+  },
+  "reference_id": "QB060665",
+  "block_mode": "reference",
+  "blocks": [
+    {
+      "block_name": "OVERLAP_P_S_0_835",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "reading_frame": 0,
+      "ref_start": 0,
+      "ref_end": 835,
+      "aln_start": 0,
+      "aln_end": 835,
+      "aln_length": 835,
+      "prefix_cols": 0,
+      "suffix_cols": 1,
+      "stop_cols": "",
+      "nt_identity": 92.39,
+      "priority_gene": "P",
+      "codon_fallback": "",
+      "case4_insertion_cols": ""
+    },
+    {
+      "block_name": "CDS_P_part2_835_1373",
+      "block_type": "CDS",
+      "strand": 1,
+      "reading_frame": 1,
+      "ref_start": 835,
+      "ref_end": 1373,
+      "aln_start": 835,
+      "aln_end": 1373,
+      "aln_length": 538,
+      "prefix_cols": 2,
+      "suffix_cols": 2,
+      "stop_cols": "",
+      "nt_identity": 88.64,
+      "priority_gene": "",
+      "codon_fallback": "",
+      "case4_insertion_cols": ""
+    },
+    {
+      "block_name": "OVERLAP_P_X_1373_1623",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "reading_frame": 2,
+      "ref_start": 1373,
+      "ref_end": 1623,
+      "aln_start": 1373,
+      "aln_end": 1623,
+      "aln_length": 250,
+      "prefix_cols": 1,
+      "suffix_cols": 0,
+      "stop_cols": "247,248,249",
+      "nt_identity": 94.22,
+      "priority_gene": "P",
+      "codon_fallback": "",
+      "case4_insertion_cols": ""
+    },
+    {
+      "block_name": "CDS_X_1623_1813",
+      "block_type": "CDS",
+      "strand": 1,
+      "reading_frame": 1,
+      "ref_start": 1623,
+      "ref_end": 1813,
+      "aln_start": 1623,
+      "aln_end": 1813,
+      "aln_length": 190,
+      "prefix_cols": 2,
+      "suffix_cols": 2,
+      "stop_cols": "",
+      "nt_identity": 90.42,
+      "priority_gene": "",
+      "codon_fallback": "",
+      "case4_insertion_cols": ""
+    },
+    {
+      "block_name": "OVERLAP_X_preC/C_1813_1838",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "reading_frame": 0,
+      "ref_start": 1813,
+      "ref_end": 1838,
+      "aln_start": 1813,
+      "aln_end": 1838,
+      "aln_length": 25,
+      "prefix_cols": 0,
+      "suffix_cols": 1,
+      "stop_cols": "",
+      "nt_identity": 98.67,
+      "priority_gene": "preC/C",
+      "codon_fallback": "",
+      "case4_insertion_cols": ""
+    },
+    {
+      "block_name": "CDS_preC/C_1838_2306",
+      "block_type": "CDS",
+      "strand": 1,
+      "reading_frame": 1,
+      "ref_start": 1838,
+      "ref_end": 2306,
+      "aln_start": 1838,
+      "aln_end": 2306,
+      "aln_length": 468,
+      "prefix_cols": 2,
+      "suffix_cols": 1,
+      "stop_cols": "",
+      "nt_identity": 88.62,
+      "priority_gene": "",
+      "codon_fallback": "",
+      "case4_insertion_cols": ""
+    },
+    {
+      "block_name": "OVERLAP_P_preC/C_C_2306_2458",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "reading_frame": 0,
+      "ref_start": 2306,
+      "ref_end": 2458,
+      "aln_start": 2306,
+      "aln_end": 2458,
+      "aln_length": 152,
+      "prefix_cols": 0,
+      "suffix_cols": 2,
+      "stop_cols": "",
+      "nt_identity": 95.69,
+      "priority_gene": "P",
+      "codon_fallback": "",
+      "case4_insertion_cols": ""
+    },
+    {
+      "block_name": "CDS_P_part1_2458_2853",
+      "block_type": "CDS",
+      "strand": 1,
+      "reading_frame": 2,
+      "ref_start": 2458,
+      "ref_end": 2853,
+      "aln_start": 2458,
+      "aln_end": 2853,
+      "aln_length": 395,
+      "prefix_cols": 1,
+      "suffix_cols": 1,
+      "stop_cols": "",
+      "nt_identity": 85.29,
+      "priority_gene": "",
+      "codon_fallback": "",
+      "case4_insertion_cols": ""
+    },
+    {
+      "block_name": "OVERLAP_P_S_2853_3221",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "reading_frame": 1,
+      "ref_start": 2853,
+      "ref_end": 3221,
+      "aln_start": 2853,
+      "aln_end": 3221,
+      "aln_length": 368,
+      "prefix_cols": 2,
+      "suffix_cols": 0,
+      "stop_cols": "",
+      "nt_identity": 83.96,
+      "priority_gene": "P",
+      "codon_fallback": "",
+      "case4_insertion_cols": ""
+    }
+  ],
+  "transforms": {
+    "NC_003977": {
+      "flipped": false,
+      "rotation_offset": 2,
+      "segment_id": null
+    },
+    "PZ495795": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "QB060665": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "PZ495841": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "LC791220": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "QB060667": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "OR250061": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "LC884508": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "OR936041": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "LC886235": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "PQ046054": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "PV526187": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "AB674416": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "PZ577797": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "PZ495867": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "MW926562": {
+      "flipped": false,
+      "rotation_offset": 1399,
+      "segment_id": null
+    },
+    "LC773632": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    },
+    "OR250048": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": null
+    }
+  },
+  "qc_summary": {
+    "total_rows": 162,
+    "classifications": {
+      "INTACT": 160,
+      "PREMATURE_STOP": 2
+    },
+    "rearranged_count": 0,
+    "rearranged_records": [],
+    "skipped_count": 0,
+    "skipped_records": []
+  },
+  "checksums": {
+    "inputs": {
+      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gb": "640b5be89e26b0757d314db546da6caaaf901f6e0371b140a04c05f09d286242"
+    },
+    "outputs": {
+      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.geneious": "2cd419321b72f7cc13b7477631e0a7e7a9a65dc2c78b8f58762debde8ce45ad4",
+      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.fasta": "e89fd3fa90adae991ec418b3e56120f790457570143641ba0665ce3f28e8989b",
+      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gbk": "a5fbb6c8efe3e52cdb87b1783c13507f8af1c8d09204340835745a47b64d09ae",
+      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gff3": "761003658f171224d10a4a525c8c1736f6007b9e18c6c50b908381ec1e4bcebe",
+      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.ungapped.gff3": "c242bfb77b781c1a20e3f8c139e833b924d5f07957e37e5a3d064f54c65400c1",
+      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_qc.tsv": "6af808b8c2fd38f522b634ceffbbec584b567adfe2bba96ff592a52cee1a900b",
+      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_blocks.tsv": "315c809501eaf1278d609d56aefb83eff9ae9084d5998c5bc656f26a824b58b7",
+      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_partitions.nex": "6a798ce3196520c22e84de12e6e558dd4537bc02d1288f8aab972bd58de20c83"
+    }
+  }
+}

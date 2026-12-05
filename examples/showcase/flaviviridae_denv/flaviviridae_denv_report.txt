@@ -1,0 +1,31 @@
+=== Smart-Align v0.1.0 ===
+Input:         benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gb
+Output prefix: benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv
+MAFFT binary:  /opt/homebrew/bin/mafft
+Algorithm:     auto
+Threads:       4
+Genetic code:  1
+Overlap mode:  nucleotide
+Loaded 16 viral genome records.
+Selected reference genome: QB259435 (10736 bp, 1 CDS features)
+Partitioned into 3 blocks (1 coding CDS blocks [0 overlap], 2 non-coding blocks).
+Lossless check passed: 100% of sequences match input nucleotide content.
+Final aligned length: 10783 bp
+
+Alignment completed successfully in 23.37s!
+  • Geneious Archive:  benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.fasta
+  • Aligned GFF3:    benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gbk
+  • Per-Sequence QC:   benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_qc.tsv
+  • Blocks TSV:        benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_blocks.tsv
+  • NEXUS Partitions:  benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_partitions.nex
+  • Run Manifest:      benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_manifest.json
+
+--- Syntenic Block QC Report ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..95          -      105        87.4%  Nuc MSA
+CDS_POLY_95_10274                      CDS          96..10274      +1     10188      72.5%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   10275..10736   -      490        83.4%  Nuc MSA

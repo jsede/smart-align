@@ -1,0 +1,115 @@
+# Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/adenoviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --overlap-mode primary --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/manifest.json --report
+# Exit code: 0 | Timed out: False | Wall clock: 280.341s | Peak RSS: 365.203 MB
+=== STDOUT ===
+=== Smart-Align v0.1.0 ===
+Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/adenoviridae.gb
+Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae
+MAFFT binary:  /opt/homebrew/bin/mafft
+Algorithm:     auto
+Threads:       4
+Genetic code:  1
+Overlap mode:  primary
+Loaded 55 viral genome records.
+Selected reference genome: PX255352 (35975 bp, 36 CDS features)
+Partitioned into 79 blocks (51 coding CDS blocks [9 overlap], 28 non-coding blocks).
+Lossless check passed: 100% of sequences match input nucleotide content.
+Final aligned length: 40531 bp
+
+Alignment completed successfully in 280.19s!
+  • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae.fasta
+  • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae.gbk
+  • Per-Sequence QC:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/qc.tsv
+  • Blocks TSV:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/blocks.tsv
+  • Blocks BED:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/blocks.bed
+  • NEXUS Partitions:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/partitions.nex
+  • Per-Gene MSAs:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/per_gene
+  • Run Manifest:      /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/manifest.json
+
+--- Syntenic Block QC Report ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..546         -      620        96.9%  Nuc MSA
+CDS_E1A_part1_546_1099                 CDS          547..1099      +1     613        97.4%  Codon MSA [StopCol]
+INTERGENIC_1099_1216                   NON_CODING   1100..1216     -      136        94.8%  Nuc MSA
+CDS_E1A_part2_1216_1533                CDS          1217..1533     +2     317        97.7%  Codon MSA [StopCol]
+INTERGENIC_1533_1703                   NON_CODING   1534..1703     -      172        97.6%  Nuc MSA
+CDS_E1B 19K_1703_2008                  CDS          1704..2008     +1     599        98.3%  Codon MSA
+OVERLAP_E1B 19K_E1B 55K_2008_2246      CDS_OVERLAP  2009..2246     +1     283        97.6%  Overlap Codon MSA (E1B 55K)
+CDS_E1B 55K_2246_3511                  CDS          2247..3511     +2     1268       97.7%  Codon MSA [StopCol]
+INTERGENIC_3511_3607                   NON_CODING   3512..3607     -      102        97.8%  Nuc MSA
+CDS_IX_3607_4030                       CDS          3608..4030     +1     456        98.1%  Codon MSA [StopCol]
+INTERGENIC_4030_4088                   NON_CODING   4031..4088     -      60         98.5%  Nuc MSA
+CDS_IVa2_part2_4088_5194               CDS          4089..5194     -2     1106       98.6%  Codon MSA [StopCol]
+OVERLAP_IVa2_pol_5194_5425             CDS_OVERLAP  5195..5425     -1     235        99.0%  Overlap Codon MSA (pol) [StopCol]
+CDS_pol_part2_5425_5703                CDS          5426..5703     -2     490        98.9%  Codon MSA
+CDS_IVa2_part1_5703_5716               CDS          5704..5716     -1     13         98.0%  Codon MSA
+CDS_pol_part2_5716_8580                CDS          5717..8580     -2     2867       98.1%  Codon MSA
+OVERLAP_pol_pTP_8580_8782              CDS_OVERLAP  8581..8782     -1     301        88.2%  Overlap Codon MSA (pol); Absent:LC851192,LC791170,LC791182,LC851184,+6; Degraded:PX461442,PX461419
+CDS_pTP_part2_8782_10587               CDS          8783..10587    -1     2039       98.6%  Codon MSA [StopCol]
+INTERGENIC_10587_11044                 NON_CODING   10588..11044   -      519        98.8%  Nuc MSA
+CDS_52K_11044_12292                    CDS          11045..12292   +1     1281       98.6%  Codon MSA [StopCol]
+INTERGENIC_12292_12312                 NON_CODING   12293..12312   -      23         97.2%  Nuc MSA
+CDS_pIIIa_12312_14070                  CDS          12313..14070   +1     1809       98.3%  Codon MSA [StopCol]
+INTERGENIC_14070_14108                 NON_CODING   14071..14108   -      42         97.6%  Nuc MSA
+CDS_pol_part1_14108_14117              CDS          14109..14117   -1     15        100.0%  Codon MSA
+INTERGENIC_14117_14153                 NON_CODING   14118..14153   -      51         98.7%  Nuc MSA
+CDS_III_14153_15878                    CDS          14154..15878   +1     1725       98.5%  Codon MSA [StopCol]
+INTERGENIC_15878_15884                 NON_CODING   15879..15884   -      6          97.1%  Nuc MSA
+CDS_pVII_15884_16481                   CDS          15885..16481   +1     609        98.1%  Codon MSA [StopCol]
+INTERGENIC_16481_16550                 NON_CODING   16482..16550   -      69         97.8%  Nuc MSA
+CDS_V_16550_17657                      CDS          16551..17657   +1     1167       97.8%  Codon MSA [StopCol]
+INTERGENIC_17657_17684                 NON_CODING   17658..17684   -      123        98.5%  Nuc MSA
+CDS_pX_17684_17927                     CDS          17685..17927   +1     249        98.8%  Codon MSA [StopCol]
+INTERGENIC_17927_18009                 NON_CODING   17928..18009   -      87         98.8%  Nuc MSA
+CDS_pVI_18009_18762                    CDS          18010..18762   +1     786        97.2%  Codon MSA [StopCol]
+INTERGENIC_18762_18848                 NON_CODING   18763..18848   -      142        97.8%  Nuc MSA
+CDS_hexon_18848_21743                  CDS          18849..21743   +1     2937       89.1%  Codon MSA [StopCol]
+INTERGENIC_21743_21775                 NON_CODING   21744..21775   -      36         97.9%  Nuc MSA
+CDS_protease_21775_22390               CDS          21776..22390   +1     618        97.4%  Codon MSA [StopCol]
+INTERGENIC_22390_22487                 NON_CODING   22391..22487   -      102        97.2%  Nuc MSA
+CDS_DBP_22487_24077                    CDS          22488..24077   -1     1602       96.8%  Codon MSA [StopCol]
+INTERGENIC_24077_24105                 NON_CODING   24078..24105   -      36         96.5%  Nuc MSA
+CDS_100K_24105_26239                   CDS          24106..26239   +1     2146       97.4%  Codon MSA
+OVERLAP_100K_33K_22K_26239_26529       CDS_OVERLAP  26240..26529   +2     347        96.7%  Overlap Codon MSA (100K) [StopCol]
+CDS_33K_part1_26529_26555              CDS          26530..26555   +3     26         98.6%  Codon MSA
+CDS_22K_26555_26757                    CDS          26556..26757   +2     336        98.4%  Codon MSA [StopCol]; Trimmed:LC851192,LC851184,LC851168,LC851186,+3
+OVERLAP_33K_22K_26757_26824            CDS_OVERLAP  26758..26824   +2     289        96.1%  Overlap Codon MSA (33K); Absent:LC851192,LC851184,LC851168,LC851186,+3
+CDS_33K_part2_26824_27125              CDS          26825..27125   +3     310        98.4%  Codon MSA [StopCol]; Absent:OP921948; Degraded:LC068713
+INTERGENIC_27125_27212                 NON_CODING   27126..27212   -      206        97.4%  Nuc MSA
+CDS_pVIII_27212_27896                  CDS          27213..27896   +1     684        97.0%  Codon MSA [StopCol]
+CDS_E3 12.5K_27896_28220               CDS          27897..28220   +1     332        94.5%  Codon MSA [StopCol]
+INTERGENIC_28220_28574                 NON_CODING   28221..28574   -      528        87.9%  Nuc MSA
+CDS_E3 CR1-alpha0_28574_28762          CDS          28575..28762   +1     250        89.2%  Codon MSA [StopCol]; Trimmed:LC851192,LC851184,LC851168,LC851186,+4; Degraded:OP921948
+OVERLAP_E3 CR1-alpha0_E3 gp19K_28762_28766 CDS_OVERLAP  28763..28766   +1     4         100.0%  Overlap Codon MSA (E3 gp19K); Absent:OP921948,LC851192,LC851184,LC851168,+5
+CDS_E3 gp19K_28766_29245               CDS          28767..29245   +2     506        89.9%  Codon MSA [StopCol]
+INTERGENIC_29245_29387                 NON_CODING   29246..29387   -      379        76.6%  Nuc MSA
+CDS_E3 CR1-beta0_29387_29804           CDS          29388..29804   +1     603        85.7%  Codon MSA [StopCol]; FSRepaired:LC791182,LC851176; Degraded:PX637903,LC851192,PX461429,LC068716,+15
+INTERGENIC_29804_29815                 NON_CODING   29805..29815   -      11         96.9%  Nuc MSA
+CDS_E3 RID-alpha_29815_30091           CDS          29816..30091   +1     276        92.6%  Codon MSA [StopCol]
+INTERGENIC_30091_30093                 NON_CODING   30092..30093   -      4          89.8%  Nuc MSA
+CDS_E3 RID-beta_30093_30487            CDS          30094..30487   +1     397        87.8%  Codon MSA
+OVERLAP_E3 RID-beta_E3 14.7K_30487_30495 CDS_OVERLAP  30488..30495   +2     8          99.5%  Overlap Codon MSA (E3 RID-beta) [StopCol]
+CDS_E3 14.7K_30495_30874               CDS          30496..30874   +3     385        87.4%  Codon MSA [StopCol]
+INTERGENIC_30874_30910                 NON_CODING   30875..30910   -      50         77.5%  Nuc MSA
+CDS_U exon_30910_31078                 CDS          30911..31078   -1     170        90.5%  Codon MSA [StopCol]
+INTERGENIC_31078_31088                 NON_CODING   31079..31088   -      190        92.2%  Nuc MSA
+CDS_fiber_31088_32837                  CDS          31089..32837   +1     1854       80.9%  Codon MSA [StopCol]
+INTERGENIC_32837_32962                 NON_CODING   32838..32962   -      915        95.4%  Nuc MSA
+CDS_E4 ORF6/7_part2_32962_33241        CDS          32963..33241   -1     279        97.1%  Codon MSA [StopCol]; FSRepaired:OP921948
+CDS_E4 34K_33241_33952                 CDS          33242..33952   -1     801        97.6%  Codon MSA [StopCol]; Trimmed:LC851192,LC851168,LC851186,LC851176
+CDS_E4 ORF6/7_part1_33952_34046        CDS          33953..34046   -3     97         95.2%  Codon MSA; Absent:LC851192,LC791170,LC791182,LC851184,+5
+OVERLAP_E4 ORF6/7_E4 34K_E4 ORF4_34046_34126 CDS_OVERLAP  34047..34126   -1     89         81.5%  Overlap Codon MSA (E4 34K); Degraded:LC851192,LC791170,LC791182,LC851184,+5
+CDS_E4 ORF4_34126_34391                CDS          34127..34391   -1     346        97.7%  Codon MSA [StopCol]
+INTERGENIC_34391_34403                 NON_CODING   34392..34403   -      27         92.3%  Nuc MSA
+CDS_E4 ORF3_34403_34750                CDS          34404..34750   -2     356        98.3%  Codon MSA [StopCol]
+OVERLAP_E4 ORF3_E4 ORF2_34750_34754    CDS_OVERLAP  34751..34754   -3     146        99.0%  Overlap Codon MSA (E4 ORF2) [StopCol]; PrematureStop:OP921948; Absent:PX687338,LC851192,PX461442,LC851184,+5
+CDS_E4 ORF2_34754_35143                CDS          34755..35143   -1     455        97.9%  Codon MSA [StopCol]; FSRepaired:LC851184
+INTERGENIC_35143_35194                 NON_CODING   35144..35194   -      77         90.1%  Nuc MSA
+CDS_E4 ORF1_35194_35581                CDS          35195..35581   -1     388        97.1%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   35582..35975   -      553        96.6%  Nuc MSA
+=== STDERR ===
+/Users/johnsebastiane/Projects/Smart-Align/src/smart_align/__init__.py:502: UserWarning: Non-collinear / rearranged genome detected in record(s): LC791187, LC791189, LC851168, LC851176, LC851184, LC851186, LC851192, OR999279, PP386306. Flagged as NON_COLLINEAR in QC.
+  blocks = partitioner.build_blocks()

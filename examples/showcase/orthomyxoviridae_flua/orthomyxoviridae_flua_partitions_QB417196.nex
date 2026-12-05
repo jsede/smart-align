@@ -1,0 +1,20 @@
+#NEXUS
+begin sets;
+    charset 5UTR = 1-26;
+    charset CDS_NEP_part1_26_56_pos1 = 27-56\3;
+    charset CDS_NEP_part1_26_56_pos2 = 28-56\3;
+    charset CDS_NEP_part1_26_56_pos3 = 29-56\3;
+    charset CDS_NS1_56_528_pos1 = 57-527\3;
+    charset CDS_NS1_56_528_pos2 = 58-527\3;
+    charset CDS_NS1_56_528_pos3 = 59-527\3;
+    charset CDS_NS1_56_528_suffix = 528;
+    charset OVERLAP_NEP_NS1_528_719_prefix = 529-530;
+    charset OVERLAP_NEP_NS1_528_719_pos1 = 531-719\3;
+    charset OVERLAP_NEP_NS1_528_719_pos2 = 532-719\3;
+    charset OVERLAP_NEP_NS1_528_719_pos3 = 533-719\3;
+    charset CDS_NEP_part2_719_864_prefix = 720;
+    charset CDS_NEP_part2_719_864_pos1 = 721-903\3;
+    charset CDS_NEP_part2_719_864_pos2 = 722-903\3;
+    charset CDS_NEP_part2_719_864_pos3 = 723-903\3;
+    charset 3UTR = 904-929;
+end;

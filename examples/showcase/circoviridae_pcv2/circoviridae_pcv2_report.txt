@@ -1,0 +1,35 @@
+=== Smart-Align v0.1.0 ===
+Input:         benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gb
+Output prefix: benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2
+MAFFT binary:  /opt/homebrew/bin/mafft
+Algorithm:     auto
+Threads:       4
+Genetic code:  1
+Overlap mode:  primary
+Loaded 18 viral genome records.
+Auto-oriented (reverse-complemented) 2 record(s): KJ094606, PX068375
+Circularly rotated 1 record(s): PX464744@738
+Selected reference genome: LC946307 (1778 bp, 2 CDS features)
+Partitioned into 5 blocks (2 coding CDS blocks [0 overlap], 3 non-coding blocks).
+Lossless check passed: 100% of sequences match input nucleotide content.
+Final aligned length: 1784 bp
+
+Alignment completed successfully in 9.10s!
+  • Geneious Archive:  benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.fasta
+  • Aligned GFF3:    benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gbk
+  • Per-Sequence QC:   benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_qc.tsv
+  • Blocks TSV:        benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_blocks.tsv
+  • NEXUS Partitions:  benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_partitions.nex
+  • Run Manifest:      benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_manifest.json
+
+--- Syntenic Block QC Report ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..50          -      50         99.1%  Nuc MSA
+CDS_Rep_50_995                         CDS          51..995        +1     945        97.8%  Codon MSA [StopCol]
+INTERGENIC_995_1028                    NON_CODING   996..1028      -      39         95.7%  Nuc MSA
+CDS_Cap_1028_1745                      CDS          1029..1745     -1     717        90.9%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1746..1778     -      33         96.6%  Nuc MSA

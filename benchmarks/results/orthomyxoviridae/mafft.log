@@ -1,0 +1,71 @@
+=== MAFFT [QB417207] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB417207.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 12.335s | Peak RSS: 346.359 MB
+
+=== MAFFT [QB417206] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB417206.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 21.623s | Peak RSS: 325.188 MB
+
+=== MAFFT [QB417194] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB417194.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 3.632s | Peak RSS: 120.812 MB
+
+=== MAFFT [QB417196] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB417196.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 1.664s | Peak RSS: 101.297 MB
+
+=== MAFFT [QB416404] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB416404.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 0.668s | Peak RSS: 88.391 MB
+
+=== MAFFT [PX859855] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_PX859855.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 0.378s | Peak RSS: 30.078 MB
+
+=== MAFFT [QB417200] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB417200.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 3.090s | Peak RSS: 327.797 MB
+
+=== MAFFT [PX632400] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_PX632400.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 4.233s | Peak RSS: 315.719 MB
+
+=== MAFFT [QB417193] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB417193.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 0.807s | Peak RSS: 182.422 MB
+
+=== MAFFT [PV717757] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_PV717757.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 1.413s | Peak RSS: 229.938 MB
+
+=== MAFFT [PX632403] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_PX632403.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 0.704s | Peak RSS: 173.047 MB
+
+=== MAFFT [QB416400] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB416400.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 0.816s | Peak RSS: 192.047 MB
+
+=== MAFFT [QB401272] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB401272.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 1.106s | Peak RSS: 179.703 MB
+
+=== MAFFT [QB417197] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB417197.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 0.647s | Peak RSS: 153.969 MB
+
+=== MAFFT [PX632404] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_PX632404.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 6.084s | Peak RSS: 191.344 MB
+
+=== MAFFT [QB417195] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_QB417195.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 1.299s | Peak RSS: 155.875 MB
+
+=== MAFFT [PV717767] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_PV717767.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 1.872s | Peak RSS: 160.094 MB
+
+=== MAFFT [PX632405] ===
+# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/orthomyxoviridae/mafft_input_PX632405.fasta
+# Exit code: 0 | Timed out: False | Wall clock: 0.762s | Peak RSS: 144.547 MB

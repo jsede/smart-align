@@ -1,0 +1,38 @@
+=== Smart-Align v0.1.0 ===
+Input:         benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gb
+Output prefix: benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv
+MAFFT binary:  /opt/homebrew/bin/mafft
+Algorithm:     auto
+Threads:       4
+Genetic code:  1
+Overlap mode:  primary
+Loaded 18 viral genome records.
+Circularly rotated 2 record(s): NC_003977@2, MW926562@1399
+Selected reference genome: QB060665 (3221 bp, 7 CDS features)
+Partitioned into 9 blocks (9 coding CDS blocks [5 overlap], 0 non-coding blocks).
+Lossless check passed: 100% of sequences match input nucleotide content.
+Final aligned length: 3221 bp
+
+Alignment completed successfully in 18.02s!
+  • Geneious Archive:  benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.fasta
+  • Aligned GFF3:    benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gbk
+  • Per-Sequence QC:   benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_qc.tsv
+  • Blocks TSV:        benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_blocks.tsv
+  • NEXUS Partitions:  benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_partitions.nex
+  • Run Manifest:      benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_manifest.json
+
+--- Syntenic Block QC Report ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+OVERLAP_P_S_0_835                      CDS_OVERLAP  1..835         +1     835        92.4%  Overlap Codon MSA (P)
+CDS_P_part2_835_1373                   CDS          836..1373      +2     538        88.6%  Codon MSA
+OVERLAP_P_X_1373_1623                  CDS_OVERLAP  1374..1623     +3     250        94.2%  Overlap Codon MSA (P) [StopCol]
+CDS_X_1623_1813                        CDS          1624..1813     +2     190        90.4%  Codon MSA
+OVERLAP_X_preC/C_1813_1838             CDS_OVERLAP  1814..1838     +1     25         98.7%  Overlap Codon MSA (preC/C)
+CDS_preC/C_1838_2306                   CDS          1839..2306     +2     468        88.6%  Codon MSA; PrematureStop:OR250061,MW926562
+OVERLAP_P_preC/C_C_2306_2458           CDS_OVERLAP  2307..2458     +1     152        95.7%  Overlap Codon MSA (P)
+CDS_P_part1_2458_2853                  CDS          2459..2853     +3     395        85.3%  Codon MSA
+OVERLAP_P_S_2853_3221                  CDS_OVERLAP  2854..3221     +2     368        84.0%  Overlap Codon MSA (P)

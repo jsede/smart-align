@@ -1,0 +1,71 @@
+accession	length	year	country	host	cds_count	pct_n	mean_pairwise_nt_id
+NC_001612.1	7413	2023	NA	NA	1	0.00	75.95
+NC_030454.1	7317	2013	India	Homo sapiens	1	0.00	73.31
+NC_038306.1	7398	2019	NA	NA	1	0.04	73.67
+PP548279.1	7394	2016	France	Homo sapiens; m; 17 months; hand foot and mouth disease	1	0.11	77.74
+PV437487.1	7216	2023	China	Homo sapiens	1	0.00	77.26
+PZ583167.1	7307	2023	Viet Nam	Homo sapiens	1	0.00	76.86
+PP548258.1	7361	2023	France	Homo sapiens; m; 5 years; meningitis	1	0.03	79.16
+OR862931.1	7345	2018	Viet Nam	Homo sapiens	1	0.00	73.18
+PZ792526.1	7390	2023	China	Homo sapiens	1	0.00	73.53
+PZ469668.1	7425	2025	China	Homo sapiens	1	0.00	75.63
+OQ026338.1	7411	2019	France	Homo sapiens; F; 1.1 years	1	0.00	77.21
+PZ554328.1	7407	2021	China	Homo sapiens	1	0.00	78.11
+PV437513.1	7267	2021	China	Homo sapiens	1	0.00	77.52
+PX260179.2	7403	2001	India	Homo sapiens; sex: male	1	0.00	77.57
+PX021638.1	7406	2022	India	Homo sapiens	1	0.00	77.38
+PZ033465.1	7408	2012	India	Homo sapiens	1	0.00	77.76
+OQ091616.1	7400	2021	France	Homo sapiens; H; 4.5 months	1	0.00	77.64
+PX260180.2	7402	2011	India	Homo sapiens; sex: female	1	0.00	77.78
+PV437486.1	7266	2024	China	Homo sapiens	1	0.00	78.40
+PV437544.1	7252	2017	China	Homo sapiens	1	0.00	78.38
+OQ091615.1	7409	2019	France	Homo sapiens; F; 1.7 years	1	0.00	78.50
+PV437469.1	7267	2024	China	Homo sapiens	1	0.00	78.09
+PZ233735.1	7367	2023	Cameroon	Homo sapiens	1	0.00	74.94
+PQ868599.1	7413	2012	Taiwan	Homo sapiens	1	0.00	77.60
+OQ091641.1	7400	2016	France	Homo sapiens; F; 1.7 years; Hand foot and mouth disease	1	0.00	77.87
+PZ792531.1	7321	2025	China	Homo sapiens	1	0.00	73.27
+PV437481.1	7267	2018	China	Homo sapiens	1	0.00	78.35
+PP585425.1	7402	2022	France	Homo sapiens	1	0.00	79.23
+PZ583208.1	7503	2025	Viet Nam	Homo sapiens	1	0.00	76.08
+PZ469687.1	7423	2025	China	Homo sapiens	1	0.00	75.43
+PV437507.1	7221	2019	China	Homo sapiens	1	0.00	78.43
+PZ583221.1	7267	2026	Viet Nam	Homo sapiens	1	0.00	78.76
+OQ091633.1	7408	2016	France	Homo sapiens; F; 2.1 years; Hand foot and mouth disease	1	0.00	77.87
+OQ091646.1	7401	2013	France	Homo sapiens; M; 8.4 years; Hand foot and mouth disease	1	0.00	77.96
+OR873550.1	7243	2018	Viet Nam	Homo sapiens	1	0.00	77.36
+PV437554.1	7238	2021	China	Homo sapiens	1	0.00	78.63
+PV437537.1	7223	2019	China	Homo sapiens	1	0.00	78.28
+PV437460.1	7280	2024	China	Homo sapiens	1	0.00	77.97
+PV437518.1	7279	2019	China	Homo sapiens	1	0.00	78.57
+PV437451.1	7266	2017	China	Homo sapiens	1	0.00	78.40
+OQ091627.1	7400	2016	France	Homo sapiens; M; 4.7 years	1	0.00	78.03
+PQ015376.1	7402	2019	China	Homo sapiens	1	0.00	78.08
+PZ469669.1	7425	2025	China	Homo sapiens	1	0.00	75.37
+PV437532.1	7279	2024	China	Homo sapiens	1	0.00	77.61
+PV437551.1	7221	2023	China	Homo sapiens	1	0.00	77.85
+PP585429.1	7399	2022	France	Homo sapiens	1	0.00	79.38
+PV246888.1	7230	2022	China	Homo sapiens	1	0.00	74.88
+PV437477.1	7280	2022	China	Homo sapiens	1	0.00	77.97
+PZ583201.1	7325	2025	Viet Nam	Homo sapiens	1	0.00	74.95
+PP548259.1	7378	2023	France	Homo sapiens; m; 17 days; meningitis	1	0.04	79.24
+OQ091624.1	7411	2013	France	Homo sapiens; F; 1.3 years	1	0.00	77.99
+PQ868598.1	7415	2012	Taiwan	Homo sapiens	1	0.00	77.31
+PV437509.1	7266	2018	China	Homo sapiens	1	0.00	78.80
+PP548273.1	7388	2023	France	Homo sapiens; f; 2 years; hand foot and mouth disease	1	0.08	79.17
+PP585435.1	7402	2022	France	Homo sapiens	1	0.00	79.34
+PV246863.1	7230	2015	China	Homo sapiens	1	0.00	74.81
+PP548280.1	7330	2018	France	Homo sapiens; f; 9 months; hand foot and mouth disease	1	0.05	79.05
+PQ095928.1	7435	2020	China	Homo sapiens	1	0.00	75.62
+PV246877.1	7230	2023	China	Homo sapiens	1	0.00	74.76
+PP548262.1	7389	2023	France	Homo sapiens; f; 3 years; hand foot and mouth disease	1	0.03	79.28
+OQ091628.1	7401	2013	France	Homo sapiens; M; 3.6 months	1	0.00	78.00
+PV437447.1	7266	2017	China	Homo sapiens	1	0.00	78.70
+PV437546.1	7274	2017	China	Homo sapiens	1	0.00	78.79
+PV437479.1	7280	2022	China	Homo sapiens	1	0.00	78.15
+PZ398263.1	7383	2012	China	Homo sapiens	1	0.00	78.15
+PV437493.1	7237	2022	China	Homo sapiens	1	0.00	78.36
+PV437526.1	7266	2018	China	Homo sapiens	1	0.00	78.80
+PV246896.1	7230	2020	China	Homo sapiens	1	0.00	75.06
+OQ091619.1	7409	2012	France	Homo sapiens; M; 5.5 years	1	0.00	78.02
+PP585426.1	7402	2022	France	Homo sapiens	1	0.00	79.43

@@ -1,0 +1,241 @@
+{
+  "total_rows": 1330,
+  "classifications": {
+    "INTACT": 1282,
+    "BOUNDARY_TRIMMED": 2,
+    "PREMATURE_STOP": 8,
+    "FRAMESHIFT_REPAIRED": 33,
+    "DEGRADED": 3,
+    "ABSENT": 2,
+    "NON_CODING": 0
+  },
+  "boundary_sources": {
+    "REFERENCE": 18,
+    "OWN_CDS": 1096,
+    "OWN_CDS_SPLIT": 0,
+    "MINIPROT": 0,
+    "CODON_SNAPPED": 14,
+    "LIFTOVER": 201,
+    "ABSENT_COLLAPSED": 1,
+    "NON_CODING": 0
+  },
+  "outlier_flags": {
+    "ABSENT_OR_DEGRADED": 5,
+    "HIGH_FRAMESHIFT_DENSITY": 29,
+    "HIGH_LIFTOVER_DRIFT": 116,
+    "HIGH_N_CONTENT": 2,
+    "IDENTITY_OUTLIER": 11,
+    "LOW_COMPLETENESS": 76,
+    "NON_COLLINEAR": 1,
+    "PREMATURE_STOP": 10
+  },
+  "non_collinear_records_count": 1,
+  "non_collinear_records": [
+    "NC_001802"
+  ],
+  "auto_oriented_records_count": 0,
+  "auto_oriented_records": [],
+  "rotated_records_count": 0,
+  "rotated_records": [],
+  "frameshift_repaired_events": [
+    {
+      "record_id": "OQ513731",
+      "block_name": "CDS_gag protein_808_2106",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OK392124",
+      "block_name": "CDS_gag protein_808_2106",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OP390172",
+      "block_name": "CDS_gag protein_808_2106",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OK392124",
+      "block_name": "CDS_pol protein_2317_5065",
+      "frameshift_count": "3",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OL401524",
+      "block_name": "CDS_pol protein_2317_5065",
+      "frameshift_count": "3",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "ON862684",
+      "block_name": "CDS_pol protein_2317_5065",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OP390172",
+      "block_name": "CDS_pol protein_2317_5065",
+      "frameshift_count": "3",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "PP212967",
+      "block_name": "CDS_pol protein_2317_5065",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OK392125",
+      "block_name": "CDS_pol protein_2317_5065",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MN153482",
+      "block_name": "CDS_vif protein_5121_5583",
+      "frameshift_count": "3",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OQ513731",
+      "block_name": "CDS_vif protein_5121_5583",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OK392124",
+      "block_name": "CDS_vif protein_5121_5583",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MN153478",
+      "block_name": "CDS_vif protein_5121_5583",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OR496590",
+      "block_name": "CDS_vif protein_5121_5583",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MN153489",
+      "block_name": "CDS_vpu protein_6085_6245",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OQ513731",
+      "block_name": "CDS_envelope glycoprotein_6331_7453",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MN153478",
+      "block_name": "CDS_envelope glycoprotein_6331_7453",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OL401521",
+      "block_name": "CDS_envelope glycoprotein_6331_7453",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MW006060",
+      "block_name": "CDS_envelope glycoprotein_6331_7453",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MN153489",
+      "block_name": "OVERLAP_envelope glycoprotein_asp_7453_8020",
+      "frameshift_count": "3",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OL401524",
+      "block_name": "OVERLAP_envelope glycoprotein_asp_7453_8020",
+      "frameshift_count": "5",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MN153478",
+      "block_name": "OVERLAP_envelope glycoprotein_asp_7453_8020",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OK392125",
+      "block_name": "OVERLAP_envelope glycoprotein_asp_7453_8020",
+      "frameshift_count": "3",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MN153478",
+      "block_name": "CDS_envelope glycoprotein_8020_8468",
+      "frameshift_count": "1",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OL401521",
+      "block_name": "CDS_envelope glycoprotein_8020_8468",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OK392125",
+      "block_name": "CDS_envelope glycoprotein_8020_8468",
+      "frameshift_count": "3",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MW006062",
+      "block_name": "CDS_envelope glycoprotein_8743_8885",
+      "frameshift_count": "1",
+      "boundary_source": "CODON_SNAPPED"
+    },
+    {
+      "record_id": "PQ046778",
+      "block_name": "CDS_envelope glycoprotein_8743_8885",
+      "frameshift_count": "1",
+      "boundary_source": "CODON_SNAPPED"
+    },
+    {
+      "record_id": "MN153492",
+      "block_name": "CDS_nef protein_8886_9531",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OK392124",
+      "block_name": "CDS_nef protein_8886_9531",
+      "frameshift_count": "1",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "MW006067",
+      "block_name": "CDS_nef protein_8886_9531",
+      "frameshift_count": "2",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OR496590",
+      "block_name": "CDS_nef protein_8886_9531",
+      "frameshift_count": "1",
+      "boundary_source": "LIFTOVER"
+    },
+    {
+      "record_id": "OK392125",
+      "block_name": "CDS_nef protein_8886_9531",
+      "frameshift_count": "1",
+      "boundary_source": "LIFTOVER"
+    }
+  ],
+  "non_intact_summary_sample_count": 15
+}

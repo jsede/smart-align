@@ -1,0 +1,60 @@
+# Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/retroviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --overlap-mode primary --block-mode union --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/manifest.json --report
+# Exit code: 0 | Timed out: False | Wall clock: 499.548s | Peak RSS: 774.266 MB
+=== STDOUT ===
+=== Smart-Align v0.1.0 ===
+Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/retroviridae.gb
+Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae
+MAFFT binary:  /opt/homebrew/bin/mafft
+Algorithm:     auto
+Threads:       4
+Genetic code:  1
+Overlap mode:  primary
+Loaded 70 viral genome records.
+Selected reference genome: KU168272 (9833 bp, 9 CDS features)
+Partitioned into 24 blocks (19 coding CDS blocks [8 overlap], 5 non-coding blocks).
+Lossless check passed: 100% of sequences match input nucleotide content.
+Final aligned length: 11111 bp
+
+Alignment completed successfully in 499.29s!
+  • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae.fasta
+  • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae.gbk
+  • Per-Sequence QC:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/qc.tsv
+  • Blocks TSV:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/blocks.tsv
+  • Blocks BED:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/blocks.bed
+  • NEXUS Partitions:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/partitions.nex
+  • Per-Gene MSAs:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/per_gene
+  • Run Manifest:      /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/manifest.json
+
+--- Syntenic Block QC Report ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..808         -      875        91.1%  Nuc MSA
+CDS_gag protein_808_2106               CDS          809..2106      +1     1373       86.8%  Codon MSA; FSRepaired:OQ513731,OK392124,OP390172
+OVERLAP_gag protein_pol protein_2106_2317 CDS_OVERLAP  2107..2317     +1     318        84.3%  Overlap Codon MSA (pol protein)
+CDS_pol protein_2317_5065              CDS          2318..5065     +2     2790       89.5%  Codon MSA; FSRepaired:OK392124,OL401524,ON862684,OP390172,+2; PrematureStop:MN153486
+OVERLAP_pol protein_vif protein_5065_5121 CDS_OVERLAP  5066..5121     +2     68         95.3%  Overlap Codon MSA (pol protein) [StopCol]
+CDS_vif protein_5121_5583              CDS          5122..5583     +3     508        85.2%  Codon MSA; FSRepaired:MN153482,OQ513731,OK392124,MN153478,+1
+OVERLAP_vif protein_vpr protein_5583_5644 CDS_OVERLAP  5584..5644     +3     70         89.0%  Overlap Codon MSA (vif protein) [StopCol]
+CDS_vpr protein_5644_5854              CDS          5645..5854     +2     223        84.2%  Codon MSA
+CDS_vpr_5854_5854                      CDS          5854^          +3     57         84.3%  Codon MSA; Absent:KU168272
+INTERGENIC_5854_5854_sep_post          NON_CODING   5854^          -      3         100.0%  Nuc MSA
+OVERLAP_vpr protein_tat protein_vpr_5854_5874 CDS_OVERLAP  5855..5874     +2     20         90.8%  Overlap Codon MSA (vpr protein) [StopCol]; Absent:NC_001802
+CDS_tat protein_part1_5874_5993        CDS          5875..5993     +3     141        82.4%  Codon MSA
+OVERLAP_tat protein_rev protein_5993_6069 CDS_OVERLAP  5994..6069     +1     77         82.5%  Overlap Codon MSA (rev protein)
+INTERGENIC_6069_6085                   NON_CODING   6070..6085     -      36         78.2%  Nuc MSA
+CDS_vpu protein_6085_6245              CDS          6086..6245     +1     199        77.4%  Codon MSA; FSRepaired:MN153489; PrematureStop:MN153490,KF716476,MN153486
+OVERLAP_vpu protein_envelope glycoprotein_6245_6331 CDS_OVERLAP  6246..6331     +1     92         74.4%  Overlap Codon MSA (envelope glycoprotein); PrematureStop:ON862684
+CDS_envelope glycoprotein_6331_7453    CDS          6332..7453     +3     1264       79.0%  Codon MSA [StopCol]; FSRepaired:OQ513731,MN153478,OL401521,MW006060; Trimmed:OL401524; PrematureStop:MN153492,MN153480
+OVERLAP_envelope glycoprotein_asp_7453_8020 CDS_OVERLAP  7454..8020     +3     642        81.8%  Overlap Codon MSA (envelope glycoprotein); FSRepaired:MN153489,OL401524,MN153478,OK392125
+CDS_envelope glycoprotein_8020_8468    CDS          8021..8468     +3     473        85.3%  Codon MSA; FSRepaired:MN153478,OL401521,OK392125; Degraded:OP169133
+OVERLAP_tat protein_rev protein_envelope glycoprotein_8468_8743 CDS_OVERLAP  8469..8743     +1     381        81.8%  Overlap Codon MSA (envelope glycoprotein) [StopCol]; Trimmed:OL401524
+CDS_envelope glycoprotein_8743_8885    CDS          8744..8885     +3     205        79.7%  Codon MSA [StopCol]; FSRepaired:MW006062,PQ046778
+INTERGENIC_8885_8886                   NON_CODING   8886..8886     -      31         38.6%  Nuc MSA
+CDS_nef protein_8886_9531              CDS          8887..9531     +1     837        81.6%  Codon MSA [StopCol]; FSRepaired:MN153492,OK392124,MW006067,OR496590,+1; PrematureStop:NC_001802; Degraded:MW006059,MN153480
+3UTR                                   NON_CODING   9532..9833     -      428        84.4%  Nuc MSA
+=== STDERR ===
+/Users/johnsebastiane/Projects/Smart-Align/src/smart_align/partitioner.py:1911: UserWarning: Non-collinear / rearranged genome detected in record(s): NC_001802. Flagged as NON_COLLINEAR in QC.
+  return self._build_blocks_union()

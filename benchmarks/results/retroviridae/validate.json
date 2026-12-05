@@ -1,0 +1,390 @@
+{
+  "passed": false,
+  "uniform_length_ok": true,
+  "lossless_ok": true,
+  "alignment_length": 11111,
+  "num_sequences": 70,
+  "min_codon_consistency": 100.0,
+  "overall_consistency_pct": 99.9789,
+  "segmented": false,
+  "rearranged_records": [
+    "NC_001802"
+  ],
+  "per_block": [
+    {
+      "block_name": "CDS_gag protein_808_2106",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 875,
+      "aln_end": 2248,
+      "coding_width_ok": true,
+      "audited_cols": 1364,
+      "consistent_cols": 1362,
+      "consistency_pct": 99.8534,
+      "discordant_records": {
+        "NC_001802": 2
+      },
+      "excluded_records": {
+        "OQ513731": "FRAMESHIFT_REPAIRED",
+        "OK392124": "FRAMESHIFT_REPAIRED",
+        "OP390172": "FRAMESHIFT_REPAIRED"
+      },
+      "passed": false
+    },
+    {
+      "block_name": "OVERLAP_gag protein_pol protein_2106_2317",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "aln_start": 2248,
+      "aln_end": 2566,
+      "coding_width_ok": true,
+      "audited_cols": 312,
+      "consistent_cols": 312,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "OL401524": "DEGRADED",
+        "ON862684": "DEGRADED",
+        "MN153486": "DEGRADED",
+        "PP212967": "DEGRADED",
+        "OK392125": "DEGRADED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "CDS_pol protein_2317_5065",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 2566,
+      "aln_end": 5356,
+      "coding_width_ok": true,
+      "audited_cols": 2763,
+      "consistent_cols": 2763,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "OK392124": "FRAMESHIFT_REPAIRED",
+        "OL401524": "FRAMESHIFT_REPAIRED",
+        "ON862684": "FRAMESHIFT_REPAIRED",
+        "OP390172": "FRAMESHIFT_REPAIRED",
+        "PP212967": "FRAMESHIFT_REPAIRED",
+        "OK392125": "FRAMESHIFT_REPAIRED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "OVERLAP_pol protein_vif protein_5065_5121",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "aln_start": 5356,
+      "aln_end": 5424,
+      "coding_width_ok": true,
+      "audited_cols": 68,
+      "consistent_cols": 68,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "OL401524": "DEGRADED",
+        "ON862684": "DEGRADED",
+        "MN153486": "DEGRADED",
+        "OP390172": "DEGRADED",
+        "PP212967": "DEGRADED",
+        "OK392125": "DEGRADED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "CDS_vif protein_5121_5583",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 5424,
+      "aln_end": 5932,
+      "coding_width_ok": true,
+      "audited_cols": 471,
+      "consistent_cols": 471,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "MN153482": "FRAMESHIFT_REPAIRED",
+        "OQ513731": "FRAMESHIFT_REPAIRED",
+        "OK392124": "FRAMESHIFT_REPAIRED",
+        "MN153478": "FRAMESHIFT_REPAIRED",
+        "OR496590": "FRAMESHIFT_REPAIRED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "OVERLAP_vif protein_vpr protein_5583_5644",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "aln_start": 5932,
+      "aln_end": 6002,
+      "coding_width_ok": true,
+      "audited_cols": 70,
+      "consistent_cols": 70,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "MN153482": "DEGRADED",
+        "OQ513731": "DEGRADED",
+        "OK392124": "DEGRADED",
+        "MN153478": "DEGRADED",
+        "OR496590": "DEGRADED",
+        "OL401521": "DEGRADED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "CDS_vpr protein_5644_5854",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 6002,
+      "aln_end": 6225,
+      "coding_width_ok": true,
+      "audited_cols": 211,
+      "consistent_cols": 211,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {},
+      "passed": true
+    },
+    {
+      "block_name": "CDS_vpr_5854_5854",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 6225,
+      "aln_end": 6282,
+      "coding_width_ok": true,
+      "audited_cols": 56,
+      "consistent_cols": 56,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "KU168272": "ABSENT"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "OVERLAP_vpr protein_tat protein_vpr_5854_5874",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "aln_start": 6285,
+      "aln_end": 6305,
+      "coding_width_ok": true,
+      "audited_cols": 20,
+      "consistent_cols": 20,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "NC_001802": "ABSENT",
+        "MN153492": "DEGRADED",
+        "PP212967": "DEGRADED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "CDS_tat protein_part1_5874_5993",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 6305,
+      "aln_end": 6446,
+      "coding_width_ok": true,
+      "audited_cols": 140,
+      "consistent_cols": 140,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {},
+      "passed": true
+    },
+    {
+      "block_name": "OVERLAP_tat protein_rev protein_5993_6069",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "aln_start": 6446,
+      "aln_end": 6523,
+      "coding_width_ok": true,
+      "audited_cols": 76,
+      "consistent_cols": 76,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "OL401524": "DEGRADED",
+        "GQ999972": "DEGRADED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "CDS_vpu protein_6085_6245",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 6559,
+      "aln_end": 6758,
+      "coding_width_ok": true,
+      "audited_cols": 193,
+      "consistent_cols": 193,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "MN153489": "FRAMESHIFT_REPAIRED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "OVERLAP_vpu protein_envelope glycoprotein_6245_6331",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "aln_start": 6758,
+      "aln_end": 6850,
+      "coding_width_ok": true,
+      "audited_cols": 92,
+      "consistent_cols": 92,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "MN153492": "DEGRADED",
+        "MW006062": "DEGRADED",
+        "PQ046778": "DEGRADED",
+        "OP169133": "DEGRADED",
+        "OQ513731": "DEGRADED",
+        "OL401524": "DEGRADED",
+        "MN153478": "DEGRADED",
+        "OL401521": "DEGRADED",
+        "MN153480": "DEGRADED",
+        "OK392125": "DEGRADED",
+        "MW006053": "DEGRADED",
+        "MW006060": "DEGRADED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "CDS_envelope glycoprotein_6331_7453",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 6850,
+      "aln_end": 8114,
+      "coding_width_ok": true,
+      "audited_cols": 1236,
+      "consistent_cols": 1236,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "OQ513731": "FRAMESHIFT_REPAIRED",
+        "MN153478": "FRAMESHIFT_REPAIRED",
+        "OL401521": "FRAMESHIFT_REPAIRED",
+        "MW006060": "FRAMESHIFT_REPAIRED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "OVERLAP_envelope glycoprotein_asp_7453_8020",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "aln_start": 8114,
+      "aln_end": 8756,
+      "coding_width_ok": true,
+      "audited_cols": 621,
+      "consistent_cols": 621,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "MN153489": "FRAMESHIFT_REPAIRED",
+        "OL401524": "FRAMESHIFT_REPAIRED",
+        "MN153478": "FRAMESHIFT_REPAIRED",
+        "OK392125": "FRAMESHIFT_REPAIRED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "CDS_envelope glycoprotein_8020_8468",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 8756,
+      "aln_end": 9229,
+      "coding_width_ok": true,
+      "audited_cols": 451,
+      "consistent_cols": 451,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "OP169133": "DEGRADED",
+        "MN153478": "FRAMESHIFT_REPAIRED",
+        "OL401521": "FRAMESHIFT_REPAIRED",
+        "OK392125": "FRAMESHIFT_REPAIRED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "OVERLAP_tat protein_rev protein_envelope glycoprotein_8468_8743",
+      "block_type": "CDS_OVERLAP",
+      "strand": 1,
+      "aln_start": 9229,
+      "aln_end": 9610,
+      "coding_width_ok": true,
+      "audited_cols": 320,
+      "consistent_cols": 320,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "MN153489": "DEGRADED",
+        "MN153492": "DEGRADED",
+        "PQ046778": "DEGRADED",
+        "OQ513731": "DEGRADED",
+        "OL401524": "DEGRADED",
+        "ON862684": "DEGRADED",
+        "OL401521": "DEGRADED",
+        "MN153480": "DEGRADED",
+        "OK392125": "DEGRADED",
+        "MW006053": "DEGRADED",
+        "MW006060": "DEGRADED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "CDS_envelope glycoprotein_8743_8885",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 9610,
+      "aln_end": 9815,
+      "coding_width_ok": true,
+      "audited_cols": 202,
+      "consistent_cols": 202,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "MW006062": "FRAMESHIFT_REPAIRED",
+        "PQ046778": "FRAMESHIFT_REPAIRED"
+      },
+      "passed": true
+    },
+    {
+      "block_name": "CDS_nef protein_8886_9531",
+      "block_type": "CDS",
+      "strand": 1,
+      "aln_start": 9846,
+      "aln_end": 10683,
+      "coding_width_ok": false,
+      "audited_cols": 801,
+      "consistent_cols": 801,
+      "consistency_pct": 100.0,
+      "discordant_records": {},
+      "excluded_records": {
+        "MN153492": "FRAMESHIFT_REPAIRED",
+        "OK392124": "FRAMESHIFT_REPAIRED",
+        "MW006067": "FRAMESHIFT_REPAIRED",
+        "OR496590": "FRAMESHIFT_REPAIRED",
+        "MW006059": "DEGRADED",
+        "MN153480": "DEGRADED",
+        "OK392125": "FRAMESHIFT_REPAIRED"
+      },
+      "passed": false
+    }
+  ],
+  "lossless_errors": [],
+  "errors": [
+    "Block 'CDS_gag protein_808_2106' codon consistency 99.85% < 100.00% (discordant={'NC_001802': 2}).",
+    "Block 'CDS_nef protein_8886_9531' coding width 836 (span 9846..10683, prefix=0, suffix=0, case4_ins=1) is not divisible by 3.",
+    "Non-collinear / genome rearrangement detected (NON_COLLINEAR) in record(s): NC_001802."
+  ],
+  "validate_exit_code": 1,
+  "min_block_consistency_pct": 99.8534
+}

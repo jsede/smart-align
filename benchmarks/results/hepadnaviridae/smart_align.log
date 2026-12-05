@@ -1,0 +1,43 @@
+# Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/hepadnaviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --circular --auto-orient --overlap-mode primary --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/manifest.json --report
+# Exit code: 0 | Timed out: False | Wall clock: 123.570s | Peak RSS: 190.984 MB
+=== STDOUT ===
+=== Smart-Align v0.1.0 ===
+Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/hepadnaviridae.gb
+Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae
+MAFFT binary:  /opt/homebrew/bin/mafft
+Algorithm:     auto
+Threads:       4
+Genetic code:  1
+Overlap mode:  primary
+Loaded 90 viral genome records.
+Circularly rotated 18 record(s): NC_003977@2, MW926562@1399, PZ954311@2, PZ954294@2, PZ954313@2, PZ954357@2, PZ954310@2, PZ954348@2, PZ954318@2, PZ954292@2, PZ954351@2, MW926561@1399, PZ954339@2, PZ954349@2, MW926565@1399, MW926566@1387, MW926564@1399, MW926563@1399
+Selected reference genome: LC773632 (3221 bp, 7 CDS features)
+Partitioned into 9 blocks (9 coding CDS blocks [5 overlap], 0 non-coding blocks).
+Lossless check passed: 100% of sequences match input nucleotide content.
+Final aligned length: 3510 bp
+
+Alignment completed successfully in 123.43s!
+  • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae.fasta
+  • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae.gbk
+  • Per-Sequence QC:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/qc.tsv
+  • Blocks TSV:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/blocks.tsv
+  • Blocks BED:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/blocks.bed
+  • NEXUS Partitions:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/partitions.nex
+  • Per-Gene MSAs:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/per_gene
+  • Run Manifest:      /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/manifest.json
+
+--- Syntenic Block QC Report ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+OVERLAP_P_S_0_835                      CDS_OVERLAP  1..835         +1     837        93.7%  Overlap Codon MSA (P)
+CDS_P_part2_835_1373                   CDS          836..1373      +2     571        89.8%  Codon MSA
+OVERLAP_P_X_1373_1623                  CDS_OVERLAP  1374..1623     +3     466        93.8%  Overlap Codon MSA (P) [StopCol]
+CDS_X_1623_1813                        CDS          1624..1813     +2     202        91.8%  Codon MSA; Absent:PP445053
+OVERLAP_X_C_1813_1838                  CDS_OVERLAP  1814..1838     +1     25         98.8%  Overlap Codon MSA (C); Absent:PP445053; Degraded:AB674412
+CDS_C_1838_2306                        CDS          1839..2306     +2     492        89.7%  Codon MSA; FSRepaired:OP009532; PrematureStop:PV526231,MW926562,PV526211,PZ954311,+36
+OVERLAP_P_C_2306_2458                  CDS_OVERLAP  2307..2458     +1     152        95.1%  Overlap Codon MSA (P)
+CDS_P_part1_2458_2853                  CDS          2459..2853     +3     396        86.8%  Codon MSA
+OVERLAP_P_S_2853_3221                  CDS_OVERLAP  2854..3221     +2     369        85.9%  Overlap Codon MSA (P)

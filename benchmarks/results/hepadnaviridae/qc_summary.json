@@ -1,0 +1,65 @@
+{
+  "total_rows": 810,
+  "classifications": {
+    "INTACT": 766,
+    "BOUNDARY_TRIMMED": 0,
+    "PREMATURE_STOP": 40,
+    "FRAMESHIFT_REPAIRED": 1,
+    "DEGRADED": 1,
+    "ABSENT": 2,
+    "NON_CODING": 0
+  },
+  "boundary_sources": {
+    "REFERENCE": 9,
+    "OWN_CDS": 702,
+    "OWN_CDS_SPLIT": 0,
+    "MINIPROT": 0,
+    "CODON_SNAPPED": 0,
+    "LIFTOVER": 98,
+    "ABSENT_COLLAPSED": 1,
+    "NON_CODING": 0
+  },
+  "outlier_flags": {
+    "ABSENT_OR_DEGRADED": 3,
+    "HIGH_FRAMESHIFT_DENSITY": 1,
+    "HIGH_LIFTOVER_DRIFT": 11,
+    "HIGH_N_CONTENT": 3,
+    "IDENTITY_OUTLIER": 9,
+    "LOW_COMPLETENESS": 2,
+    "PREMATURE_STOP": 42
+  },
+  "non_collinear_records_count": 0,
+  "non_collinear_records": [],
+  "auto_oriented_records_count": 0,
+  "auto_oriented_records": [],
+  "rotated_records_count": 18,
+  "rotated_records": [
+    "MW926561",
+    "MW926562",
+    "MW926563",
+    "MW926564",
+    "MW926565",
+    "MW926566",
+    "NC_003977",
+    "PZ954292",
+    "PZ954294",
+    "PZ954310",
+    "PZ954311",
+    "PZ954313",
+    "PZ954318",
+    "PZ954339",
+    "PZ954348",
+    "PZ954349",
+    "PZ954351",
+    "PZ954357"
+  ],
+  "frameshift_repaired_events": [
+    {
+      "record_id": "OP009532",
+      "block_name": "CDS_C_1838_2306",
+      "frameshift_count": "5",
+      "boundary_source": "LIFTOVER"
+    }
+  ],
+  "non_intact_summary_sample_count": 43
+}

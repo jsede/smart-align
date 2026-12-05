@@ -1,0 +1,13 @@
+{
+  "biopython_gbk_ok": true,
+  "biopython_gbk_errors": [],
+  "gff3_integrity_ok": true,
+  "gff3_integrity_errors": [],
+  "nexus_coverage_ok": true,
+  "nexus_coverage_errors": [],
+  "per_gene_hyphy_ok": true,
+  "per_gene_msa_count": 1,
+  "per_gene_mod3_pct": 100.0,
+  "per_gene_zero_internal_stops_pct": 100.0,
+  "per_gene_errors": []
+}

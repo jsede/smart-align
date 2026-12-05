@@ -1,0 +1,38 @@
+{
+  "total_rows": 700,
+  "classifications": {
+    "INTACT": 629,
+    "BOUNDARY_TRIMMED": 1,
+    "PREMATURE_STOP": 1,
+    "FRAMESHIFT_REPAIRED": 0,
+    "DEGRADED": 69,
+    "ABSENT": 0,
+    "NON_CODING": 0
+  },
+  "boundary_sources": {
+    "REFERENCE": 10,
+    "OWN_CDS": 682,
+    "OWN_CDS_SPLIT": 0,
+    "MINIPROT": 0,
+    "CODON_SNAPPED": 1,
+    "LIFTOVER": 7,
+    "ABSENT_COLLAPSED": 0,
+    "NON_CODING": 0
+  },
+  "outlier_flags": {
+    "ABSENT_OR_DEGRADED": 69,
+    "HIGH_BOUNDARY_DELTA": 7,
+    "HIGH_LIFTOVER_DRIFT": 23,
+    "IDENTITY_OUTLIER": 1,
+    "LOW_COMPLETENESS": 1,
+    "PREMATURE_STOP": 1
+  },
+  "non_collinear_records_count": 0,
+  "non_collinear_records": [],
+  "auto_oriented_records_count": 0,
+  "auto_oriented_records": [],
+  "rotated_records_count": 0,
+  "rotated_records": [],
+  "frameshift_repaired_events": [],
+  "non_intact_summary_sample_count": 71
+}

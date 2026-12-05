@@ -1,0 +1,8 @@
+#NEXUS
+begin sets;
+    charset 5UTR = 1-27;
+    charset CDS_PB2_27_2307_pos1 = 28-2307\3;
+    charset CDS_PB2_27_2307_pos2 = 29-2307\3;
+    charset CDS_PB2_27_2307_pos3 = 30-2307\3;
+    charset 3UTR = 2308-2341;
+end;

@@ -1,0 +1,71 @@
+accession	length	year	country	host	cds_count	pct_n	mean_pairwise_nt_id
+NC_001802.1	9181	2018	NA	NA	10	0.00	81.80
+ON959205.1	8751	2020	China	Homo sapiens; sex: male	9	0.00	79.65
+OK649295.1	9074	2018	Mozambique	Homo sapiens	9	0.00	80.64
+MZ327288.1	8860	2017	Russia	Homo sapiens	9	0.00	80.02
+MN153489.1	8726	2008	Cameroon	Homo sapiens	7	0.00	79.86
+MN153484.1	9017	2005	Cameroon	Homo sapiens	9	0.00	80.15
+PQ246051.1	9752	2006	Rwanda	Homo sapiens	9	0.00	77.21
+OP745422.1	8890	2022	China	Homo sapiens	9	0.00	80.19
+MN153492.1	8690	2006	Cameroon	Homo sapiens	6	0.00	79.48
+PP483796.1	8960	2021	China	Homo sapiens; sex: male	9	0.00	80.01
+AY773339.1	8640	2016	South Africa	NA	9	0.00	77.38
+MN153482.1	8933	2006	Cameroon	Homo sapiens	6	0.00	79.95
+MN485987.1	8755	2015	Belgium	Homo sapiens	9	0.03	80.25
+OR736069.1	9747	2021	Russia	Homo sapiens	9	0.00	76.62
+MW006062.1	9596	2009	Uganda	Homo sapiens	6	0.00	77.69
+PQ046778.1	9039	2020	China	Homo sapiens	8	0.01	81.44
+MN153476.1	9653	2017	Cameroon	Homo sapiens	9	0.00	77.85
+MW006057.1	9804	2008	Uganda	Homo sapiens	9	0.00	77.81
+ON862691.1	8766	2023	South Africa	Homo sapiens; sex: woman	9	0.00	79.41
+OP796643.1	8810	2021	China	Homo sapiens	9	0.00	80.68
+OK649265.1	8969	2017	Mozambique	Homo sapiens	9	0.00	81.19
+PQ218317.1	8873	2022	China	Homo sapiens	9	0.00	80.91
+KF716480.1	8950	2011	Uganda	Homo sapiens	9	0.00	81.74
+OP169133.1	8952	2020	China	Homo sapiens	6	0.04	80.47
+MW006063.1	9815	2009	Uganda	Homo sapiens	9	0.00	77.92
+AY795907.1	8797	2005	Yemen	NA	9	0.00	80.55
+PX262427.1	9081	2024	China	Homo sapiens; sex: man	9	0.00	80.94
+ON862687.1	8785	2023	South Africa	Homo sapiens; sex: woman	9	0.00	81.00
+OQ551940.1	8982	2018	South Africa	Homo sapiens; sex: female	9	0.00	81.49
+MW006074.1	9112	2010	Uganda	Homo sapiens	9	0.00	81.49
+KU168272.1	9833	2002	Democratic Republic of the Congo	Homo sapiens	9	0.00	77.59
+MW405341.1	8700	2001	South Korea	Homo sapiens	9	0.00	80.84
+MW006054.1	9731	2008	Uganda	Homo sapiens	9	0.00	78.44
+MT635166.1	9139	2012	Viet Nam	Homo sapiens	9	0.00	80.92
+KF716503.1	8991	2007	Uganda	Homo sapiens	9	0.00	81.67
+MN153490.1	8906	2008	Cameroon	Homo sapiens	8	0.00	80.75
+OQ513731.1	8988	2021	China	Homo sapiens	6	0.00	81.41
+MW006070.1	9057	2009	Uganda	Homo sapiens	9	0.00	81.94
+OK649268.1	8989	2018	Mozambique	Homo sapiens	9	0.00	81.81
+OK649266.1	8935	2018	Mozambique	Homo sapiens	9	0.00	81.55
+MW006075.1	9743	2010	Uganda	Homo sapiens	9	0.00	78.31
+OK392124.1	9623	2019	China	Homo sapiens	5	0.00	78.42
+PP056114.1	8849	2023	China	Homo sapiens	9	0.01	80.21
+OL401524.1	8984	2019	China	Homo sapiens	6	0.75	81.40
+PV691813.1	9006	2018	USA	Homo sapiens	9	0.00	81.27
+MW006067.1	9137	2009	Uganda	Homo sapiens	8	0.00	81.58
+MN153478.1	8855	2008	Cameroon	Homo sapiens	5	0.00	79.91
+ON862689.1	8796	2023	South Africa	Homo sapiens; sex: woman	9	0.00	80.33
+ON862684.1	8811	2023	South Africa	Homo sapiens; sex: woman	6	0.00	80.46
+KF716479.1	8904	2010	Uganda	Homo sapiens	9	0.00	81.82
+OR496590.1	9550	2023	China	Homo sapiens	7	0.00	78.35
+MW006077.1	9744	2006	Uganda	Homo sapiens	9	0.00	78.38
+PV430298.1	9055	2009	Zambia	Homo sapiens	9	0.00	81.57
+KF716476.1	8934	2011	Kenya	Homo sapiens	8	0.00	81.70
+MW006059.1	9060	2008	Uganda	Homo sapiens	8	0.00	81.74
+MN153486.1	8862	2008	Cameroon	Homo sapiens	7	0.00	80.94
+PV430299.1	9044	2011	Zambia	Homo sapiens	9	0.00	81.72
+OP390172.1	8964	2020	China	Homo sapiens	7	0.00	81.64
+OQ551949.1	9033	2017	South Africa	Homo sapiens; sex: female	9	0.00	81.43
+MW006080.1	9172	2008	Uganda	Homo sapiens	9	0.00	81.38
+PP212967.1	9040	2024	NA	Homo sapiens	7	0.00	80.93
+PV430300.1	9004	2010	Zambia	Homo sapiens	9	0.00	81.84
+OQ551953.1	9017	2017	South Africa	Homo sapiens; sex: female	9	0.00	81.76
+OQ551935.1	9052	2016	South Africa	Homo sapiens; sex: female	9	0.00	81.52
+OL401521.1	8971	2019	China	Homo sapiens	7	0.22	81.41
+MN153480.1	8865	2006	Cameroon	Homo sapiens	7	0.00	80.78
+OK392125.1	9030	2019	China	Homo sapiens	6	0.00	80.83
+MW006053.1	9032	2007	Uganda	Homo sapiens	8	0.00	81.56
+GQ999972.1	9078	2005	South Africa	Homo sapiens	8	0.00	81.87
+MW006060.1	9113	2007	Uganda	Homo sapiens	8	0.00	82.04

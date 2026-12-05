@@ -1,0 +1,40 @@
+# Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/circoviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --circular --auto-orient --overlap-mode primary --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/manifest.json --report
+# Exit code: 0 | Timed out: False | Wall clock: 45.604s | Peak RSS: 80.828 MB
+=== STDOUT ===
+=== Smart-Align v0.1.0 ===
+Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/circoviridae.gb
+Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae
+MAFFT binary:  /opt/homebrew/bin/mafft
+Algorithm:     auto
+Threads:       4
+Genetic code:  1
+Overlap mode:  primary
+Loaded 90 viral genome records.
+Auto-oriented (reverse-complemented) 2 record(s): KJ094606, PX068375
+Circularly rotated 1 record(s): PX464744@738
+Selected reference genome: LC946307 (1778 bp, 2 CDS features)
+Partitioned into 5 blocks (2 coding CDS blocks [0 overlap], 3 non-coding blocks).
+Lossless check passed: 100% of sequences match input nucleotide content.
+Final aligned length: 1796 bp
+
+Alignment completed successfully in 45.46s!
+  • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae.fasta
+  • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae.gbk
+  • Per-Sequence QC:   /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/qc.tsv
+  • Blocks TSV:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/blocks.tsv
+  • Blocks BED:        /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/blocks.bed
+  • NEXUS Partitions:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/partitions.nex
+  • Per-Gene MSAs:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/per_gene
+  • Run Manifest:      /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/manifest.json
+
+--- Syntenic Block QC Report ---
+Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
+-------------------------------------------------------------------------------------------------------------
+5UTR                                   NON_CODING   1..50          -      50         99.3%  Nuc MSA
+CDS_Rep_50_995                         CDS          51..995        +1     945        97.7%  Codon MSA [StopCol]
+INTERGENIC_995_1028                    NON_CODING   996..1028      -      39         97.0%  Nuc MSA
+CDS_Cap_1028_1745                      CDS          1029..1745     -1     729        92.5%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   1746..1778     -      33         96.8%  Nuc MSA
