@@ -4,5 +4,6 @@ begin sets;
     charset CDS_NP_45_1542_pos1 = 46-1542\3;
     charset CDS_NP_45_1542_pos2 = 47-1542\3;
     charset CDS_NP_45_1542_pos3 = 48-1542\3;
-    charset 3UTR = 1543-1566;
+    charset CDS_NP_45_1542_suffix = 1543-1544;
+    charset 3UTR = 1545-1568;
 end;

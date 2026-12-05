@@ -7,9 +7,7 @@
   "min_codon_consistency": 100.0,
   "overall_consistency_pct": 99.9789,
   "segmented": false,
-  "rearranged_records": [
-    "NC_001802"
-  ],
+  "rearranged_records": [],
   "per_block": [
     {
       "block_name": "CDS_gag protein_808_2106",
@@ -362,7 +360,7 @@
       "strand": 1,
       "aln_start": 9846,
       "aln_end": 10683,
-      "coding_width_ok": false,
+      "coding_width_ok": true,
       "audited_cols": 801,
       "consistent_cols": 801,
       "consistency_pct": 100.0,
@@ -376,14 +374,12 @@
         "MN153480": "DEGRADED",
         "OK392125": "FRAMESHIFT_REPAIRED"
       },
-      "passed": false
+      "passed": true
     }
   ],
   "lossless_errors": [],
   "errors": [
-    "Block 'CDS_gag protein_808_2106' codon consistency 99.85% < 100.00% (discordant={'NC_001802': 2}).",
-    "Block 'CDS_nef protein_8886_9531' coding width 836 (span 9846..10683, prefix=0, suffix=0, case4_ins=1) is not divisible by 3.",
-    "Non-collinear / genome rearrangement detected (NON_COLLINEAR) in record(s): NC_001802."
+    "Block 'CDS_gag protein_808_2106' codon consistency 99.85% < 100.00% (discordant={'NC_001802': 2})."
   ],
   "validate_exit_code": 1,
   "min_block_consistency_pct": 99.8534

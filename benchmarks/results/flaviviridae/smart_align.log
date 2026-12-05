@@ -1,7 +1,7 @@
 # Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/flaviviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/sa_flaviviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/manifest.json --report
-# Exit code: 0 | Timed out: False | Wall clock: 271.167s | Peak RSS: 1258.812 MB
+# Exit code: 0 | Timed out: False | Wall clock: 74.434s | Peak RSS: 902.016 MB
 === STDOUT ===
-=== Smart-Align v0.1.0 ===
+=== Smart-Align v0.2.0 ===
 Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/flaviviridae.gb
 Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/sa_flaviviridae
 MAFFT binary:  /opt/homebrew/bin/mafft
@@ -15,7 +15,7 @@ Partitioned into 3 blocks (1 coding CDS blocks [0 overlap], 2 non-coding blocks)
 Lossless check passed: 100% of sequences match input nucleotide content.
 Final aligned length: 10788 bp
 
-Alignment completed successfully in 270.97s!
+Alignment completed successfully in 74.31s!
   • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/sa_flaviviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
   • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/sa_flaviviridae.fasta
   • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/flaviviridae/sa_flaviviridae.gff3  (gapped alignment coordinates)
@@ -34,3 +34,22 @@ Block Name                             Type         Ref Span       Frame  Aln Le
 5UTR                                   NON_CODING   1..95          -      105        90.1%  Nuc MSA
 CDS_POLY_95_10274                      CDS          96..10274      +1     10189      75.6%  Codon MSA [StopCol]
 3UTR                                   NON_CODING   10275..10736   -      494        84.3%  Nuc MSA
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0774       0.1%
+preprocess                         0.2869       0.4%
+  auto_orient                      0.2869       0.4%
+  circular_rotate                  0.0000       0.0%
+  assign_segments                  0.0000       0.0%
+liftover                          47.1287      63.5%
+partition_and_collinearity         5.6281       7.6%
+block_msa                         20.3267      27.4%
+frameshift_dp                      0.0000       0.0%
+stitch                             0.0563       0.1%
+per_gene_msa                       0.3802       0.5%
+export_io                          0.2598       0.4%
+----------------------------------------------------
+total                             74.1815     100.0%
+Peak RSS (MB): self=202.42  children=902.02  max=902.02

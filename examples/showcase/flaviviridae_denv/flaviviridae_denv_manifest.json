@@ -1,6 +1,6 @@
 {
-  "smart_align_version": "0.1.0",
-  "timestamp_utc": "2026-12-05T03:39:15Z",
+  "smart_align_version": "0.2.0",
+  "timestamp_utc": "2026-12-05T18:25:57Z",
   "tool_versions": {
     "mafft": "v7.490 (2021/Oct/30)",
     "miniprot": "unavailable",
@@ -9,8 +9,8 @@
     "mash": "unavailable"
   },
   "cli_args": {
-    "input": "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gb",
-    "output_prefix": "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv",
+    "input": "flaviviridae_denv.gb",
+    "output_prefix": "flaviviridae_denv",
     "gff": null,
     "reference": null,
     "threads": 4,
@@ -24,18 +24,19 @@
     "refine_boundaries": false,
     "frameshift_backend": "builtin",
     "macse_path": "macse",
-    "qc_tsv": "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_qc.tsv",
-    "blocks_tsv": "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_blocks.tsv",
+    "qc_tsv": "flaviviridae_denv_qc.tsv",
+    "blocks_tsv": "flaviviridae_denv_blocks.tsv",
     "blocks_bed": null,
-    "partitions": "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_partitions.nex",
+    "partitions": "flaviviridae_denv_partitions.nex",
     "per_gene_dir": null,
     "strip_stops": false,
+    "include_defective_per_gene": false,
     "accuracy": "default",
     "protein_aligner": "mafft",
     "famsa_path": null,
     "scale_mode": false,
     "core_size": 100,
-    "manifest": "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_manifest.json",
+    "manifest": "flaviviridae_denv_manifest.json",
     "auto_orient": true,
     "circular": false,
     "segmented": false,
@@ -43,7 +44,8 @@
     "skip_failed_liftover": false,
     "per_seq_annotations": false,
     "ungapped_genbank": false,
-    "report": true
+    "report": true,
+    "profile": false
   },
   "reference_id": "QB259435",
   "block_mode": "reference",
@@ -197,17 +199,44 @@
   },
   "checksums": {
     "inputs": {
-      "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gb": "575786c603d60ea903d2bf1f2cf5c30f63de9cef7d9d085e2e972212f48a0db7"
+      "flaviviridae_denv.gb": "575786c603d60ea903d2bf1f2cf5c30f63de9cef7d9d085e2e972212f48a0db7"
     },
     "outputs": {
-      "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.geneious": "30909a96c18877a284e506c620f7e10e259fd478832f7eb0ae78a8c835389984",
-      "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.fasta": "2f7a54aeb75ac744abdbe269d760441922e3516e7361795246f49d71ffd65ad2",
-      "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gbk": "524cc8710f278d7c71b17372bc52482c516c18aa92daf5d0e4d6bef47765acd3",
-      "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gff3": "5da817d9c0e5baf13dfb88a0a6a662675fe6920cceca15dc92150991a0338b3a",
-      "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.ungapped.gff3": "f74a4a9b7133a7eb28c4e995597baf530f90aa358eeb8ca3758c3d7386efaf7c",
-      "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_qc.tsv": "30ba78f59e65fb5ca784aab52ac6316e368d66e715fa180eba8e3c1f42ba6048",
-      "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_blocks.tsv": "388d991d8e68b2153fed5cce8a1e19164cf47d4bcfa1dd999a64c3080f4e9057",
-      "benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_partitions.nex": "9ad44ccf95e6e7374c90f5e789a34ddd7e1fb54d09069eff6923137ccdeb60b1"
+      "flaviviridae_denv.geneious": "96f0b87eb424dc36a5c5827be229539fbac0f4d4dd05c86132f2f79c663d9d90",
+      "flaviviridae_denv.fasta": "2f7a54aeb75ac744abdbe269d760441922e3516e7361795246f49d71ffd65ad2",
+      "flaviviridae_denv.gbk": "e939b6a47c2210f53baec347485f0b306e8eddb8446ca6479773472c71032dc6",
+      "flaviviridae_denv.gff3": "5da817d9c0e5baf13dfb88a0a6a662675fe6920cceca15dc92150991a0338b3a",
+      "flaviviridae_denv.ungapped.gff3": "f74a4a9b7133a7eb28c4e995597baf530f90aa358eeb8ca3758c3d7386efaf7c",
+      "flaviviridae_denv_qc.tsv": "30ba78f59e65fb5ca784aab52ac6316e368d66e715fa180eba8e3c1f42ba6048",
+      "flaviviridae_denv_blocks.tsv": "388d991d8e68b2153fed5cce8a1e19164cf47d4bcfa1dd999a64c3080f4e9057",
+      "flaviviridae_denv_partitions.nex": "9ad44ccf95e6e7374c90f5e789a34ddd7e1fb54d09069eff6923137ccdeb60b1"
     }
+  },
+  "timings_sec": {
+    "parse_io": 0.016275,
+    "preprocess": 0.055186,
+    "liftover": 7.878174,
+    "partition_and_collinearity": 0.836448,
+    "block_msa": 2.636377,
+    "frameshift_dp": 0.0,
+    "stitch": 0.00955,
+    "per_gene_msa": 0.0,
+    "export_io": 0.084917,
+    "total": 11.523816
+  },
+  "timings_sub_sec": {
+    "preprocess": {
+      "auto_orient": 0.055186,
+      "circular_rotate": 0.0,
+      "assign_segments": 0.0
+    },
+    "liftover_thread_sec": 30.066697,
+    "block_msa_wall_sec": 2.636377,
+    "frameshift_dp_thread_sec": 0.0
+  },
+  "peak_rss_mb": {
+    "self_mb": 72.688,
+    "children_mb": 901.625,
+    "max_mb": 901.625
   }
 }

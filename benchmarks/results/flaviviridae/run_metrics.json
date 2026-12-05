@@ -1,5 +1,6 @@
 {
   "family": "flaviviridae",
+  "smart_align_version": "0.2.0",
   "raw_gb": "/Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/flaviviridae.gb",
   "primary_status": "PASS",
   "fallback_used": "NONE",
@@ -11,10 +12,10 @@
   "median_length_bp": 10648.5,
   "total_annotated_cds": 90,
   "mean_pairwise_nt_id_pct": 75.838,
-  "sa_wall_clock_s": 271.167,
-  "sa_peak_rss_mb": 1258.812,
-  "mafft_wall_clock_s": 14.225,
-  "mafft_peak_rss_mb": 1226.156,
+  "sa_wall_clock_s": 74.434,
+  "sa_peak_rss_mb": 902.016,
+  "mafft_wall_clock_s": 14.162,
+  "mafft_peak_rss_mb": 1326.906,
   "mafft_exit_code": 0,
   "lossless_status": "PASS",
   "lossless_dropped_count": 0,
@@ -82,5 +83,28 @@
   "per_gene_hyphy_ok": true,
   "per_gene_msa_count": 1,
   "per_gene_mod3_pct": 100.0,
-  "per_gene_zero_internal_stops_pct": 100.0
+  "per_gene_zero_internal_stops_pct": 100.0,
+  "per_gene_excluded_count": 0,
+  "sa_timings_sec": {
+    "parse_io": 0.077359,
+    "preprocess": 0.286863,
+    "liftover": 47.12875,
+    "partition_and_collinearity": 5.628081,
+    "block_msa": 20.326651,
+    "frameshift_dp": 0.0,
+    "stitch": 0.056301,
+    "per_gene_msa": 0.380176,
+    "export_io": 0.25983,
+    "total": 74.181515
+  },
+  "sa_timings_sub_sec": {
+    "preprocess": {
+      "auto_orient": 0.286863,
+      "circular_rotate": 0.0,
+      "assign_segments": 0.0
+    },
+    "liftover_thread_sec": 185.356311,
+    "block_msa_wall_sec": 20.326651,
+    "frameshift_dp_thread_sec": 0.0
+  }
 }

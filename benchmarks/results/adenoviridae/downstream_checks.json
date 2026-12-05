@@ -5,23 +5,9 @@
   "gff3_integrity_errors": [],
   "nexus_coverage_ok": true,
   "nexus_coverage_errors": [],
-  "per_gene_hyphy_ok": false,
-  "per_gene_msa_count": 63,
-  "per_gene_mod3_pct": 84.127,
-  "per_gene_zero_internal_stops_pct": 95.2381,
-  "per_gene_errors": [
-    "15.7_kDa_hypothetical_protein.fasta: split-codon gap 'A--' in LC851184 at pos 126",
-    "E1A_2.fasta: split-codon gap 'CC-' in OP921948 at pos 267",
-    "E2B_3.fasta: split-codon gap 'C--' in OR728260 at pos 396",
-    "E2B_4.fasta: split-codon gap 'CC-' in PP750815 at pos 177",
-    "E3_CR1-beta0.fasta: split-codon gap 'TC-' in LC791182 at pos 171",
-    "E3_CR1-beta0.aa.fasta: '*' stop codon present in 1 record(s) (first: ['LC851176'])",
-    "E4_2.fasta: split-codon gap 'G--' in LC791182 at pos 366",
-    "E4_2.aa.fasta: '*' stop codon present in 2 record(s) (first: ['PP386306', 'LC791189'])",
-    "E4_ORF4_2.fasta: split-codon gap 'G--' in PX461421 at pos 390",
-    "E4_ORF4_2.aa.fasta: '*' stop codon present in 3 record(s) (first: ['LC703522', 'LC068713', 'LC068718'])",
-    "E4_ORF6_7.fasta: split-codon gap 'GG-' in OP921948 at pos 177",
-    "membrane_glycoprotein_E3_CR1-beta.fasta: split-codon gap 'C--' in AC_000008 at pos 156",
-    "pol.fasta: split-codon gap 'G--' in OR728260 at pos 165"
-  ]
+  "per_gene_hyphy_ok": true,
+  "per_gene_msa_count": 60,
+  "per_gene_mod3_pct": 100.0,
+  "per_gene_zero_internal_stops_pct": 100.0,
+  "per_gene_errors": []
 }

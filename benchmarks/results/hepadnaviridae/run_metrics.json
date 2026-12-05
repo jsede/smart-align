@@ -1,5 +1,6 @@
 {
   "family": "hepadnaviridae",
+  "smart_align_version": "0.2.0",
   "raw_gb": "/Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/hepadnaviridae.gb",
   "primary_status": "PASS",
   "fallback_used": "NONE",
@@ -13,11 +14,11 @@
   "n_segments": 1,
   "median_length_bp": 3212.0,
   "total_annotated_cds": 499,
-  "mean_pairwise_nt_id_pct": 90.7733,
-  "sa_wall_clock_s": 123.57,
-  "sa_peak_rss_mb": 190.984,
-  "mafft_wall_clock_s": 1.967,
-  "mafft_peak_rss_mb": 287.234,
+  "mean_pairwise_nt_id_pct": 90.7772,
+  "sa_wall_clock_s": 55.535,
+  "sa_peak_rss_mb": 168.203,
+  "mafft_wall_clock_s": 1.867,
+  "mafft_peak_rss_mb": 265.453,
   "mafft_exit_code": 0,
   "lossless_status": "PASS",
   "lossless_dropped_count": 0,
@@ -30,24 +31,21 @@
     "missing_from_raw": [],
     "mismatches": []
   },
-  "validate_exit_code": 1,
-  "validate_passed": false,
-  "overall_codon_consistency_pct": 99.9426,
-  "min_block_consistency_pct": 99.729,
+  "validate_exit_code": 0,
+  "validate_passed": true,
+  "overall_codon_consistency_pct": 100.0,
+  "min_block_consistency_pct": 100.0,
   "rearranged_records": [],
-  "validate_errors": [
-    "Block 'CDS_P_part1_2458_2853' codon consistency 99.75% < 100.00% (discordant={'LC791220': 1, 'PV526127': 1, 'AB194948': 1, 'LC886235': 1, 'PX116426': 1, 'OR250061': 1, 'PZ495795': 1, 'PZ495849': 1, 'PZ495786': 1, 'PQ046054': 1, 'PZ495832': 1, 'PZ495843': 1, 'PZ495803': 1, 'MW926565': 1, 'LC884508': 1, 'AB674424': 1, 'PV526231': 1, 'PZ495842': 1, 'AB674425': 1, 'OP009532': 1, 'PX116514': 1, 'LC150335': 1, 'OR250048': 1, 'PZ495860': 1, 'PZ495692': 1, 'OR936041': 1, 'AB674412': 1, 'PZ495819': 1, 'PV526187': 1, 'AB674413': 1, 'PX116402': 1, 'PP445053': 1, 'PX116461': 1, 'PX116419': 1, 'PZ495816': 1, 'PZ495868': 1, 'PZ495813': 1, 'PZ495841': 1, 'MW926566': 1, 'AB674411': 1, 'PZ495792': 1, 'PZ495858': 1, 'PZ495690': 1, 'PZ954294': 1, 'QB060671': 1, 'PZ495863': 1, 'PZ495882': 1, 'PV526052': 1, 'OP009528': 1, 'MW926561': 1, 'PZ577797': 1, 'MW926563': 1, 'PZ495855': 1, 'PZ495870': 1, 'PZ954348': 1, 'LC773632': 1, 'PX116425': 1, 'PX116421': 1, 'AB014366': 1, 'LC886238': 1, 'PZ495859': 1, 'PZ495864': 1, 'PV526134': 1, 'MW926564': 1, 'PX116511': 1, 'QB060665': 1, 'QB060667': 1, 'MW926562': 1, 'PZ495839': 1, 'AB674416': 1, 'PZ495791': 1, 'PZ495869': 1, 'PV526211': 1, 'PZ495691': 1, 'NC_003977': 1, 'OR250062': 1, 'PZ495867': 1, 'PX116509': 1, 'OR250060': 1, 'PZ495862': 1}).",
-    "Block 'OVERLAP_P_S_2853_3221' codon consistency 99.73% < 100.00% (discordant={'PZ954311': 1, 'PZ954339': 1, 'PZ954349': 1, 'PZ954357': 1, 'PZ954318': 1, 'PZ954292': 1, 'PZ954308': 1, 'PZ954313': 1, 'PZ954310': 1, 'PZ954351': 1})."
-  ],
+  "validate_errors": [],
   "intact_input_cds_total": 495,
   "smart_align_cds_metrics": {
     "evaluated_records": 90,
     "intact_input_cds_total": 495,
-    "internal_cds_gap_runs_total": 1424,
-    "frame_breaking_gap_runs_count": 90,
-    "frame_breaking_indels_pct": 6.3202,
-    "disrupted_intact_cds_count": 90,
-    "disrupted_intact_cds_pct": 18.1818
+    "internal_cds_gap_runs_total": 1324,
+    "frame_breaking_gap_runs_count": 0,
+    "frame_breaking_indels_pct": 0.0,
+    "disrupted_intact_cds_count": 0,
+    "disrupted_intact_cds_pct": 0.0
   },
   "mafft_auto_cds_metrics": {
     "evaluated_records": 90,
@@ -58,11 +56,11 @@
     "disrupted_intact_cds_count": 177,
     "disrupted_intact_cds_pct": 35.7576
   },
-  "sa_internal_cds_gap_runs_total": 1424,
-  "sa_frame_breaking_gap_runs_count": 90,
-  "sa_frame_breaking_indels_pct": 6.3202,
-  "sa_disrupted_intact_cds_count": 90,
-  "sa_disrupted_intact_cds_pct": 18.1818,
+  "sa_internal_cds_gap_runs_total": 1324,
+  "sa_frame_breaking_gap_runs_count": 0,
+  "sa_frame_breaking_indels_pct": 0.0,
+  "sa_disrupted_intact_cds_count": 0,
+  "sa_disrupted_intact_cds_pct": 0.0,
   "mafft_internal_cds_gap_runs_total": 711,
   "mafft_frame_breaking_gap_runs_count": 180,
   "mafft_frame_breaking_indels_pct": 25.3165,
@@ -85,8 +83,31 @@
   "biopython_gbk_ok": true,
   "gff3_integrity_ok": true,
   "nexus_coverage_ok": true,
-  "per_gene_hyphy_ok": false,
-  "per_gene_msa_count": 10,
+  "per_gene_hyphy_ok": true,
+  "per_gene_msa_count": 9,
   "per_gene_mod3_pct": 100.0,
-  "per_gene_zero_internal_stops_pct": 90.0
+  "per_gene_zero_internal_stops_pct": 100.0,
+  "per_gene_excluded_count": 118,
+  "sa_timings_sec": {
+    "parse_io": 0.032336,
+    "preprocess": 17.034079,
+    "liftover": 9.134816,
+    "partition_and_collinearity": 12.046509,
+    "block_msa": 3.807289,
+    "frameshift_dp": 0.042001,
+    "stitch": 0.024246,
+    "per_gene_msa": 13.114572,
+    "export_io": 0.082157,
+    "total": 55.330732
+  },
+  "sa_timings_sub_sec": {
+    "preprocess": {
+      "auto_orient": 0.079713,
+      "circular_rotate": 16.954175,
+      "assign_segments": 0.0
+    },
+    "liftover_thread_sec": 35.989697,
+    "block_msa_wall_sec": 3.84929,
+    "frameshift_dp_thread_sec": 0.042001
+  }
 }

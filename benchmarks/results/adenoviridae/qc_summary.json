@@ -1,12 +1,12 @@
 {
   "total_rows": 2805,
   "classifications": {
-    "INTACT": 2704,
+    "INTACT": 2712,
     "BOUNDARY_TRIMMED": 19,
-    "PREMATURE_STOP": 1,
+    "PREMATURE_STOP": 0,
     "FRAMESHIFT_REPAIRED": 4,
-    "DEGRADED": 32,
-    "ABSENT": 45,
+    "DEGRADED": 21,
+    "ABSENT": 49,
     "NON_CODING": 0
   },
   "boundary_sources": {
@@ -15,33 +15,22 @@
     "OWN_CDS_SPLIT": 0,
     "MINIPROT": 0,
     "CODON_SNAPPED": 105,
-    "LIFTOVER": 231,
-    "ABSENT_COLLAPSED": 0,
+    "LIFTOVER": 209,
+    "ABSENT_COLLAPSED": 22,
     "NON_CODING": 0
   },
   "outlier_flags": {
-    "ABSENT_OR_DEGRADED": 77,
+    "ABSENT_OR_DEGRADED": 70,
     "HIGH_BOUNDARY_DELTA": 4,
     "HIGH_FRAMESHIFT_DENSITY": 2,
-    "HIGH_LIFTOVER_DRIFT": 229,
+    "HIGH_LIFTOVER_DRIFT": 228,
     "HIGH_N_CONTENT": 2,
     "IDENTITY_OUTLIER": 74,
-    "LOW_COMPLETENESS": 104,
-    "NON_COLLINEAR": 9,
-    "PREMATURE_STOP": 43
+    "LOW_COMPLETENESS": 94,
+    "PREMATURE_STOP": 21
   },
-  "non_collinear_records_count": 9,
-  "non_collinear_records": [
-    "LC791187",
-    "LC791189",
-    "LC851168",
-    "LC851176",
-    "LC851184",
-    "LC851186",
-    "LC851192",
-    "OR999279",
-    "PP386306"
-  ],
+  "non_collinear_records_count": 0,
+  "non_collinear_records": [],
   "auto_oriented_records_count": 0,
   "auto_oriented_records": [],
   "rotated_records_count": 0,
@@ -72,5 +61,5 @@
       "boundary_source": "LIFTOVER"
     }
   ],
-  "non_intact_summary_sample_count": 97
+  "non_intact_summary_sample_count": 89
 }

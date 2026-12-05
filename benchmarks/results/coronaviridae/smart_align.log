@@ -1,7 +1,7 @@
 # Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/coronaviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/sa_coronaviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --overlap-mode primary --block-mode union --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/manifest.json --report
-# Exit code: 0 | Timed out: False | Wall clock: 579.020s | Peak RSS: 3786.547 MB
+# Exit code: 0 | Timed out: False | Wall clock: 69.179s | Peak RSS: 802.516 MB
 === STDOUT ===
-=== Smart-Align v0.1.0 ===
+=== Smart-Align v0.2.0 ===
 Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/coronaviridae.gb
 Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/sa_coronaviridae
 MAFFT binary:  /opt/homebrew/bin/mafft
@@ -11,11 +11,11 @@ Genetic code:  1
 Overlap mode:  primary
 Loaded 70 viral genome records.
 Selected reference genome: PZ188955 (28138 bp, 6 CDS features)
-Partitioned into 14 blocks (10 coding CDS blocks [3 overlap], 4 non-coding blocks).
+Partitioned into 17 blocks (11 coding CDS blocks [3 overlap], 6 non-coding blocks).
 Lossless check passed: 100% of sequences match input nucleotide content.
-Final aligned length: 28683 bp
+Final aligned length: 28801 bp
 
-Alignment completed successfully in 578.88s!
+Alignment completed successfully in 69.04s!
   • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/sa_coronaviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
   • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/sa_coronaviridae.fasta
   • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/coronaviridae/sa_coronaviridae.gff3  (gapped alignment coordinates)
@@ -32,16 +32,38 @@ Alignment completed successfully in 578.88s!
 Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
 -------------------------------------------------------------------------------------------------------------
 5UTR                                   NON_CODING   1..311         -      383        97.9%  Nuc MSA
-CDS_ORF1ab_part1_311_12635             CDS          312..12635     +1     12392      98.4%  Codon MSA [StopCol]
-CDS_ORF1ab_part2_12635_20652           CDS          12636..20652   +2     8113       98.5%  Codon MSA [StopCol]; Trimmed:PV524657
+CDS_ORF1ab_part1_311_12635             CDS          312..12635     +1     12360      98.4%  Codon MSA
+CDS_ORF1a_12635_12635                  CDS          12635^         +1     30        100.0%  Codon MSA [StopCol]; Absent:NC_003436,PV036772,MH726394,OR085287,+55
+CDS_ORF1ab_part2_12635_20652           CDS          12636..20652   +2     8116       98.5%  Codon MSA [StopCol]; Trimmed:PV524657
 OVERLAP_ORF1ab_S_20652_20656           CDS_OVERLAP  20653..20656   +3     4         100.0%  Overlap Codon MSA (ORF1ab) [StopCol]
-CDS_S_20656_24812                      CDS          20657..24812   +2     4177       97.1%  Codon MSA [StopCol]
-OVERLAP_S_ORF3_24812_24813             CDS_OVERLAP  24813..24813   +3     26        100.0%  Overlap Codon MSA (S); Degraded:NC_003436,PV036772,PV805677,MH726394,+64
-CDS_ORF3_24813_25467                   CDS          24814..25467   +2     669        96.5%  Codon MSA [StopCol]; PrematureStop:MK796238
-OVERLAP_ORF3_E_25467_25487             CDS_OVERLAP  25468..25487   +2     219        98.6%  Overlap Codon MSA (ORF3) [StopCol]; Degraded:PZ495893
+CDS_S_20656_24812                      CDS          20657..24812   +2     4171       97.1%  Codon MSA [StopCol]
+INTERGENIC_24812_24812_sep_int_8       NON_CODING   24812^         -      26         96.2%  Nuc MSA
+OVERLAP_S_ORF3_24812_24813             CDS_OVERLAP  24813..24813   +3     1         100.0%  Overlap Nuc Fallback (<1 codon); Absent:MH726390,OR596889
+CDS_ORF3_24813_25467                   CDS          24814..25467   +2     660        97.4%  Codon MSA [StopCol]
+INTERGENIC_25467_25467_sep_int_10      NON_CODING   25467^         -      330        97.7%  Nuc MSA
+OVERLAP_ORF3_E_25467_25487             CDS_OVERLAP  25468..25487   +2     20        100.0%  Overlap Codon MSA (ORF3) [StopCol]; Absent:MK796238,PZ495893
 CDS_E_25487_25698                      CDS          25488..25698   +3     232        98.5%  Codon MSA [StopCol]
 INTERGENIC_25698_25705                 NON_CODING   25699..25705   -      7         100.0%  Nuc MSA
 CDS_M_25705_26386                      CDS          25706..26386   +1     681        98.9%  Codon MSA [StopCol]
 INTERGENIC_26386_26397                 NON_CODING   26387..26397   -      11         99.7%  Nuc MSA
 CDS_N_26397_27723                      CDS          26398..27723   +1     1326       97.7%  Codon MSA [StopCol]
 3UTR                                   NON_CODING   27724..28138   -      443        98.4%  Nuc MSA
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.1368       0.2%
+preprocess                         0.7071       1.0%
+  auto_orient                      0.7071       1.0%
+  circular_rotate                  0.0000       0.0%
+  assign_segments                  0.0000       0.0%
+liftover                           6.9070      10.0%
+partition_and_collinearity         1.6646       2.4%
+block_msa                         12.0255      17.5%
+frameshift_dp                      0.0000       0.0%
+stitch                             0.1138       0.2%
+per_gene_msa                      46.5838      67.7%
+export_io                          0.5768       0.8%
+----------------------------------------------------
+total                             68.8084     100.0%
+Peak RSS (MB): self=299.52  children=802.52  max=802.52

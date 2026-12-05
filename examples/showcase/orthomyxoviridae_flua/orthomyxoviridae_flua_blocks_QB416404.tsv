@@ -1,5 +1,0 @@
-block_name	block_type	strand	reading_frame	ref_start	ref_end	aln_start	aln_end	aln_length	prefix_cols	suffix_cols	stop_cols	nt_identity	priority_gene	codon_fallback	case4_insertion_cols
-CDS_NEP_part1_0_30	CDS	1	0	0	30	0	30	30	0	0		93.33			
-CDS_NS1_30_502	CDS	1	0	30	502	30	502	472	0	1		85.81			
-OVERLAP_NEP_NS1_502_660	CDS_OVERLAP	1	1	502	660	502	693	191	2	0	188,189,190	94.09	NS1		
-CDS_NEP_part2_660_838	CDS	1	2	660	838	693	871	178	1	0	175,176,177	92.31			

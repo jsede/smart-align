@@ -1,7 +1,7 @@
 # Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/arenaviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --segmented --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/manifest.json --report
-# Exit code: 0 | Timed out: False | Wall clock: 397.304s | Peak RSS: 881.531 MB
+# Exit code: 0 | Timed out: False | Wall clock: 70.855s | Peak RSS: 623.078 MB
 === STDOUT ===
-=== Smart-Align v0.1.0 ===
+=== Smart-Align v0.2.0 ===
 Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/arenaviridae.gb
 Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae
 MAFFT binary:  /opt/homebrew/bin/mafft
@@ -10,22 +10,13 @@ Threads:       4
 Genetic code:  1
 Overlap mode:  nucleotide
 Loaded 72 viral genome records.
-Auto-oriented (reverse-complemented) 16 record(s): NC_004296, PX115302, MG812667, MG812685, MG812658, MG812650, OM735974, OM735968, PV847663, MH215285, MG812632, OM791230, MH215279, MG812679, MZ169799, PZ239820
-Clustered into 11 segment(s).
-  [MG812674] ref=MG812674 (7327 bp, 2 CDS), 5 blocks, aligned_len=7498 bp
-  [OM791229] ref=OM791229 (7287 bp, 2 CDS), 5 blocks, aligned_len=7321 bp
-  [OM140826] ref=OM140826 (7277 bp, 2 CDS), 5 blocks, aligned_len=7373 bp
-  [PZ239819] ref=PZ239819 (7259 bp, 2 CDS), 5 blocks, aligned_len=7493 bp
-  [OM140830] ref=OM140830 (7237 bp, 2 CDS), 5 blocks, aligned_len=7307 bp
-  [OL774858] ref=OL774858 (7183 bp, 2 CDS), 5 blocks, aligned_len=7190 bp
-  [OL774863] ref=OL774863 (3566 bp, 2 CDS), 5 blocks, aligned_len=3613 bp
-  [MG812641] ref=MG812641 (3457 bp, 2 CDS), 5 blocks, aligned_len=3468 bp
-  [PZ239818] ref=PZ239818 (3406 bp, 2 CDS), 5 blocks, aligned_len=3407 bp
-  [PX115278] ref=PX115278 (3401 bp, 2 CDS), 5 blocks, aligned_len=3405 bp
-  [OL774861] ref=OL774861 (3371 bp, 2 CDS), 5 blocks, aligned_len=3418 bp
+Auto-oriented (reverse-complemented) 8 record(s): NC_004296, OL774861, PX115266, PX115287, PX115296, PX115292, PX115278, PX115302
+Clustered into 2 segment(s).
+  [MG812674] ref=MG812674 (7327 bp, 2 CDS), 5 blocks, aligned_len=7843 bp
+  [OL774863] ref=OL774863 (3566 bp, 2 CDS), 5 blocks, aligned_len=3661 bp
 Lossless check passed: 100% of sequences match input nucleotide content.
 
-Alignment completed successfully in 397.18s!
+Alignment completed successfully in 70.73s!
   • MG812674:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_MG812674.geneious
   • MG812674:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_MG812674.fasta
   • MG812674:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_MG812674.gbk
@@ -35,51 +26,6 @@ Alignment completed successfully in 397.18s!
   • MG812674:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_MG812674.bed
   • MG812674:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_MG812674.nex
   • MG812674:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/MG812674
-  • OM791229:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM791229.geneious
-  • OM791229:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM791229.fasta
-  • OM791229:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM791229.gbk
-  • OM791229:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM791229.gff3
-  • OM791229:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM791229.ungapped.gff3
-  • OM791229:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OM791229.tsv
-  • OM791229:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OM791229.bed
-  • OM791229:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_OM791229.nex
-  • OM791229:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/OM791229
-  • OM140826:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140826.geneious
-  • OM140826:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140826.fasta
-  • OM140826:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140826.gbk
-  • OM140826:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140826.gff3
-  • OM140826:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140826.ungapped.gff3
-  • OM140826:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OM140826.tsv
-  • OM140826:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OM140826.bed
-  • OM140826:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_OM140826.nex
-  • OM140826:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/OM140826
-  • PZ239819:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239819.geneious
-  • PZ239819:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239819.fasta
-  • PZ239819:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239819.gbk
-  • PZ239819:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239819.gff3
-  • PZ239819:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239819.ungapped.gff3
-  • PZ239819:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_PZ239819.tsv
-  • PZ239819:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_PZ239819.bed
-  • PZ239819:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_PZ239819.nex
-  • PZ239819:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/PZ239819
-  • OM140830:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140830.geneious
-  • OM140830:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140830.fasta
-  • OM140830:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140830.gbk
-  • OM140830:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140830.gff3
-  • OM140830:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OM140830.ungapped.gff3
-  • OM140830:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OM140830.tsv
-  • OM140830:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OM140830.bed
-  • OM140830:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_OM140830.nex
-  • OM140830:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/OM140830
-  • OL774858:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774858.geneious
-  • OL774858:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774858.fasta
-  • OL774858:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774858.gbk
-  • OL774858:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774858.gff3
-  • OL774858:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774858.ungapped.gff3
-  • OL774858:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OL774858.tsv
-  • OL774858:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OL774858.bed
-  • OL774858:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_OL774858.nex
-  • OL774858:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/OL774858
   • OL774863:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774863.geneious
   • OL774863:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774863.fasta
   • OL774863:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774863.gbk
@@ -89,140 +35,42 @@ Alignment completed successfully in 397.18s!
   • OL774863:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OL774863.bed
   • OL774863:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_OL774863.nex
   • OL774863:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/OL774863
-  • MG812641:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_MG812641.geneious
-  • MG812641:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_MG812641.fasta
-  • MG812641:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_MG812641.gbk
-  • MG812641:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_MG812641.gff3
-  • MG812641:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_MG812641.ungapped.gff3
-  • MG812641:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_MG812641.tsv
-  • MG812641:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_MG812641.bed
-  • MG812641:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_MG812641.nex
-  • MG812641:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/MG812641
-  • PZ239818:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239818.geneious
-  • PZ239818:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239818.fasta
-  • PZ239818:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239818.gbk
-  • PZ239818:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239818.gff3
-  • PZ239818:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PZ239818.ungapped.gff3
-  • PZ239818:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_PZ239818.tsv
-  • PZ239818:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_PZ239818.bed
-  • PZ239818:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_PZ239818.nex
-  • PZ239818:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/PZ239818
-  • PX115278:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PX115278.geneious
-  • PX115278:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PX115278.fasta
-  • PX115278:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PX115278.gbk
-  • PX115278:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PX115278.gff3
-  • PX115278:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_PX115278.ungapped.gff3
-  • PX115278:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_PX115278.tsv
-  • PX115278:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_PX115278.bed
-  • PX115278:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_PX115278.nex
-  • PX115278:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/PX115278
-  • OL774861:geneious: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774861.geneious
-  • OL774861:fasta: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774861.fasta
-  • OL774861:gbk: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774861.gbk
-  • OL774861:gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774861.gff3
-  • OL774861:ungapped_gff3: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/sa_arenaviridae_OL774861.ungapped.gff3
-  • OL774861:blocks_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OL774861.tsv
-  • OL774861:blocks_bed: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/blocks_OL774861.bed
-  • OL774861:partitions: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/partitions_OL774861.nex
-  • OL774861:per_gene_dir: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/per_gene/OL774861
   • qc_tsv: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/qc.tsv
   • manifest: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/manifest.json
 
 --- Syntenic Block QC Report [MG812674] ---
 Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
 -------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..130         -      145        68.6%  Nuc MSA
-CDS_Z protein_130_433                  CDS          131..433       +1     303        78.4%  Codon MSA [StopCol]
-INTERGENIC_433_601                     NON_CODING   434..601       -      176        76.1%  Nuc MSA
-CDS_L protein_601_7276                 CDS          602..7276      -1     6681       78.7%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   7277..7327     -      193        68.6%  Nuc MSA
-
---- Syntenic Block QC Report [OM791229] ---
-Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
--------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..66          -      72         72.4%  Nuc MSA
-CDS_Z_66_366                           CDS          67..366        +1     300        83.8%  Codon MSA [StopCol]
-INTERGENIC_366_466                     NON_CODING   367..466       -      102        67.6%  Nuc MSA
-CDS_L_466_7123                         CDS          467..7123      -1     6680       82.6%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   7124..7287     -      167        63.9%  Nuc MSA
-
---- Syntenic Block QC Report [OM140826] ---
-Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
--------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..87          -      87         60.9%  Nuc MSA
-CDS_Z protein_87_384                   CDS          88..384        +1     300        81.9%  Codon MSA [StopCol]
-INTERGENIC_384_483                     NON_CODING   385..483       -      105        58.2%  Nuc MSA
-CDS_L protein_483_7155                 CDS          484..7155      -1     6759       80.3%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   7156..7277     -      122        59.7%  Nuc MSA
-
---- Syntenic Block QC Report [PZ239819] ---
-Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
--------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..70          -      70        100.0%  Nuc MSA
-CDS_Z_70_370                           CDS          71..370        +1     300        85.9%  Codon MSA [StopCol]
-INTERGENIC_370_469                     NON_CODING   371..469       -      331        43.6%  Nuc MSA
-CDS_L_469_7123                         CDS          470..7123      -1     6656       85.6%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   7124..7259     -      136       100.0%  Nuc MSA
-
---- Syntenic Block QC Report [OM140830] ---
-Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
--------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..74          -      139        72.1%  Nuc MSA
-CDS_Z protein_74_374                   CDS          75..374        +1     300        83.6%  Codon MSA [StopCol]
-INTERGENIC_374_476                     NON_CODING   375..476       -      106        81.2%  Nuc MSA
-CDS_L protein_476_7145                 CDS          477..7145      -1     6670       81.9%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   7146..7237     -      92         60.5%  Nuc MSA
-
---- Syntenic Block QC Report [OL774858] ---
-Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
--------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..14          -      14         60.0%  Nuc MSA
-CDS_Z protein_14_314                   CDS          15..314        +1     300        82.7%  Codon MSA [StopCol]
-INTERGENIC_314_408                     NON_CODING   315..408       -      99         77.7%  Nuc MSA
-CDS_L protein_408_7071                 CDS          409..7071      -1     6663       82.7%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   7072..7183     -      114        57.4%  Nuc MSA
+5UTR                                   NON_CODING   1..130         -      209        61.8%  Nuc MSA
+CDS_Z protein_130_433                  CDS          131..433       +1     303        75.7%  Codon MSA [StopCol]
+INTERGENIC_433_601                     NON_CODING   434..601       -      338        63.0%  Nuc MSA
+CDS_L protein_601_7276                 CDS          602..7276      -1     6791       74.9%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   7277..7327     -      202        55.0%  Nuc MSA
 
 --- Syntenic Block QC Report [OL774863] ---
 Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
 -------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..225         -      238        77.2%  Nuc MSA
-CDS_glycoprotein_225_1701              CDS          226..1701      +1     1476       81.4%  Codon MSA [StopCol]
-INTERGENIC_1701_1762                   NON_CODING   1702..1762     -      62         82.1%  Nuc MSA
-CDS_nucleoprotein_1762_3472            CDS          1763..3472     -1     1710       80.1%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   3473..3566     -      127        68.8%  Nuc MSA
+5UTR                                   NON_CODING   1..225         -      244        74.0%  Nuc MSA
+CDS_glycoprotein_225_1701              CDS          226..1701      +1     1478       81.1%  Codon MSA [StopCol]
+INTERGENIC_1701_1762                   NON_CODING   1702..1762     -      67         75.2%  Nuc MSA
+CDS_nucleoprotein_1762_3472            CDS          1763..3472     -1     1711       80.1%  Codon MSA [StopCol]
+3UTR                                   NON_CODING   3473..3566     -      161        62.1%  Nuc MSA
 
---- Syntenic Block QC Report [MG812641] ---
-Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
--------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..67          -      77         78.6%  Nuc MSA
-CDS_glycoprotein_67_1540               CDS          68..1540       +1     1473       85.1%  Codon MSA [StopCol]
-INTERGENIC_1540_1607                   NON_CODING   1541..1607     -      67         69.7%  Nuc MSA
-CDS_nucleoprotein_1607_3317            CDS          1608..3317     -1     1710       84.9%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   3318..3457     -      141        69.5%  Nuc MSA
-
---- Syntenic Block QC Report [PZ239818] ---
-Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
--------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..70          -      71         85.7%  Nuc MSA
-CDS_GPC_70_1543                        CDS          71..1543       +1     1473       87.7%  Codon MSA [StopCol]
-INTERGENIC_1543_1602                   NON_CODING   1544..1602     -      59         63.8%  Nuc MSA
-CDS_NP_1602_3312                       CDS          1603..3312     -1     1710       87.7%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   3313..3406     -      94         75.4%  Nuc MSA
-
---- Syntenic Block QC Report [PX115278] ---
-Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
--------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..100         -      100        70.3%  Nuc MSA
-CDS_NP_100_1810                        CDS          101..1810      +1     1711       84.1%  Codon MSA [StopCol]
-INTERGENIC_1810_1871                   NON_CODING   1811..1871     -      61         77.7%  Nuc MSA
-CDS_GPC_1871_3347                      CDS          1872..3347     -1     1478       84.2%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   3348..3401     -      55         86.3%  Nuc MSA
-
---- Syntenic Block QC Report [OL774861] ---
-Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
--------------------------------------------------------------------------------------------------------------
-5UTR                                   NON_CODING   1..100         -      107        69.8%  Nuc MSA
-CDS_nucleoprotein_100_1810             CDS          101..1810      +1     1710       85.4%  Codon MSA [StopCol]
-INTERGENIC_1810_1830                   NON_CODING   1811..1830     -      60         92.0%  Nuc MSA
-CDS_glycoprotein_1830_3303             CDS          1831..3303     -1     1473       85.4%  Codon MSA [StopCol]
-3UTR                                   NON_CODING   3304..3371     -      68         71.1%  Nuc MSA
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0268       0.0%
+preprocess                        31.0935      44.0%
+  auto_orient                      0.1181       0.2%
+  circular_rotate                  0.0000       0.0%
+  assign_segments                 30.9754      43.8%
+liftover                          18.5892      26.3%
+partition_and_collinearity         2.2509       3.2%
+block_msa                         18.3861      26.0%
+frameshift_dp                      0.0000       0.0%
+stitch                             0.0223       0.0%
+per_gene_msa                       0.1638       0.2%
+export_io                          0.1115       0.2%
+----------------------------------------------------
+total                             70.6641     100.0%
+Peak RSS (MB): self=142.47  children=623.08  max=623.08

@@ -1,3 +1,3 @@
 === MAFFT ===
 # Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/paramyxoviridae/mafft_input.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 2.862s | Peak RSS: 206.203 MB
+# Exit code: 0 | Timed out: False | Wall clock: 2.802s | Peak RSS: 200.0 MB

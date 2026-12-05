@@ -1,6 +1,6 @@
 {
-  "smart_align_version": "0.1.0",
-  "timestamp_utc": "2026-12-05T03:38:41Z",
+  "smart_align_version": "0.2.0",
+  "timestamp_utc": "2026-12-05T18:25:39Z",
   "tool_versions": {
     "mafft": "v7.490 (2021/Oct/30)",
     "miniprot": "unavailable",
@@ -9,8 +9,8 @@
     "mash": "unavailable"
   },
   "cli_args": {
-    "input": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gb",
-    "output_prefix": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv",
+    "input": "hepadnaviridae_hbv.gb",
+    "output_prefix": "hepadnaviridae_hbv",
     "gff": null,
     "reference": null,
     "threads": 4,
@@ -24,18 +24,19 @@
     "refine_boundaries": false,
     "frameshift_backend": "builtin",
     "macse_path": "macse",
-    "qc_tsv": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_qc.tsv",
-    "blocks_tsv": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_blocks.tsv",
+    "qc_tsv": "hepadnaviridae_hbv_qc.tsv",
+    "blocks_tsv": "hepadnaviridae_hbv_blocks.tsv",
     "blocks_bed": null,
-    "partitions": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_partitions.nex",
+    "partitions": "hepadnaviridae_hbv_partitions.nex",
     "per_gene_dir": null,
     "strip_stops": false,
+    "include_defective_per_gene": false,
     "accuracy": "default",
     "protein_aligner": "mafft",
     "famsa_path": null,
     "scale_mode": false,
     "core_size": 100,
-    "manifest": "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_manifest.json",
+    "manifest": "hepadnaviridae_hbv_manifest.json",
     "auto_orient": true,
     "circular": true,
     "segmented": false,
@@ -43,7 +44,8 @@
     "skip_failed_liftover": false,
     "per_seq_annotations": false,
     "ungapped_genbank": false,
-    "report": true
+    "report": true,
+    "profile": false
   },
   "reference_id": "QB060665",
   "block_mode": "reference",
@@ -316,17 +318,44 @@
   },
   "checksums": {
     "inputs": {
-      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gb": "640b5be89e26b0757d314db546da6caaaf901f6e0371b140a04c05f09d286242"
+      "hepadnaviridae_hbv.gb": "640b5be89e26b0757d314db546da6caaaf901f6e0371b140a04c05f09d286242"
     },
     "outputs": {
-      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.geneious": "2cd419321b72f7cc13b7477631e0a7e7a9a65dc2c78b8f58762debde8ce45ad4",
-      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.fasta": "e89fd3fa90adae991ec418b3e56120f790457570143641ba0665ce3f28e8989b",
-      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gbk": "a5fbb6c8efe3e52cdb87b1783c13507f8af1c8d09204340835745a47b64d09ae",
-      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gff3": "761003658f171224d10a4a525c8c1736f6007b9e18c6c50b908381ec1e4bcebe",
-      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.ungapped.gff3": "c242bfb77b781c1a20e3f8c139e833b924d5f07957e37e5a3d064f54c65400c1",
-      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_qc.tsv": "6af808b8c2fd38f522b634ceffbbec584b567adfe2bba96ff592a52cee1a900b",
-      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_blocks.tsv": "315c809501eaf1278d609d56aefb83eff9ae9084d5998c5bc656f26a824b58b7",
-      "benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_partitions.nex": "6a798ce3196520c22e84de12e6e558dd4537bc02d1288f8aab972bd58de20c83"
+      "hepadnaviridae_hbv.geneious": "020b5539d6c207c0d30128fb527bc1e8e3de6012f42615bc5fd03d7b9191f017",
+      "hepadnaviridae_hbv.fasta": "e89fd3fa90adae991ec418b3e56120f790457570143641ba0665ce3f28e8989b",
+      "hepadnaviridae_hbv.gbk": "5aa65c79beec9d4f2d48067f5693e6d067b6381766cf96dbaa20b8444a79ee3b",
+      "hepadnaviridae_hbv.gff3": "761003658f171224d10a4a525c8c1736f6007b9e18c6c50b908381ec1e4bcebe",
+      "hepadnaviridae_hbv.ungapped.gff3": "c242bfb77b781c1a20e3f8c139e833b924d5f07957e37e5a3d064f54c65400c1",
+      "hepadnaviridae_hbv_qc.tsv": "6af808b8c2fd38f522b634ceffbbec584b567adfe2bba96ff592a52cee1a900b",
+      "hepadnaviridae_hbv_blocks.tsv": "315c809501eaf1278d609d56aefb83eff9ae9084d5998c5bc656f26a824b58b7",
+      "hepadnaviridae_hbv_partitions.nex": "6a798ce3196520c22e84de12e6e558dd4537bc02d1288f8aab972bd58de20c83"
     }
+  },
+  "timings_sec": {
+    "parse_io": 0.008372,
+    "preprocess": 3.736563,
+    "liftover": 2.094818,
+    "partition_and_collinearity": 2.441448,
+    "block_msa": 1.11027,
+    "frameshift_dp": 0.0,
+    "stitch": 0.004617,
+    "per_gene_msa": 0.0,
+    "export_io": 0.023416,
+    "total": 9.422925
+  },
+  "timings_sub_sec": {
+    "preprocess": {
+      "auto_orient": 0.016612,
+      "circular_rotate": 3.719899,
+      "assign_segments": 0.0
+    },
+    "liftover_thread_sec": 7.351397,
+    "block_msa_wall_sec": 1.11027,
+    "frameshift_dp_thread_sec": 0.0
+  },
+  "peak_rss_mb": {
+    "self_mb": 90.672,
+    "children_mb": 150.109,
+    "max_mb": 150.109
   }
 }

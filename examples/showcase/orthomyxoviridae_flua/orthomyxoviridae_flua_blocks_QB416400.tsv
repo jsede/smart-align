@@ -1,2 +1,0 @@
-block_name	block_type	strand	reading_frame	ref_start	ref_end	aln_start	aln_end	aln_length	prefix_cols	suffix_cols	stop_cols	nt_identity	priority_gene	codon_fallback	case4_insertion_cols
-CDS_HA_0_1701	CDS	1	0	0	1701	0	1701	1701	0	0	1698,1699,1700	99.59			

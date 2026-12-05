@@ -5,25 +5,9 @@
   "gff3_integrity_errors": [],
   "nexus_coverage_ok": true,
   "nexus_coverage_errors": [],
-  "per_gene_hyphy_ok": false,
+  "per_gene_hyphy_ok": true,
   "per_gene_msa_count": 10,
-  "per_gene_mod3_pct": 0.0,
-  "per_gene_zero_internal_stops_pct": 50.0,
-  "per_gene_errors": [
-    "asp.fasta: split-codon gap 'N--' in OL401524 at pos 144",
-    "asp.aa.fasta: '*' stop codon present in 1 record(s) (first: ['OK392125'])",
-    "envelope_glycoprotein.fasta: split-codon gap 'A--' in OP169133 at pos 2511",
-    "envelope_glycoprotein.aa.fasta: '*' stop codon present in 1 record(s) (first: ['MN153478'])",
-    "gag_protein.fasta: split-codon gap 'C--' in OQ513731 at pos 477",
-    "gag_protein.aa.fasta: '*' stop codon present in 1 record(s) (first: ['OK392124'])",
-    "nef_protein.fasta: split-codon gap 'CA-' in MN153492 at pos 72",
-    "nef_protein.aa.fasta: '*' stop codon present in 2 record(s) (first: ['NC_001802', 'MW006067'])",
-    "pol_protein.fasta: split-codon gap 'A--' in OK392124 at pos 3675",
-    "rev_protein.fasta: split-codon gap 'N--' in OL401524 at pos 222",
-    "tat_protein.fasta: split-codon gap 'CT-' in MN153482 at pos 138",
-    "vif_protein.fasta: split-codon gap 'TT-' in MN153482 at pos 117",
-    "vif_protein.aa.fasta: '*' stop codon present in 1 record(s) (first: ['OL401521'])",
-    "vpr_protein.fasta: split-codon gap 'C--' in MN153492 at pos 246",
-    "vpu_protein.fasta: split-codon gap 'T--' in MN153489 at pos 45"
-  ]
+  "per_gene_mod3_pct": 100.0,
+  "per_gene_zero_internal_stops_pct": 100.0,
+  "per_gene_errors": []
 }

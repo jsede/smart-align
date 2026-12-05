@@ -1,43 +1,7 @@
 === MAFFT [MG812674] ===
 # Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_MG812674.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 3.775s | Peak RSS: 717.016 MB
-
-=== MAFFT [OM791229] ===
-# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_OM791229.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 1.268s | Peak RSS: 234.688 MB
-
-=== MAFFT [OM140826] ===
-# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_OM140826.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 0.805s | Peak RSS: 223.469 MB
-
-=== MAFFT [PZ239819] ===
-# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_PZ239819.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 0.572s | Peak RSS: 199.781 MB
-
-=== MAFFT [OM140830] ===
-# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_OM140830.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 0.944s | Peak RSS: 228.109 MB
-
-=== MAFFT [OL774858] ===
-# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_OL774858.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 0.512s | Peak RSS: 159.812 MB
+# Exit code: 0 | Timed out: False | Wall clock: 9.736s | Peak RSS: 1353.75 MB
 
 === MAFFT [OL774863] ===
 # Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_OL774863.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 1.271s | Peak RSS: 225.266 MB
-
-=== MAFFT [MG812641] ===
-# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_MG812641.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 0.620s | Peak RSS: 211.781 MB
-
-=== MAFFT [PZ239818] ===
-# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_PZ239818.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 0.519s | Peak RSS: 174.953 MB
-
-=== MAFFT [PX115278] ===
-# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_PX115278.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 0.688s | Peak RSS: 189.359 MB
-
-=== MAFFT [OL774861] ===
-# Command: /opt/homebrew/bin/mafft --auto --thread 4 --quiet /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/arenaviridae/mafft_input_OL774861.fasta
-# Exit code: 0 | Timed out: False | Wall clock: 0.434s | Peak RSS: 173.312 MB
+# Exit code: 0 | Timed out: False | Wall clock: 2.488s | Peak RSS: 262.141 MB

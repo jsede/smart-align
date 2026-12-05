@@ -1,7 +1,7 @@
 # Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/hepadnaviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --circular --auto-orient --overlap-mode primary --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/manifest.json --report
-# Exit code: 0 | Timed out: False | Wall clock: 123.570s | Peak RSS: 190.984 MB
+# Exit code: 0 | Timed out: False | Wall clock: 55.535s | Peak RSS: 168.203 MB
 === STDOUT ===
-=== Smart-Align v0.1.0 ===
+=== Smart-Align v0.2.0 ===
 Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/hepadnaviridae.gb
 Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae
 MAFFT binary:  /opt/homebrew/bin/mafft
@@ -14,9 +14,9 @@ Circularly rotated 18 record(s): NC_003977@2, MW926562@1399, PZ954311@2, PZ95429
 Selected reference genome: LC773632 (3221 bp, 7 CDS features)
 Partitioned into 9 blocks (9 coding CDS blocks [5 overlap], 0 non-coding blocks).
 Lossless check passed: 100% of sequences match input nucleotide content.
-Final aligned length: 3510 bp
+Final aligned length: 3509 bp
 
-Alignment completed successfully in 123.43s!
+Alignment completed successfully in 55.42s!
   • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
   • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae.fasta
   • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/hepadnaviridae/sa_hepadnaviridae.gff3  (gapped alignment coordinates)
@@ -39,5 +39,24 @@ CDS_X_1623_1813                        CDS          1624..1813     +2     202   
 OVERLAP_X_C_1813_1838                  CDS_OVERLAP  1814..1838     +1     25         98.8%  Overlap Codon MSA (C); Absent:PP445053; Degraded:AB674412
 CDS_C_1838_2306                        CDS          1839..2306     +2     492        89.7%  Codon MSA; FSRepaired:OP009532; PrematureStop:PV526231,MW926562,PV526211,PZ954311,+36
 OVERLAP_P_C_2306_2458                  CDS_OVERLAP  2307..2458     +1     152        95.1%  Overlap Codon MSA (P)
-CDS_P_part1_2458_2853                  CDS          2459..2853     +3     396        86.8%  Codon MSA
-OVERLAP_P_S_2853_3221                  CDS_OVERLAP  2854..3221     +2     369        85.9%  Overlap Codon MSA (P)
+CDS_P_part1_2458_2853                  CDS          2459..2853     +3     395        86.8%  Codon MSA
+OVERLAP_P_S_2853_3221                  CDS_OVERLAP  2854..3221     +2     369        86.0%  Overlap Codon MSA (P)
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0323       0.1%
+preprocess                        17.0341      30.8%
+  auto_orient                      0.0797       0.1%
+  circular_rotate                 16.9542      30.6%
+  assign_segments                  0.0000       0.0%
+liftover                           9.1348      16.5%
+partition_and_collinearity        12.0465      21.8%
+block_msa                          3.8073       6.9%
+frameshift_dp                      0.0420       0.1%
+stitch                             0.0242       0.0%
+per_gene_msa                      13.1146      23.7%
+export_io                          0.0822       0.1%
+----------------------------------------------------
+total                             55.3307     100.0%
+Peak RSS (MB): self=131.33  children=168.20  max=168.20

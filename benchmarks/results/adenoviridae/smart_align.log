@@ -1,7 +1,7 @@
 # Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/adenoviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --overlap-mode primary --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/manifest.json --report
-# Exit code: 0 | Timed out: False | Wall clock: 280.341s | Peak RSS: 365.203 MB
+# Exit code: 0 | Timed out: False | Wall clock: 117.795s | Peak RSS: 396.406 MB
 === STDOUT ===
-=== Smart-Align v0.1.0 ===
+=== Smart-Align v0.2.0 ===
 Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/adenoviridae.gb
 Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae
 MAFFT binary:  /opt/homebrew/bin/mafft
@@ -11,11 +11,11 @@ Genetic code:  1
 Overlap mode:  primary
 Loaded 55 viral genome records.
 Selected reference genome: PX255352 (35975 bp, 36 CDS features)
-Partitioned into 79 blocks (51 coding CDS blocks [9 overlap], 28 non-coding blocks).
+Partitioned into 82 blocks (51 coding CDS blocks [9 overlap], 31 non-coding blocks).
 Lossless check passed: 100% of sequences match input nucleotide content.
-Final aligned length: 40531 bp
+Final aligned length: 40749 bp
 
-Alignment completed successfully in 280.19s!
+Alignment completed successfully in 117.66s!
   • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
   • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae.fasta
   • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/adenoviridae/sa_adenoviridae.gff3  (gapped alignment coordinates)
@@ -47,7 +47,8 @@ OVERLAP_IVa2_pol_5194_5425             CDS_OVERLAP  5195..5425     -1     235   
 CDS_pol_part2_5425_5703                CDS          5426..5703     -2     490        98.9%  Codon MSA
 CDS_IVa2_part1_5703_5716               CDS          5704..5716     -1     13         98.0%  Codon MSA
 CDS_pol_part2_5716_8580                CDS          5717..8580     -2     2867       98.1%  Codon MSA
-OVERLAP_pol_pTP_8580_8782              CDS_OVERLAP  8581..8782     -1     301        88.2%  Overlap Codon MSA (pol); Absent:LC851192,LC791170,LC791182,LC851184,+6; Degraded:PX461442,PX461419
+INTERGENIC_8580_8580_sep_int_16        NON_CODING   8580^          -      215        97.9%  Nuc MSA
+OVERLAP_pol_pTP_8580_8782              CDS_OVERLAP  8581..8782     -1     227        97.7%  Overlap Codon MSA (pol); Absent:LC851192,LC791170,LC791182,PX461442,+8
 CDS_pTP_part2_8782_10587               CDS          8783..10587    -1     2039       98.6%  Codon MSA [StopCol]
 INTERGENIC_10587_11044                 NON_CODING   10588..11044   -      519        98.8%  Nuc MSA
 CDS_52K_11044_12292                    CDS          11045..12292   +1     1281       98.6%  Codon MSA [StopCol]
@@ -101,15 +102,33 @@ INTERGENIC_32837_32962                 NON_CODING   32838..32962   -      915   
 CDS_E4 ORF6/7_part2_32962_33241        CDS          32963..33241   -1     279        97.1%  Codon MSA [StopCol]; FSRepaired:OP921948
 CDS_E4 34K_33241_33952                 CDS          33242..33952   -1     801        97.6%  Codon MSA [StopCol]; Trimmed:LC851192,LC851168,LC851186,LC851176
 CDS_E4 ORF6/7_part1_33952_34046        CDS          33953..34046   -3     97         95.2%  Codon MSA; Absent:LC851192,LC791170,LC791182,LC851184,+5
-OVERLAP_E4 ORF6/7_E4 34K_E4 ORF4_34046_34126 CDS_OVERLAP  34047..34126   -1     89         81.5%  Overlap Codon MSA (E4 34K); Degraded:LC851192,LC791170,LC791182,LC851184,+5
+INTERGENIC_34046_34046_sep_int_70      NON_CODING   34046^         -      85         96.1%  Nuc MSA
+OVERLAP_E4 ORF6/7_E4 34K_E4 ORF4_34046_34126 CDS_OVERLAP  34047..34126   -1     80         97.3%  Overlap Codon MSA (E4 34K); Absent:LC851192,LC791170,LC791182,LC851184,+5
 CDS_E4 ORF4_34126_34391                CDS          34127..34391   -1     346        97.7%  Codon MSA [StopCol]
 INTERGENIC_34391_34403                 NON_CODING   34392..34403   -      27         92.3%  Nuc MSA
 CDS_E4 ORF3_34403_34750                CDS          34404..34750   -2     356        98.3%  Codon MSA [StopCol]
-OVERLAP_E4 ORF3_E4 ORF2_34750_34754    CDS_OVERLAP  34751..34754   -3     146        99.0%  Overlap Codon MSA (E4 ORF2) [StopCol]; PrematureStop:OP921948; Absent:PX687338,LC851192,PX461442,LC851184,+5
+INTERGENIC_34750_34750_sep_int_74      NON_CODING   34750^         -      143       100.0%  Nuc MSA
+OVERLAP_E4 ORF3_E4 ORF2_34750_34754    CDS_OVERLAP  34751..34754   -3     4         100.0%  Overlap Codon MSA (E4 ORF2) [StopCol]; Absent:OP921948,PX687338
 CDS_E4 ORF2_34754_35143                CDS          34755..35143   -1     455        97.9%  Codon MSA [StopCol]; FSRepaired:LC851184
 INTERGENIC_35143_35194                 NON_CODING   35144..35194   -      77         90.1%  Nuc MSA
 CDS_E4 ORF1_35194_35581                CDS          35195..35581   -1     388        97.1%  Codon MSA [StopCol]
 3UTR                                   NON_CODING   35582..35975   -      553        96.6%  Nuc MSA
-=== STDERR ===
-/Users/johnsebastiane/Projects/Smart-Align/src/smart_align/__init__.py:502: UserWarning: Non-collinear / rearranged genome detected in record(s): LC791187, LC791189, LC851168, LC851176, LC851184, LC851186, LC851192, OR999279, PP386306. Flagged as NON_COLLINEAR in QC.
-  blocks = partitioner.build_blocks()
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.1237       0.1%
+preprocess                         0.6246       0.5%
+  auto_orient                      0.6246       0.5%
+  circular_rotate                  0.0000       0.0%
+  assign_segments                  0.0000       0.0%
+liftover                          20.9856      17.9%
+partition_and_collinearity        17.2404      14.7%
+block_msa                         29.6338      25.2%
+frameshift_dp                      0.1137       0.1%
+stitch                             0.1563       0.1%
+per_gene_msa                      47.8880      40.8%
+export_io                          0.6156       0.5%
+----------------------------------------------------
+total                            117.4788     100.0%
+Peak RSS (MB): self=396.41  children=178.84  max=396.41

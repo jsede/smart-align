@@ -1,6 +1,6 @@
-=== Smart-Align v0.1.0 ===
-Input:         benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gb
-Output prefix: benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv
+=== Smart-Align v0.2.0 ===
+Input:         flaviviridae_denv.gb
+Output prefix: flaviviridae_denv
 MAFFT binary:  /opt/homebrew/bin/mafft
 Algorithm:     auto
 Threads:       4
@@ -12,16 +12,16 @@ Partitioned into 3 blocks (1 coding CDS blocks [0 overlap], 2 non-coding blocks)
 Lossless check passed: 100% of sequences match input nucleotide content.
 Final aligned length: 10783 bp
 
-Alignment completed successfully in 23.37s!
-  • Geneious Archive:  benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
-  • Aligned FASTA:     benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.fasta
-  • Aligned GFF3:    benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gff3  (gapped alignment coordinates)
-  • Ungapped GFF3:   benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.ungapped.gff3  (ungapped sequence coordinates)
-  • Aligned GenBank:   benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv.gbk
-  • Per-Sequence QC:   benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_qc.tsv
-  • Blocks TSV:        benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_blocks.tsv
-  • NEXUS Partitions:  benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_partitions.nex
-  • Run Manifest:      benchmarks/workspace/showcase_runs/flaviviridae_denv/flaviviridae_denv_manifest.json
+Alignment completed successfully in 11.59s!
+  • Geneious Archive:  flaviviridae_denv.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     flaviviridae_denv.fasta
+  • Aligned GFF3:    flaviviridae_denv.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   flaviviridae_denv.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   flaviviridae_denv.gbk
+  • Per-Sequence QC:   flaviviridae_denv_qc.tsv
+  • Blocks TSV:        flaviviridae_denv_blocks.tsv
+  • NEXUS Partitions:  flaviviridae_denv_partitions.nex
+  • Run Manifest:      flaviviridae_denv_manifest.json
 
 --- Syntenic Block QC Report ---
 Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
@@ -29,3 +29,22 @@ Block Name                             Type         Ref Span       Frame  Aln Le
 5UTR                                   NON_CODING   1..95          -      105        87.4%  Nuc MSA
 CDS_POLY_95_10274                      CDS          96..10274      +1     10188      72.5%  Codon MSA [StopCol]
 3UTR                                   NON_CODING   10275..10736   -      490        83.4%  Nuc MSA
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0163       0.1%
+preprocess                         0.0552       0.5%
+  auto_orient                      0.0552       0.5%
+  circular_rotate                  0.0000       0.0%
+  assign_segments                  0.0000       0.0%
+liftover                           7.8782      68.4%
+partition_and_collinearity         0.8364       7.3%
+block_msa                          2.6364      22.9%
+frameshift_dp                      0.0000       0.0%
+stitch                             0.0095       0.1%
+per_gene_msa                       0.0000       0.0%
+export_io                          0.0849       0.7%
+----------------------------------------------------
+total                             11.5238     100.0%
+Peak RSS (MB): self=72.69  children=901.62  max=901.62

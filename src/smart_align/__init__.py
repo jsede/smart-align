@@ -69,7 +69,7 @@ from smart_align.preprocess import (
 from smart_align.stitcher import stitch_alignment, write_per_gene_msas
 from smart_align.validator import validate_alignment
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 TIMING_STAGE_KEYS: Tuple[str, ...] = (
     "parse_io",

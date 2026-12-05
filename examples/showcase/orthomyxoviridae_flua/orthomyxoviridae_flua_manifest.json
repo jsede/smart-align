@@ -1,6 +1,6 @@
 {
-  "smart_align_version": "0.1.0",
-  "timestamp_utc": "2026-12-05T03:41:40Z",
+  "smart_align_version": "0.2.0",
+  "timestamp_utc": "2026-12-05T18:26:48Z",
   "tool_versions": {
     "mafft": "v7.490 (2021/Oct/30)",
     "miniprot": "unavailable",
@@ -9,8 +9,8 @@
     "mash": "unavailable"
   },
   "cli_args": {
-    "input": "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua.gb",
-    "output_prefix": "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua",
+    "input": "orthomyxoviridae_flua.gb",
+    "output_prefix": "orthomyxoviridae_flua",
     "gff": null,
     "reference": null,
     "threads": 4,
@@ -24,18 +24,19 @@
     "refine_boundaries": false,
     "frameshift_backend": "builtin",
     "macse_path": "macse",
-    "qc_tsv": "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_qc.tsv",
-    "blocks_tsv": "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks.tsv",
+    "qc_tsv": "orthomyxoviridae_flua_qc.tsv",
+    "blocks_tsv": "orthomyxoviridae_flua_blocks.tsv",
     "blocks_bed": null,
-    "partitions": "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions.nex",
+    "partitions": "orthomyxoviridae_flua_partitions.nex",
     "per_gene_dir": null,
     "strip_stops": false,
+    "include_defective_per_gene": false,
     "accuracy": "default",
     "protein_aligner": "mafft",
     "famsa_path": null,
     "scale_mode": false,
     "core_size": 100,
-    "manifest": "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_manifest.json",
+    "manifest": "orthomyxoviridae_flua_manifest.json",
     "auto_orient": true,
     "circular": false,
     "segmented": true,
@@ -43,26 +44,18 @@
     "skip_failed_liftover": false,
     "per_seq_annotations": false,
     "ungapped_genbank": false,
-    "report": true
+    "report": true,
+    "profile": false
   },
   "reference_id": {
     "QB417207": "QB417207",
     "QB417206": "QB417206",
     "QB417194": "QB417194",
     "QB417196": "QB417196",
-    "QB416404": "QB416404",
     "QB417200": "QB417200",
-    "PX632400": "PX632400",
     "QB417193": "QB417193",
-    "PV717757": "PV717757",
-    "PX632403": "PX632403",
-    "QB416400": "QB416400",
-    "QB401272": "QB401272",
     "QB417197": "QB417197",
-    "PX632404": "PX632404",
-    "QB417195": "QB417195",
-    "PV717767": "PV717767",
-    "PX632405": "PX632405"
+    "QB417195": "QB417195"
   },
   "block_mode": "reference",
   "blocks": {
@@ -392,7 +385,7 @@
         "prefix_cols": 0,
         "suffix_cols": 0,
         "stop_cols": "",
-        "nt_identity": 95.86,
+        "nt_identity": 94.22,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -410,7 +403,7 @@
         "prefix_cols": 0,
         "suffix_cols": 1,
         "stop_cols": "",
-        "nt_identity": 85.69,
+        "nt_identity": 83.97,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -428,7 +421,7 @@
         "prefix_cols": 2,
         "suffix_cols": 0,
         "stop_cols": "188,189,190",
-        "nt_identity": 92.03,
+        "nt_identity": 91.75,
         "priority_gene": "NS1",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -446,7 +439,7 @@
         "prefix_cols": 1,
         "suffix_cols": 0,
         "stop_cols": "181,182,183",
-        "nt_identity": 88.9,
+        "nt_identity": 88.49,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -465,80 +458,6 @@
         "suffix_cols": 0,
         "stop_cols": "",
         "nt_identity": 98.06,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      }
-    ],
-    "QB416404": [
-      {
-        "block_name": "CDS_NEP_part1_0_30",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 0,
-        "ref_end": 30,
-        "aln_start": 0,
-        "aln_end": 30,
-        "aln_length": 30,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 93.33,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "CDS_NS1_30_502",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 30,
-        "ref_end": 502,
-        "aln_start": 30,
-        "aln_end": 502,
-        "aln_length": 472,
-        "prefix_cols": 0,
-        "suffix_cols": 1,
-        "stop_cols": "",
-        "nt_identity": 85.81,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "OVERLAP_NEP_NS1_502_660",
-        "block_type": "CDS_OVERLAP",
-        "strand": 1,
-        "reading_frame": 1,
-        "ref_start": 502,
-        "ref_end": 660,
-        "aln_start": 502,
-        "aln_end": 693,
-        "aln_length": 191,
-        "prefix_cols": 2,
-        "suffix_cols": 0,
-        "stop_cols": "188,189,190",
-        "nt_identity": 94.09,
-        "priority_gene": "NS1",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "CDS_NEP_part2_660_838",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 2,
-        "ref_start": 660,
-        "ref_end": 838,
-        "aln_start": 693,
-        "aln_end": 871,
-        "aln_length": 178,
-        "prefix_cols": 1,
-        "suffix_cols": 0,
-        "stop_cols": "175,176,177",
-        "nt_identity": 92.31,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -571,12 +490,12 @@
         "ref_start": 27,
         "ref_end": 2307,
         "aln_start": 27,
-        "aln_end": 2307,
-        "aln_length": 2280,
+        "aln_end": 2309,
+        "aln_length": 2282,
         "prefix_cols": 0,
-        "suffix_cols": 0,
+        "suffix_cols": 2,
         "stop_cols": "2277,2278,2279",
-        "nt_identity": 85.81,
+        "nt_identity": 85.42,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -588,33 +507,13 @@
         "reading_frame": 0,
         "ref_start": 2307,
         "ref_end": 2341,
-        "aln_start": 2307,
-        "aln_end": 2341,
+        "aln_start": 2309,
+        "aln_end": 2343,
         "aln_length": 34,
         "prefix_cols": 0,
         "suffix_cols": 0,
         "stop_cols": "",
         "nt_identity": 91.3,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      }
-    ],
-    "PX632400": [
-      {
-        "block_name": "CDS_PB2_0_2280",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 0,
-        "ref_end": 2280,
-        "aln_start": 0,
-        "aln_end": 2282,
-        "aln_length": 2282,
-        "prefix_cols": 0,
-        "suffix_cols": 2,
-        "stop_cols": "2277,2278,2279",
-        "nt_identity": 86.75,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -629,12 +528,12 @@
         "ref_start": 0,
         "ref_end": 29,
         "aln_start": 0,
-        "aln_end": 29,
-        "aln_length": 29,
+        "aln_end": 33,
+        "aln_length": 33,
         "prefix_cols": 0,
         "suffix_cols": 0,
         "stop_cols": "",
-        "nt_identity": 100.0,
+        "nt_identity": 74.46,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -646,13 +545,13 @@
         "reading_frame": 0,
         "ref_start": 29,
         "ref_end": 1730,
-        "aln_start": 29,
-        "aln_end": 1730,
-        "aln_length": 1701,
+        "aln_start": 33,
+        "aln_end": 1781,
+        "aln_length": 1748,
         "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "1698,1699,1700",
-        "nt_identity": 99.94,
+        "suffix_cols": 2,
+        "stop_cols": "1743,1744,1745",
+        "nt_identity": 64.13,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -664,165 +563,13 @@
         "reading_frame": 0,
         "ref_start": 1730,
         "ref_end": 1762,
-        "aln_start": 1730,
-        "aln_end": 1762,
-        "aln_length": 32,
+        "aln_start": 1781,
+        "aln_end": 1825,
+        "aln_length": 44,
         "prefix_cols": 0,
         "suffix_cols": 0,
         "stop_cols": "",
-        "nt_identity": 100.0,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      }
-    ],
-    "PV717757": [
-      {
-        "block_name": "5UTR",
-        "block_type": "NON_CODING",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 0,
-        "ref_end": 17,
-        "aln_start": 0,
-        "aln_end": 17,
-        "aln_length": 17,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 96.91,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "CDS_HA_17_1721",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 17,
-        "ref_end": 1721,
-        "aln_start": 17,
-        "aln_end": 1724,
-        "aln_length": 1707,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "1704,1705,1706",
-        "nt_identity": 92.89,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "3UTR",
-        "block_type": "NON_CODING",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 1721,
-        "ref_end": 1755,
-        "aln_start": 1724,
-        "aln_end": 1758,
-        "aln_length": 34,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 95.24,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      }
-    ],
-    "PX632403": [
-      {
-        "block_name": "5UTR",
-        "block_type": "NON_CODING",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 0,
-        "ref_end": 26,
-        "aln_start": 0,
-        "aln_end": 26,
-        "aln_length": 26,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 100.0,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "CDS_HA_26_1709",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 26,
-        "ref_end": 1709,
-        "aln_start": 26,
-        "aln_end": 1711,
-        "aln_length": 1685,
-        "prefix_cols": 0,
-        "suffix_cols": 2,
-        "stop_cols": "1680,1681,1682",
-        "nt_identity": 83.87,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "3UTR",
-        "block_type": "NON_CODING",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 1709,
-        "ref_end": 1735,
-        "aln_start": 1711,
-        "aln_end": 1737,
-        "aln_length": 26,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 100.0,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      }
-    ],
-    "QB416400": [
-      {
-        "block_name": "CDS_HA_0_1701",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 0,
-        "ref_end": 1701,
-        "aln_start": 0,
-        "aln_end": 1701,
-        "aln_length": 1701,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "1698,1699,1700",
-        "nt_identity": 99.59,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      }
-    ],
-    "QB401272": [
-      {
-        "block_name": "CDS_HA_0_1683",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 0,
-        "ref_end": 1683,
-        "aln_start": 0,
-        "aln_end": 1683,
-        "aln_length": 1683,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "1680,1681,1682",
-        "nt_identity": 83.62,
+        "nt_identity": 87.27,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -842,7 +589,7 @@
         "prefix_cols": 0,
         "suffix_cols": 0,
         "stop_cols": "",
-        "nt_identity": 100.0,
+        "nt_identity": 93.11,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -855,12 +602,12 @@
         "ref_start": 45,
         "ref_end": 1542,
         "aln_start": 45,
-        "aln_end": 1542,
-        "aln_length": 1497,
+        "aln_end": 1544,
+        "aln_length": 1499,
         "prefix_cols": 0,
-        "suffix_cols": 0,
+        "suffix_cols": 2,
         "stop_cols": "1494,1495,1496",
-        "nt_identity": 99.93,
+        "nt_identity": 86.21,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -872,69 +619,13 @@
         "reading_frame": 0,
         "ref_start": 1542,
         "ref_end": 1566,
-        "aln_start": 1542,
-        "aln_end": 1566,
+        "aln_start": 1544,
+        "aln_end": 1568,
         "aln_length": 24,
         "prefix_cols": 0,
         "suffix_cols": 0,
         "stop_cols": "",
-        "nt_identity": 100.0,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      }
-    ],
-    "PX632404": [
-      {
-        "block_name": "5UTR",
-        "block_type": "NON_CODING",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 0,
-        "ref_end": 40,
-        "aln_start": 0,
-        "aln_end": 45,
-        "aln_length": 45,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 93.27,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "CDS_NP_40_1537",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 40,
-        "ref_end": 1537,
-        "aln_start": 45,
-        "aln_end": 1544,
-        "aln_length": 1499,
-        "prefix_cols": 0,
-        "suffix_cols": 2,
-        "stop_cols": "1494,1495,1496",
-        "nt_identity": 87.74,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "3UTR",
-        "block_type": "NON_CODING",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 1537,
-        "ref_end": 1560,
-        "aln_start": 1544,
-        "aln_end": 1567,
-        "aln_length": 23,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 92.45,
+        "nt_identity": 90.91,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -949,12 +640,12 @@
         "ref_start": 0,
         "ref_end": 19,
         "aln_start": 0,
-        "aln_end": 19,
-        "aln_length": 19,
+        "aln_end": 20,
+        "aln_length": 20,
         "prefix_cols": 0,
         "suffix_cols": 0,
         "stop_cols": "",
-        "nt_identity": 94.74,
+        "nt_identity": 89.62,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -966,13 +657,13 @@
         "reading_frame": 0,
         "ref_start": 19,
         "ref_end": 1429,
-        "aln_start": 19,
-        "aln_end": 1429,
-        "aln_length": 1410,
+        "aln_start": 20,
+        "aln_end": 1465,
+        "aln_length": 1445,
         "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "1407,1408,1409",
-        "nt_identity": 86.19,
+        "suffix_cols": 2,
+        "stop_cols": "1440,1441,1442",
+        "nt_identity": 66.38,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -984,107 +675,13 @@
         "reading_frame": 0,
         "ref_start": 1429,
         "ref_end": 1468,
-        "aln_start": 1429,
-        "aln_end": 1468,
+        "aln_start": 1465,
+        "aln_end": 1504,
         "aln_length": 39,
         "prefix_cols": 0,
         "suffix_cols": 0,
         "stop_cols": "",
-        "nt_identity": 100.0,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      }
-    ],
-    "PV717767": [
-      {
-        "block_name": "5UTR",
-        "block_type": "NON_CODING",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 0,
-        "ref_end": 20,
-        "aln_start": 0,
-        "aln_end": 20,
-        "aln_length": 20,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 100.0,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "CDS_NA_20_1430",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 20,
-        "ref_end": 1430,
-        "aln_start": 20,
-        "aln_end": 1430,
-        "aln_length": 1410,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "1407,1408,1409",
-        "nt_identity": 86.14,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "3UTR",
-        "block_type": "NON_CODING",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 1430,
-        "ref_end": 1458,
-        "aln_start": 1430,
-        "aln_end": 1458,
-        "aln_length": 28,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 95.88,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      }
-    ],
-    "PX632405": [
-      {
-        "block_name": "CDS_NA_0_1410",
-        "block_type": "CDS",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 0,
-        "ref_end": 1410,
-        "aln_start": 0,
-        "aln_end": 1412,
-        "aln_length": 1412,
-        "prefix_cols": 0,
-        "suffix_cols": 2,
-        "stop_cols": "1407,1408,1409",
-        "nt_identity": 84.0,
-        "priority_gene": "",
-        "codon_fallback": "",
-        "case4_insertion_cols": ""
-      },
-      {
-        "block_name": "3UTR",
-        "block_type": "NON_CODING",
-        "strand": 1,
-        "reading_frame": 0,
-        "ref_start": 1410,
-        "ref_end": 1424,
-        "aln_start": 1412,
-        "aln_end": 1426,
-        "aln_length": 14,
-        "prefix_cols": 0,
-        "suffix_cols": 0,
-        "stop_cols": "",
-        "nt_identity": 100.0,
+        "nt_identity": 90.7,
         "priority_gene": "",
         "codon_fallback": "",
         "case4_insertion_cols": ""
@@ -1317,6 +914,16 @@
       "rotation_offset": 0,
       "segment_id": "QB417194"
     },
+    "QB416404": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417196"
+    },
+    "QB416412": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417196"
+    },
     "QB417196": {
       "flipped": false,
       "rotation_offset": 0,
@@ -1372,25 +979,15 @@
       "rotation_offset": 0,
       "segment_id": "QB417196"
     },
-    "PX465051": {
+    "QB401444": {
       "flipped": false,
       "rotation_offset": 0,
       "segment_id": "QB417196"
     },
-    "QB416404": {
+    "PX465051": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "QB416404"
-    },
-    "QB416412": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "QB416404"
-    },
-    "QB401444": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "QB416404"
+      "segment_id": "QB417196"
     },
     "QB416407": {
       "flipped": false,
@@ -1440,32 +1037,42 @@
     "PX632400": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632400"
+      "segment_id": "QB417200"
     },
     "QB401269": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632400"
+      "segment_id": "QB417200"
     },
     "PX465091": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632400"
+      "segment_id": "QB417200"
     },
     "QB132037": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632400"
+      "segment_id": "QB417200"
     },
     "QB401437": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632400"
+      "segment_id": "QB417200"
     },
     "PX465044": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632400"
+      "segment_id": "QB417200"
+    },
+    "QB416400": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417193"
+    },
+    "QB416408": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417193"
     },
     "QB417193": {
       "flipped": false,
@@ -1480,67 +1087,67 @@
     "PV717757": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PV717757"
+      "segment_id": "QB417193"
     },
     "PX622539": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PV717757"
+      "segment_id": "QB417193"
     },
     "QB375077": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PV717757"
+      "segment_id": "QB417193"
     },
     "QB401152": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PV717757"
+      "segment_id": "QB417193"
     },
     "PV717765": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PV717757"
+      "segment_id": "QB417193"
     },
     "PX632403": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632403"
-    },
-    "QB132040": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PX632403"
-    },
-    "QB416400": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "QB416400"
-    },
-    "QB416408": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "QB416400"
+      "segment_id": "QB417193"
     },
     "QB401272": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "QB401272"
+      "segment_id": "QB417193"
     },
     "PX465094": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "QB401272"
+      "segment_id": "QB417193"
+    },
+    "QB132040": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417193"
     },
     "QB401440": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "QB401272"
+      "segment_id": "QB417193"
     },
     "PX465047": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "QB401272"
+      "segment_id": "QB417193"
+    },
+    "QB416403": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417197"
+    },
+    "QB416411": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417197"
     },
     "QB417197": {
       "flipped": false,
@@ -1552,70 +1159,70 @@
       "rotation_offset": 0,
       "segment_id": "QB417197"
     },
-    "QB416403": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PX632404"
-    },
-    "QB416411": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PX632404"
-    },
     "PV717758": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "PX622540": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "QB375074": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "QB401153": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "PV717766": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "PX632404": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "QB401273": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "PX465095": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "QB132041": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "QB401441": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
     },
     "PX465048": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632404"
+      "segment_id": "QB417197"
+    },
+    "QB416402": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417195"
+    },
+    "QB416410": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417195"
     },
     "QB417195": {
       "flipped": false,
@@ -1627,70 +1234,60 @@
       "rotation_offset": 0,
       "segment_id": "QB417195"
     },
+    "PV717759": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417195"
+    },
+    "PX622541": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417195"
+    },
+    "QB375076": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417195"
+    },
+    "QB401154": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417195"
+    },
+    "PV717767": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417195"
+    },
+    "PX632405": {
+      "flipped": false,
+      "rotation_offset": 0,
+      "segment_id": "QB417195"
+    },
     "QB401274": {
       "flipped": false,
       "rotation_offset": 0,
       "segment_id": "QB417195"
     },
-    "QB416402": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PV717767"
-    },
-    "QB416410": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PV717767"
-    },
-    "PV717759": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PV717767"
-    },
-    "PX622541": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PV717767"
-    },
-    "QB375076": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PV717767"
-    },
-    "QB401154": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PV717767"
-    },
-    "PV717767": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PV717767"
-    },
-    "PX632405": {
-      "flipped": false,
-      "rotation_offset": 0,
-      "segment_id": "PX632405"
-    },
     "PX465096": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632405"
+      "segment_id": "QB417195"
     },
     "QB132042": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632405"
+      "segment_id": "QB417195"
     },
     "QB401442": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632405"
+      "segment_id": "QB417195"
     },
     "PX465049": {
       "flipped": false,
       "rotation_offset": 0,
-      "segment_id": "PX632405"
+      "segment_id": "QB417195"
     }
   },
   "qc_summary": {
@@ -1705,129 +1302,93 @@
   },
   "checksums": {
     "inputs": {
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua.gb": "d1d2b0c907a592c9837f71cdbf010fb2a6323f9f3a1b928af12eb67c10dda4f2"
+      "orthomyxoviridae_flua.gb": "d1d2b0c907a592c9837f71cdbf010fb2a6323f9f3a1b928af12eb67c10dda4f2"
     },
     "outputs": {
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417207.geneious": "6f8b40ca93943b18e654ee1d686d6adc27bf2d7e6788091ad20ed1e9595d67d3",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417207.fasta": "e0b7fdf47a0affc2609bc1a1b4b3389bf876a962826352712db7c7c4c6434d14",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417207.gbk": "12c86f95d390843b5a2b5666cfdd7f10e90a1c73d961177eb0073545f0834a9e",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417207.gff3": "c256a858293ccae11efd77f3cd31dd2ab35b462723adc711db59729a0eb30191",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417207.ungapped.gff3": "21d7e9007124c4ff3b243942e75c34b92d846d4296d860279beb741762d24b26",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB417207.tsv": "d881326654a42428600964c939dcafa0852ffd48e874be0cb1cefacc05b78c6a",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB417207.nex": "08ea714312d29eeee6314c6a0ec8d9369297af68b8ddd7f79180dd7bce495323",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417206.geneious": "565e955c7ea89a8448c773491ff7fa5cd0b1308c009c957301f2b041e990140e",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417206.fasta": "1a1df175e215994554cec37a61f7b802f2dac2333de187402d2f124aa4ee0cad",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417206.gbk": "5d7a07773a1910758771d30fd56522db73333285b285824b6e70e414a95e35fb",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417206.gff3": "4b213110b9b520d04fd5f8d8868d204aaaf766cb4b40edc4ee6c1cf8e4542714",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417206.ungapped.gff3": "9492a59ebcdbfc70dbb276993444045c2b43e1fe1ba39027ed54c2429d89b47f",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB417206.tsv": "cfe424f1533336f0081d331a4e7dda8e9d3ed8bc84958cee702bc04fe38f53be",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB417206.nex": "35c6a4e426b9bb31ccd0e6529c476862bccd4805157b61fa51842aad9e8ed4b9",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417194.geneious": "9d227345fff1e8a38955c525a24acd36d88178343cc22b78a2d802345d0ae631",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417194.fasta": "bdfed4e5b4d7026db22b184b0ce580583695ba8b6a2928ddc8d73dd299ae583e",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417194.gbk": "0fb0f8732b254e6a74fc2719d58b03719608c7834d5cde0ed15e340b0f19cb9b",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417194.gff3": "1150664e8392cc3574e1bde5da4cde03e83f3adf7db4f7c9baba65c43d704212",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417194.ungapped.gff3": "c19b3f758fdfa9f65317bf6596b23891262d62bcc3e7fb8bcea6303b627c74f6",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB417194.tsv": "d93b7cbce5d9a3d47663af59b56c88fc77c28099fd01d52cb23db2c89f0eab17",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB417194.nex": "1ec60b680ddd6703284565a2f1f768d804cb838c5c80b4f09384c7ed24a2e1b2",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417196.geneious": "53a31ec56dc57183c324a3903c6f7a3fce019722c2aeb5881a1a6df57001ccc5",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417196.fasta": "ad97329ae83c9ef29f731150cb8cf7c901776edcf535c2aa8935530062eb8372",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417196.gbk": "b0822278d8ca8d8d0b2cbbaafa30fb1a2a0c59583042fbf1b10ee92bee0e5ace",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417196.gff3": "43afff0d9e49b272f37650123601f589d691af953a95fbfd2c5f570a0fe5cb50",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417196.ungapped.gff3": "7fa5c65a2b158149440e7bded1d8e38fea0c16addc2bc60cd41b62ed96873cb0",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB417196.tsv": "5ccf67b6c60e93318c9ebe49a9c62aa440742b3af6a59c3575bed441836843e5",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB417196.nex": "3f67c8c6d699c834982a0d9b5dab573b5a0ba7387f95e39936331d89ad85ad23",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416404.geneious": "308cc913b394236b5bc0425a39c9637667d385a4c4760b3a3fc4aa3791e050ab",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416404.fasta": "20912d825c42acafb502e26bed8261e17e4ba73f8f65d3b8634ec6006ae76ef9",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416404.gbk": "d0ea698193ca6eedb20d430cf219bbb820b7a5c8db74c56060ab4b69f1e3f0fe",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416404.gff3": "deddef7b88e78b0b15ef48d743a837684ca4cfd451c562129bf2587e2e328ecf",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416404.ungapped.gff3": "52ac2175798d10f7c5f4b3bba7725a03403a248901b3ad538817a8a17c83087c",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB416404.tsv": "1616d1d76e7eb6932dd5c77dc3eb86a85c30c1f4f8aa02374ba8127cff939daa",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB416404.nex": "2a294c0a06910fdbc61b257b141a6286ce0b8a974a3e5bedc368e300cda2ef63",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417200.geneious": "fac855263a1e53206adbbae5a8ee005c2641a3dcf0062154aa34fc817a6ec2d1",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417200.fasta": "ef313a13677740bbbd5ac34c1fb9b5918e309ccf394800cea9a46ca292f4bf86",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417200.gbk": "fbe507dfdc4231e8de0706b98f200349055919ba2987b8010f51bc8c52f6e53d",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417200.gff3": "0d1bdd3aa74a9f0ed76ed442c965537fe4b1324c4849519cd74fab109f3195b5",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417200.ungapped.gff3": "bf9c4998424ec4fb906e6021073cb74934ebbc6e4262ec98c0f7e0e5d461ce50",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB417200.tsv": "78f2138a59033e50cb65580f563adfd83af7216d54615d64e8f42d4c7c6be781",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB417200.nex": "85dc13604cb3261a7dbd5f968cfbdef31dd04ab51caaf5240557288a96d136eb",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632400.geneious": "8de7edc17b808369528eab35d928dda7368c0f0e8e6da3a3622621bbd032c7b0",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632400.fasta": "bf94c952f4e221be78c79ab8480ee511bc3db4117c25ba644005172c62ee04c4",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632400.gbk": "ab5368762296ff9337eba0f81bb733500f7194827ed5fbb8c9919a166d0ccc4c",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632400.gff3": "31ddf0d94fab7f06c69e4ea0a4b7aca7d502426cbd5244707c899421714d0983",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632400.ungapped.gff3": "20d982ee98e1b48a72264e5ca4b0e46462f9faea1a1f5403118ff6176cb6fef1",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_PX632400.tsv": "7e39f5844a50872ddae1977d38008de436643357cdf63f1333f5afb48394aaed",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_PX632400.nex": "43cd473614e146fa2c01a6c1ba1e8c0a735306bd2aaec719ff582f76dd4f6cc1",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417193.geneious": "397b071a953f213724fca844aaa1a85d705b5c4425314514918fd7d2accd0160",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417193.fasta": "cad23fc503ed39542712549732f3caca28c5677577569a7f60353e256d2ee737",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417193.gbk": "ab08eb9d25de3650886b7b0cb0de77c8505cb3c339ec741d2452d9946c6aec5d",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417193.gff3": "5d89a4b553a2ee7659153faa57743e8be92b809bfc27116b5ad48f5c796e107e",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417193.ungapped.gff3": "5d89a4b553a2ee7659153faa57743e8be92b809bfc27116b5ad48f5c796e107e",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB417193.tsv": "844e43d11adfaa9b7ed7c119027cb4fdcda33190d37f5822dc266fd707264b5b",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB417193.nex": "5a9597d9d3274ca161d3668d32493d21b78bb7c5099eccf6b366765424a2c72d",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717757.geneious": "a0c1ebd602a563ae6ef3d95bf258ab6017d7e00e55ec1cf42a8b03e25474ff8b",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717757.fasta": "78ce6bd497808ddcffb7a8ac1c78c811c6a0722c1069b107e3e1a8465db62ed9",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717757.gbk": "8b19b787c38c85db7345ac1d71391966f8d192683ef368ea50210e56a5366020",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717757.gff3": "78c370f877731fe9ffcb3e11e0feff263bc05422a7cecabd887a3d7b42127f01",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717757.ungapped.gff3": "ee673bd04514749dec95a37ccdcc754d2a4c71a2dac541871c454d3855553cf6",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_PV717757.tsv": "36062cb2d29649839d0f7475402d7065285d5724a005c9edbcc1cbd19c0125db",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_PV717757.nex": "1281180cbea50b5655c4622c29bc4ef573ba94b5c8f7c66bf20b4728df3c7b2c",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632403.geneious": "916a1de672988b720690842184e30018f6f98092d7b7dcea71a6a21bc96a5649",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632403.fasta": "8dcb5650fa31a8afbe9861fb3ff1409e02b3ca40a6da12ca4f91187602955b7a",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632403.gbk": "2fce8da872fdabb622774d26c3781ba4b29330324f4abfba420dc3c747fedc9f",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632403.gff3": "21b4b6dcf6383690b86006e612d10d587762403d268b0c03be85847eb64aa293",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632403.ungapped.gff3": "577d4ede09af6a4b244bee29bfad9eba4de1a372fb88cef83cee0714e0a2e406",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_PX632403.tsv": "41b9a02051061e5904f1e9444bf574e7fed18b5df836ded2170663aa57e3bc96",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_PX632403.nex": "8288a78cbc00a274f73a1e03f557cbf6ea6fd27342f5c3585138f49dd501b939",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416400.geneious": "edd131508398dda376c04a14c8ebf44f743a0a80ac97f99b2aa8458c284d97f7",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416400.fasta": "eb9d3d5e8955ce33fee9383fb94d00d05392cc8699b68f29dda6f9e1b0e0073b",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416400.gbk": "387e9c20035d50599e5ffd37e3ade30d441a29b32e5064e68a1a108a33024a3c",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416400.gff3": "43fa357dbd8fa70b41ddce9822da4b0e8049a8dc78f416de8e359c8ff868f662",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB416400.ungapped.gff3": "43fa357dbd8fa70b41ddce9822da4b0e8049a8dc78f416de8e359c8ff868f662",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB416400.tsv": "d0545fa0a7d4e81b348430e1518bf40b6df417f7a479f2ffced0a19972162f2a",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB416400.nex": "6b2d403342c74d1286db1c82051971a5f710c992eb51011d1f3981599c1e2ba5",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB401272.geneious": "54c6a61b519a662a3567e8a83abb746c0c54f186270a752e305b6d8de330d92d",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB401272.fasta": "7ca8b6937060a9f3659aea1208ee01785c32f5741b492ff7e2b93c65366b00bc",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB401272.gbk": "b61f3f31a3f49d127281b1c091f6c9eb3fe77582d2727207cf5735d2652cc3e5",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB401272.gff3": "a52712eaddddd628ec1610216e1e37a4ea53c0fe720bb64f6f51a99ec4a27c01",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB401272.ungapped.gff3": "a52712eaddddd628ec1610216e1e37a4ea53c0fe720bb64f6f51a99ec4a27c01",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB401272.tsv": "c27cff2ef77221c7ab1ca24bcd30fc8c557fbd0173a0019ecf0bee24733e7c11",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB401272.nex": "39fbdf5c547083a1fdd015c936c2f13db04509bdc8ead51caa2ada46077cddb4",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417197.geneious": "1e4c1587f57b3259d0d311cf9f7fc6f19a1b89919e7b0ec97c530bdf36951034",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417197.fasta": "5fef89bccb92a48d79efdeb48c95812d0eef372edcfdc6dc8be14982a266dbb7",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417197.gbk": "9b53a83dc5756a6ec8998df05398fa407067e89dd7a299bac16da1dd314306d4",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417197.gff3": "788d53ad47555611aa21a1a4ebb17aea943b3d8983615b13eba801942d20f0af",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417197.ungapped.gff3": "788d53ad47555611aa21a1a4ebb17aea943b3d8983615b13eba801942d20f0af",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB417197.tsv": "caed6afcd2edcbec0d2b567e6a121181ca1c642e7b00fa72618c6f0a2aa94652",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB417197.nex": "356192dae9aef09c79847c973430313c3b0f53df90d236ac2f897ef383252051",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632404.geneious": "549c3dff5f84d54c3c7baa54d81939b692df772d25ff8f013d6225ed2c59254b",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632404.fasta": "b4b32fc689fc4bb665bdb65c293e8e34f9359e29f57dfb7bd6cef5e38a313f0b",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632404.gbk": "cd61e08a0d603bbbf9b9bba554f1d89409d7e0daefd66a8f528649f8858da8dd",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632404.gff3": "1d56628317f1820158874da3bc491c31cab745dd04d20d2e213d0803f9e6b9e5",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632404.ungapped.gff3": "a27d074581a1fef4653a1658a9581e27578922cdbb4a028659739be329d63410",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_PX632404.tsv": "96e31da608f2f8f4b4e905fec5a3da1801515a35c326e1c076c01575e332ab03",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_PX632404.nex": "3328c3566109aebf8e92f93ac66e882dcc1a7cbdf73515b28b3a1a12ea4c256c",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417195.geneious": "466ce85e784d490962675423547ab22270b6f52ddd8ebad5de03f75f067098b6",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417195.fasta": "bc67d2c9bffee2c50c27c6cf5d09cfec3bc2663c6e6a6575654ea34c5ee7a412",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417195.gbk": "0e62ed558fc58151cb2770693095eb4a8cae1e9b16bf03cd14e71eed7f56c1a9",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417195.gff3": "396018aee31c6d5972fdc332eb72ae94dd70b044ea549328470acaa5d270ca5f",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_QB417195.ungapped.gff3": "a4c5dd91835731bff075978a80beb3980301867a9a9554b933beae4264cb8b6d",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_QB417195.tsv": "9b49141f604d459d0f727b29d7d69a455ce81b825f37d5bab97af0cdced5f9bb",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_QB417195.nex": "f8f9b76106e5c60775dbdedc9e45228785ded3678f3a0762e1ae727a06d1ce10",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717767.geneious": "5e83477ff6a345e4c07cf53eafc064a7c7fd3dbc24eeff00c0f8b20c7fdee1c8",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717767.fasta": "081afa3cbdc7abdf5e667fc082bbf26d8f6d7c26782b0f46796505734305b284",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717767.gbk": "0326380015870da4099017d77570d1007a37d640cf562d00c5ebfc96c3d91cfd",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717767.gff3": "1c726c908dd010f52c66e81655f8a24ad13473b20eac6598f85cc674aaf861d7",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PV717767.ungapped.gff3": "bd6de17a3d0e1065c30ff4732a7cc19b1b0f468db6fe8f95d64aa07a7ad8d547",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_PV717767.tsv": "5190ac4f842e7a92b774891eb43a16f1fa378644d070b3715b14d2f7e113f4ec",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_PV717767.nex": "b2c5f69bce8e838da6e7daeaa341fac37214e15a7df2d560b7bfb5078f88b80a",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632405.geneious": "725171c44a8fc7823eb3ca725fd9adc2ff51c209b603814f40749ae86b974042",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632405.fasta": "0ecab4ea6ef9ed68b50536a5844415175a5f97615703fa021a1dca1cd6a6218e",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632405.gbk": "4a3c9d60eaa1324e5d89329f309ff23e64459b024c76abf72c93dbfa3cca2e25",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632405.gff3": "0d114376bf78a62ceb48ff25b63f48443223c6fc1fc8984dc1f912b979329f38",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_PX632405.ungapped.gff3": "e7af7d4c6907b5f47a758fa39fc98c48363bf6d9eabc55396b12594877eb7f1f",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_blocks_PX632405.tsv": "70b5e6603586afa266b76d8e41911ee47f5d9e13073efa728c0f2404a17369b1",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_partitions_PX632405.nex": "4a9368b244c237f2ed1825dad7ceddf1db5944c1f0b858a7fa78f8cb9f7268ee",
-      "benchmarks/workspace/showcase_runs/orthomyxoviridae_flua/orthomyxoviridae_flua_qc.tsv": "7b68868baba6562b18dcf9d105fbb4a5e226dfa18f97741a951a188b1a100c4b"
+      "orthomyxoviridae_flua_QB417207.geneious": "35fa3fc917846bb9d4c641300d13b73392049ce3fb121a6a7df58fec790d8cd7",
+      "orthomyxoviridae_flua_QB417207.fasta": "e0b7fdf47a0affc2609bc1a1b4b3389bf876a962826352712db7c7c4c6434d14",
+      "orthomyxoviridae_flua_QB417207.gbk": "141117705c80c9e225450eb49f1769518a49109c78398a0742c482e74459d49b",
+      "orthomyxoviridae_flua_QB417207.gff3": "c256a858293ccae11efd77f3cd31dd2ab35b462723adc711db59729a0eb30191",
+      "orthomyxoviridae_flua_QB417207.ungapped.gff3": "21d7e9007124c4ff3b243942e75c34b92d846d4296d860279beb741762d24b26",
+      "orthomyxoviridae_flua_blocks_QB417207.tsv": "d881326654a42428600964c939dcafa0852ffd48e874be0cb1cefacc05b78c6a",
+      "orthomyxoviridae_flua_partitions_QB417207.nex": "08ea714312d29eeee6314c6a0ec8d9369297af68b8ddd7f79180dd7bce495323",
+      "orthomyxoviridae_flua_QB417206.geneious": "5181b7e5e6f5701e8c220497ad1f212e031cab7f37be57bb9eeacbdd9e86748d",
+      "orthomyxoviridae_flua_QB417206.fasta": "1a1df175e215994554cec37a61f7b802f2dac2333de187402d2f124aa4ee0cad",
+      "orthomyxoviridae_flua_QB417206.gbk": "b2671cc33144db0da91d4b0679eaeef14a46d6b209d7bc49b0afa8e4462a854f",
+      "orthomyxoviridae_flua_QB417206.gff3": "4b213110b9b520d04fd5f8d8868d204aaaf766cb4b40edc4ee6c1cf8e4542714",
+      "orthomyxoviridae_flua_QB417206.ungapped.gff3": "9492a59ebcdbfc70dbb276993444045c2b43e1fe1ba39027ed54c2429d89b47f",
+      "orthomyxoviridae_flua_blocks_QB417206.tsv": "cfe424f1533336f0081d331a4e7dda8e9d3ed8bc84958cee702bc04fe38f53be",
+      "orthomyxoviridae_flua_partitions_QB417206.nex": "35c6a4e426b9bb31ccd0e6529c476862bccd4805157b61fa51842aad9e8ed4b9",
+      "orthomyxoviridae_flua_QB417194.geneious": "e3912948de58ada5652402870ceacdf320ea18ce8f566f8946710ac9734a4fe5",
+      "orthomyxoviridae_flua_QB417194.fasta": "bdfed4e5b4d7026db22b184b0ce580583695ba8b6a2928ddc8d73dd299ae583e",
+      "orthomyxoviridae_flua_QB417194.gbk": "8933e5ed3fe039834ee0a24918e8ceb988defedf39b04c109efd4ea1d493542a",
+      "orthomyxoviridae_flua_QB417194.gff3": "1150664e8392cc3574e1bde5da4cde03e83f3adf7db4f7c9baba65c43d704212",
+      "orthomyxoviridae_flua_QB417194.ungapped.gff3": "c19b3f758fdfa9f65317bf6596b23891262d62bcc3e7fb8bcea6303b627c74f6",
+      "orthomyxoviridae_flua_blocks_QB417194.tsv": "d93b7cbce5d9a3d47663af59b56c88fc77c28099fd01d52cb23db2c89f0eab17",
+      "orthomyxoviridae_flua_partitions_QB417194.nex": "1ec60b680ddd6703284565a2f1f768d804cb838c5c80b4f09384c7ed24a2e1b2",
+      "orthomyxoviridae_flua_QB417196.geneious": "02c7d62bf7ec187932e3f65f6866cc002d51bb329a8683f3fb33c3bf3eda74ca",
+      "orthomyxoviridae_flua_QB417196.fasta": "e9d06836a3d893a34257ede5b4b33ac0f36eaa263e451d52976895ade8e3865f",
+      "orthomyxoviridae_flua_QB417196.gbk": "8e904a502c5580a022ca8a0cc71bec9a9c092350e6d3d901e1bb851f4003853b",
+      "orthomyxoviridae_flua_QB417196.gff3": "30f2c03f99d11d9fee4dfacda02955697716477bf7c4d6371c9f77695b277d6d",
+      "orthomyxoviridae_flua_QB417196.ungapped.gff3": "a3268426131cad90f928b0ba1ba610773b28780563ea6d721dae5b7065a9a760",
+      "orthomyxoviridae_flua_blocks_QB417196.tsv": "c613498e2e15f316ed3defb42d1f47f28c8aaa2db8ce28db88219ead2f995e97",
+      "orthomyxoviridae_flua_partitions_QB417196.nex": "3f67c8c6d699c834982a0d9b5dab573b5a0ba7387f95e39936331d89ad85ad23",
+      "orthomyxoviridae_flua_QB417200.geneious": "3e1dabb22fd2db68ec75d2242bf274c9cacc5af6f84fd63624d04c621e33421a",
+      "orthomyxoviridae_flua_QB417200.fasta": "2cec23cc0c48d6386900520887a08eea644dd3665f75a0a123608d36d028d943",
+      "orthomyxoviridae_flua_QB417200.gbk": "1261a54026cd7628e6c444d72531c9230ed3a1b87c4e82c05725363fa55e67d3",
+      "orthomyxoviridae_flua_QB417200.gff3": "b02a509c74821e096d92f58bfc289bc21d07c435f6c146d9a91d372a88c18df2",
+      "orthomyxoviridae_flua_QB417200.ungapped.gff3": "cfe475e753bbdd9c74c87fa2522a7086206f2502e90751afc74c9278dcf246d2",
+      "orthomyxoviridae_flua_blocks_QB417200.tsv": "40e45c74a766ab781da1f23def035a2080634970c2f15d4ab2fb55d6617649db",
+      "orthomyxoviridae_flua_partitions_QB417200.nex": "d957c6feb29082b4549001b334da9765bb6f6cfd3eae5fcf07525f3de6ad575f",
+      "orthomyxoviridae_flua_QB417193.geneious": "2798a54e44059f074a1724c13b2ac34d6dbe539b1a324094e57bab590f7cb8f9",
+      "orthomyxoviridae_flua_QB417193.fasta": "75bc847b7e717e61daf938bfa1bf071d33db859088fdb492f0f4fea1404e79d6",
+      "orthomyxoviridae_flua_QB417193.gbk": "0a4791597c6ca833fb44e441c38395887acdfffc663f15c22c6409b0fa82a5b6",
+      "orthomyxoviridae_flua_QB417193.gff3": "5157ac033b93e28700d82a5a58a87c246e2796bf6554368c3c0d893ab761570e",
+      "orthomyxoviridae_flua_QB417193.ungapped.gff3": "3f1959b8e0d6a290004729636c53a41b2b22b63d49bb42a4c48b7d2564e42c69",
+      "orthomyxoviridae_flua_blocks_QB417193.tsv": "3496caae38626cb5ae0244ab080b0c0406062d4e66a727c09dc39d5d02887cad",
+      "orthomyxoviridae_flua_partitions_QB417193.nex": "b1f699dfad231a1521c7ddda1d5202aa26b654a7e04552365b7edc9240004beb",
+      "orthomyxoviridae_flua_QB417197.geneious": "626c2862bcfe0c034c13fbc00a8ea9db5faab3162f4e214fad0825e9f06a93d6",
+      "orthomyxoviridae_flua_QB417197.fasta": "bbbdfa1fb210d801c505b85e3ef841461cbddce0074c20fe8f9d498eceec6977",
+      "orthomyxoviridae_flua_QB417197.gbk": "dd1d004933f80c03516d11c6b6621f473fd8e3a59e10a349c459c2e1aad068ad",
+      "orthomyxoviridae_flua_QB417197.gff3": "135f9017533de97761931d194f1e850b65aa28f08833490cd73d5f45b36a647f",
+      "orthomyxoviridae_flua_QB417197.ungapped.gff3": "b0d527e59e64b4246055253daa643de1537a57ae5e5a0992377c65539001ed25",
+      "orthomyxoviridae_flua_blocks_QB417197.tsv": "2303f9e82bba910c1eada2df3f05e7f12c15103b584dbdf654fc6e0ebaa64be1",
+      "orthomyxoviridae_flua_partitions_QB417197.nex": "15a76a43dd1847ee1e22d408c32513fdddc8b9a8f30e97bf18bc32963ac2822a",
+      "orthomyxoviridae_flua_QB417195.geneious": "6e4bbafa83b38610b478997bc7659a0673dc9c410f34d81fc724b97af4b5bf7d",
+      "orthomyxoviridae_flua_QB417195.fasta": "4379f2e91cde214de46a671cf981f327e201769fab53ba6a2f6116d12b301ba2",
+      "orthomyxoviridae_flua_QB417195.gbk": "e21946a6c282ad58916d4e29838ef69a427852a8dcc8175f06a9495c180d9314",
+      "orthomyxoviridae_flua_QB417195.gff3": "fe7965f2afc9ea32ca1648ed993f9af77b84310ea881f6ac5f2848aef61a2a78",
+      "orthomyxoviridae_flua_QB417195.ungapped.gff3": "0b0c0e12dea5554216d4be3a36f4db7aea3557ab0cf0abbc5b87b5056febd1e3",
+      "orthomyxoviridae_flua_blocks_QB417195.tsv": "57cc41ac0e100c8bb9941ff34cdef57b4a50ad956a52a0a44ac845d29ba63638",
+      "orthomyxoviridae_flua_partitions_QB417195.nex": "9b62c3083b5c425f59f5e73c5c2ee6945155abbd4d9a0b17de082e8e614d5d8c",
+      "orthomyxoviridae_flua_qc.tsv": "a4b7cd0c4fc05ed1cd7d6136ec9536fbe0ae26fe588be8d6b47557b3d2a686a6"
     }
+  },
+  "timings_sec": {
+    "parse_io": 0.023679,
+    "preprocess": 14.19934,
+    "liftover": 12.587113,
+    "partition_and_collinearity": 6.435372,
+    "block_msa": 5.300965,
+    "frameshift_dp": 0.0,
+    "stitch": 0.0144,
+    "per_gene_msa": 0.0,
+    "export_io": 0.074574,
+    "total": 38.653439
+  },
+  "timings_sub_sec": {
+    "preprocess": {
+      "auto_orient": 0.06922,
+      "circular_rotate": 0.0,
+      "assign_segments": 14.13012
+    },
+    "liftover_thread_sec": 44.874886,
+    "block_msa_wall_sec": 5.300965,
+    "frameshift_dp_thread_sec": 0.0
+  },
+  "peak_rss_mb": {
+    "self_mb": 117.828,
+    "children_mb": 89.172,
+    "max_mb": 117.828
   }
 }

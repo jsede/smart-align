@@ -3,6 +3,7 @@
 
 Reads all metrics directly from:
   - benchmarks/results/benchmark_summary.json
+  - benchmarks/results/v0.1.0/benchmark_summary.json (for Fig 3 before/after comparison)
   - benchmarks/results/<family>/run_metrics.json
   - benchmarks/results/<family>/qc_summary.json
   - benchmarks/results/<family>/validate.json
@@ -11,6 +12,7 @@ Reads all metrics directly from:
 Zero numeric values are hardcoded. Outputs 300 DPI PNG and vector SVG files to:
   - benchmarks/figures/fig1_frame_disruption_comparison.{png,svg}
   - benchmarks/figures/fig2_virosphere_overview.{png,svg}
+  - benchmarks/figures/fig3_v01_vs_v02_improvement.{png,svg}
 """
 
 from __future__ import annotations
@@ -237,7 +239,7 @@ def build_figure1(records: List[Dict[str, Any]]) -> Tuple[Path, Path]:
         color=SA_BLUE,
         edgecolor="#FFFFFF",
         linewidth=0.6,
-        label="Smart-Align (v0.1.0)",
+        label="Smart-Align (v0.2.0)",
         zorder=3,
     )
 
@@ -370,7 +372,7 @@ def build_figure1(records: List[Dict[str, Any]]) -> Tuple[Path, Path]:
 
     legend_handles = [
         Patch(facecolor=MAFFT_VERMILION, edgecolor="#FFFFFF", label="Naive MAFFT (--auto)"),
-        Patch(facecolor=SA_BLUE, edgecolor="#FFFFFF", label="Smart-Align (v0.1.0)"),
+        Patch(facecolor=SA_BLUE, edgecolor="#FFFFFF", label="Smart-Align (v0.2.0)"),
     ]
     fig.legend(
         handles=legend_handles,
@@ -728,7 +730,7 @@ def build_figure2(records: List[Dict[str, Any]]) -> Tuple[Path, Path]:
         marker="o",
         edgecolor="#FFFFFF",
         linewidth=0.7,
-        label="Smart-Align (v0.1.0)",
+        label="Smart-Align (v0.2.0)",
         zorder=4,
     )
     ax_c1.scatter(
@@ -785,7 +787,7 @@ def build_figure2(records: List[Dict[str, Any]]) -> Tuple[Path, Path]:
         marker="o",
         edgecolor="#FFFFFF",
         linewidth=0.7,
-        label="Smart-Align (v0.1.0)",
+        label="Smart-Align (v0.2.0)",
         zorder=4,
     )
     ax_c2.scatter(
@@ -837,7 +839,7 @@ def build_figure2(records: List[Dict[str, Any]]) -> Tuple[Path, Path]:
             markerfacecolor=SA_BLUE,
             markeredgecolor="#FFFFFF",
             markersize=7.5,
-            label="Smart-Align (v0.1.0, 4 threads)",
+            label="Smart-Align (v0.2.0, 4 threads)",
         ),
         Line2D(
             [0],
@@ -880,12 +882,363 @@ def build_figure2(records: List[Dict[str, Any]]) -> Tuple[Path, Path]:
     return save_both(fig, "fig2_virosphere_overview")
 
 
+def build_figure3() -> Tuple[Path, Path]:
+    v01_path = RESULTS_DIR / "v0.1.0" / "benchmark_summary.json"
+    v02_path = RESULTS_DIR / "benchmark_summary.json"
+    v01_summary = json.loads(v01_path.read_text(encoding="utf-8"))
+    v02_summary = json.loads(v02_path.read_text(encoding="utf-8"))
+
+    v01_by_fam = {p["family"]: p for p in v01_summary["panels"]}
+    pairs: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
+    for p2 in v02_summary["panels"]:
+        fam = p2["family"]
+        if fam in v01_by_fam:
+            pairs.append((v01_by_fam[fam], p2))
+
+    n_fam = len(pairs)
+    y_fam = np.arange(n_fam, dtype=float)
+    bar_h = 0.36
+    v01_color = WARN_AMBER
+    v02_color = SA_BLUE
+
+    fam_labels = []
+    for _p1, p2 in pairs:
+        fam_title, virus_short = FAMILY_LABELS.get(p2["family"], (p2["family"].capitalize(), p2["family"]))
+        fam_labels.append(f"{fam_title} ({virus_short})")
+
+    fig = plt.figure(figsize=(16.4, 11.6))
+    gs = GridSpec(
+        2,
+        2,
+        figure=fig,
+        hspace=0.33,
+        wspace=0.28,
+        top=0.845,
+        bottom=0.065,
+        left=0.145,
+        right=0.98,
+    )
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1], sharey=ax_a)
+    ax_c = fig.add_subplot(gs[1, 0])
+    ax_d = fig.add_subplot(gs[1, 1])
+
+    # ------------------------------------------------------------------
+    # Panel A: Wall-Clock Runtime (s) v0.1.0 vs v0.2.0
+    # ------------------------------------------------------------------
+    add_row_striping(ax_a, n_fam)
+    t1_vals = [float(p1["sa_wall_clock_s"]) for p1, _p2 in pairs]
+    t2_vals = [float(p2["sa_wall_clock_s"]) for _p1, p2 in pairs]
+    ax_a.barh(
+        y_fam - bar_h / 2.0,
+        t1_vals,
+        height=bar_h,
+        color=v01_color,
+        alpha=0.82,
+        edgecolor="#FFFFFF",
+        linewidth=0.6,
+        label="Smart-Align v0.1.0",
+        zorder=3,
+    )
+    ax_a.barh(
+        y_fam + bar_h / 2.0,
+        t2_vals,
+        height=bar_h,
+        color=v02_color,
+        edgecolor="#FFFFFF",
+        linewidth=0.6,
+        label="Smart-Align v0.2.0",
+        zorder=3,
+    )
+    max_t = max(max(t1_vals), max(t2_vals), 1.0)
+    ax_a.set_xlim(0.0, max_t * 1.46)
+    ax_a.grid(axis="y", visible=False)
+    ax_a.grid(axis="x", visible=True, color=GRID_GRAY)
+    ax_a.set_xlabel("Wall-Clock Runtime (seconds, 4 threads)")
+    tot_t1 = sum(t1_vals)
+    tot_t2 = sum(t2_vals)
+    tot_speedup = (tot_t1 / tot_t2) if tot_t2 > 0 else 0.0
+    ax_a.set_title(
+        f"A   Wall-Clock Runtime (Total: {tot_t1:.0f}s → {tot_t2:.0f}s, {tot_speedup:.2f}× speedup)",
+        loc="left",
+        pad=10,
+    )
+    for idx, (t1, t2) in enumerate(zip(t1_vals, t2_vals)):
+        sp = (t1 / t2) if t2 > 0 else 0.0
+        x_txt = max(t1, t2) + max_t * 0.018
+        ax_a.text(
+            x_txt,
+            idx,
+            f"{t1:.1f}s → {t2:.1f}s ({sp:.1f}×)",
+            va="center",
+            ha="left",
+            fontsize=8.0,
+            color=PASS_TEAL if sp >= 1.2 else TEXT_DARK,
+            fontweight="semibold",
+        )
+    ax_a.set_yticks(y_fam)
+    ax_a.set_yticklabels(fam_labels, fontsize=8.6)
+    ax_a.set_ylim(-0.55, n_fam - 0.45)
+    ax_a.invert_yaxis()
+
+    # ------------------------------------------------------------------
+    # Panel B: Peak RSS Memory (MB) v0.1.0 vs v0.2.0
+    # ------------------------------------------------------------------
+    add_row_striping(ax_b, n_fam)
+    r1_vals = [float(p1["sa_peak_rss_mb"]) for p1, _p2 in pairs]
+    r2_vals = [float(p2["sa_peak_rss_mb"]) for _p1, p2 in pairs]
+    ax_b.barh(
+        y_fam - bar_h / 2.0,
+        r1_vals,
+        height=bar_h,
+        color=v01_color,
+        alpha=0.82,
+        edgecolor="#FFFFFF",
+        linewidth=0.6,
+        zorder=3,
+    )
+    ax_b.barh(
+        y_fam + bar_h / 2.0,
+        r2_vals,
+        height=bar_h,
+        color=v02_color,
+        edgecolor="#FFFFFF",
+        linewidth=0.6,
+        zorder=3,
+    )
+    max_r = max(max(r1_vals), max(r2_vals), 1.0)
+    ax_b.set_xlim(0.0, max_r * 1.48)
+    ax_b.grid(axis="y", visible=False)
+    ax_b.grid(axis="x", visible=True, color=GRID_GRAY)
+    ax_b.set_xlabel("Process-Tree Peak RSS Memory (MB)")
+    max_r1 = max(r1_vals)
+    max_r2 = max(r2_vals)
+    peak_delta_pct = (100.0 * (max_r2 - max_r1) / max_r1) if max_r1 > 0 else 0.0
+    ax_b.set_title(
+        f"B   Peak RSS Memory (Max: {max_r1:,.0f} → {max_r2:,.0f} MB, {peak_delta_pct:+.1f}%)",
+        loc="left",
+        pad=10,
+    )
+    ax_b.tick_params(axis="y", labelleft=False, length=0)
+    for idx, (r1, r2) in enumerate(zip(r1_vals, r2_vals)):
+        delta_pct = (100.0 * (r2 - r1) / r1) if r1 > 0 else 0.0
+        x_txt = max(r1, r2) + max_r * 0.018
+        ax_b.text(
+            x_txt,
+            idx,
+            f"{r1:,.0f} → {r2:,.0f} MB ({delta_pct:+.0f}%)",
+            va="center",
+            ha="left",
+            fontsize=8.0,
+            color=PASS_TEAL if delta_pct <= -10.0 else TEXT_DARK,
+            fontweight="semibold",
+        )
+
+    # ------------------------------------------------------------------
+    # Panel C: Pooled & Per-Family Frame-Breaking Indels
+    # ------------------------------------------------------------------
+    y_c = np.arange(n_fam + 1, dtype=float)
+    add_row_striping(ax_c, n_fam + 1)
+
+    fb1_pcts = [float(p1["sa_frame_breaking_indels_pct"]) for p1, _p2 in pairs]
+    fb2_pcts = [float(p2["sa_frame_breaking_indels_pct"]) for _p1, p2 in pairs]
+    fb1_cnts = [int(p1["sa_frame_breaking_gap_runs_count"]) for p1, _p2 in pairs]
+    fb2_cnts = [int(p2["sa_frame_breaking_gap_runs_count"]) for _p1, p2 in pairs]
+    gap1_tots = [int(p1["sa_internal_cds_gap_runs_total"]) for p1, _p2 in pairs]
+    gap2_tots = [int(p2["sa_internal_cds_gap_runs_total"]) for _p1, p2 in pairs]
+
+    pool_fb1_cnt = sum(fb1_cnts)
+    pool_gap1_tot = sum(gap1_tots)
+    pool_fb2_cnt = sum(fb2_cnts)
+    pool_gap2_tot = sum(gap2_tots)
+    pool_fb1_pct = (100.0 * pool_fb1_cnt / pool_gap1_tot) if pool_gap1_tot > 0 else 0.0
+    pool_fb2_pct = (100.0 * pool_fb2_cnt / pool_gap2_tot) if pool_gap2_tot > 0 else 0.0
+
+    c_v01 = fb1_pcts + [pool_fb1_pct]
+    c_v02 = fb2_pcts + [pool_fb2_pct]
+    c_cnt1 = fb1_cnts + [pool_fb1_cnt]
+    c_cnt2 = fb2_cnts + [pool_fb2_cnt]
+    c_labels = fam_labels + ["Pooled (10 panels)"]
+
+    ax_c.barh(
+        y_c - bar_h / 2.0,
+        c_v01,
+        height=bar_h,
+        color=v01_color,
+        alpha=0.82,
+        edgecolor="#FFFFFF",
+        linewidth=0.6,
+        zorder=3,
+    )
+    ax_c.barh(
+        y_c + bar_h / 2.0,
+        c_v02,
+        height=bar_h,
+        color=v02_color,
+        edgecolor="#FFFFFF",
+        linewidth=0.6,
+        zorder=3,
+    )
+    ax_c.axhline(n_fam - 0.5, color="#9CA3AF", linestyle="--", linewidth=0.9, zorder=2)
+
+    max_fb = max(max(c_v01), max(c_v02), 5.0)
+    ax_c.set_xlim(0.0, max_fb * 1.55)
+    ax_c.grid(axis="y", visible=False)
+    ax_c.grid(axis="x", visible=True, color=GRID_GRAY)
+    ax_c.set_xlabel("Frame-Breaking Internal CDS Gap Runs (% of internal gap runs)")
+    pool_red = (100.0 * (pool_fb1_cnt - pool_fb2_cnt) / pool_fb1_cnt) if pool_fb1_cnt > 0 else 0.0
+    ax_c.set_title(
+        f"C   Frame-Breaking CDS Indels (Pooled: {pool_fb1_cnt} → {pool_fb2_cnt}, -{pool_red:.1f}%)",
+        loc="left",
+        pad=10,
+    )
+    for idx, (v1, v2, c1, c2) in enumerate(zip(c_v01, c_v02, c_cnt1, c_cnt2)):
+        x_txt = max(v1, v2) + max_fb * 0.02
+        if c1 == 0 and c2 == 0:
+            lbl = "0.0% (0) → 0.0% (0)"
+            col = PASS_TEAL
+        else:
+            lbl = f"{v1:.1f}% ({c1}) → {v2:.1f}% ({c2})"
+            col = PASS_TEAL if c2 == 0 else TEXT_DARK
+        ax_c.text(
+            x_txt,
+            idx,
+            lbl,
+            va="center",
+            ha="left",
+            fontsize=8.0,
+            color=col,
+            fontweight="semibold",
+        )
+    ax_c.set_yticks(y_c)
+    ax_c.set_yticklabels(c_labels, fontsize=8.5)
+    ax_c.get_yticklabels()[-1].set_fontweight("bold")
+    ax_c.set_ylim(-0.55, n_fam + 0.55)
+    ax_c.invert_yaxis()
+
+    # ------------------------------------------------------------------
+    # Panel D: Validation & HyPhy/Downstream Pass Rates (%)
+    # ------------------------------------------------------------------
+    def _suite_rates(panels: List[Dict[str, Any]]) -> List[Tuple[str, float, str]]:
+        n_p = max(len(panels), 1)
+        val_cnt = sum(1 for p in panels if p.get("validate_passed"))
+        hyphy_cnt = sum(1 for p in panels if p.get("per_gene_hyphy_ok"))
+        mod3_mean = sum(float(p.get("per_gene_mod3_pct", 0.0)) for p in panels) / n_p
+        stops_mean = sum(float(p.get("per_gene_zero_internal_stops_pct", 0.0)) for p in panels) / n_p
+        lossless_cnt = sum(1 for p in panels if p.get("lossless_status") == "PASS")
+        non_col_zero_cnt = sum(1 for p in panels if int(p.get("qc_non_collinear_records", 0)) == 0)
+        return [
+            ("Validation PASS\n(100% codon-consistent)", 100.0 * val_cnt / n_p, f"{val_cnt}/{n_p}"),
+            ("HyPhy/PAML Per-Gene\nClean Pass Rate", 100.0 * hyphy_cnt / n_p, f"{hyphy_cnt}/{n_p}"),
+            ("Per-Gene Mod-3\nClean Files (mean %)", mod3_mean, f"{mod3_mean:.1f}%"),
+            ("Per-Gene Zero Stops\n(mean %)", stops_mean, f"{stops_mean:.1f}%"),
+            ("Lossless Round-Trip\nVerification", 100.0 * lossless_cnt / n_p, f"{lossless_cnt}/{n_p}"),
+            ("Panels w/ 0 Non-Collinear\nWarnings", 100.0 * non_col_zero_cnt / n_p, f"{non_col_zero_cnt}/{n_p}"),
+        ]
+
+    rates_1 = _suite_rates([p1 for p1, _p2 in pairs])
+    rates_2 = _suite_rates([p2 for _p1, p2 in pairs])
+    n_metrics = len(rates_1)
+    y_d = np.arange(n_metrics, dtype=float)
+    add_row_striping(ax_d, n_metrics)
+
+    d_v01 = [r[1] for r in rates_1]
+    d_v02 = [r[1] for r in rates_2]
+    ax_d.barh(
+        y_d - bar_h / 2.0,
+        d_v01,
+        height=bar_h,
+        color=v01_color,
+        alpha=0.82,
+        edgecolor="#FFFFFF",
+        linewidth=0.6,
+        zorder=3,
+    )
+    ax_d.barh(
+        y_d + bar_h / 2.0,
+        d_v02,
+        height=bar_h,
+        color=PASS_TEAL,
+        edgecolor="#FFFFFF",
+        linewidth=0.6,
+        zorder=3,
+    )
+    ax_d.axvline(100.0, color="#9CA3AF", linestyle="--", linewidth=0.9, zorder=2)
+    ax_d.set_xlim(0.0, 140.0)
+    ax_d.set_xticks([0, 20, 40, 60, 80, 100])
+    ax_d.set_xticklabels(["0%", "20%", "40%", "60%", "80%", "100%"])
+    ax_d.grid(axis="y", visible=False)
+    ax_d.grid(axis="x", visible=True, color=GRID_GRAY)
+    ax_d.set_xlabel("Suite Pass Rate / Mean Score (%)")
+    ax_d.set_title("D   Validation & HyPhy/PAML Quality Gates (higher is better)", loc="left", pad=10)
+
+    for idx, (r1, r2) in enumerate(zip(rates_1, rates_2)):
+        x_txt = max(r1[1], r2[1]) + 2.0
+        ax_d.text(
+            x_txt,
+            idx,
+            f"{r1[2]} → {r2[2]}",
+            va="center",
+            ha="left",
+            fontsize=8.4,
+            color=PASS_TEAL if r2[1] >= 99.9 else TEXT_DARK,
+            fontweight="semibold",
+        )
+    ax_d.set_yticks(y_d)
+    ax_d.set_yticklabels([r[0] for r in rates_1], fontsize=8.4)
+    ax_d.set_ylim(-0.55, n_metrics - 0.45)
+    ax_d.invert_yaxis()
+
+    total_records = sum(int(p2["n_records"]) for _p1, p2 in pairs)
+    fig.suptitle(
+        "Smart-Align v0.1.0 vs. v0.2.0: Accuracy, Cleanliness, Speed & Memory Improvements",
+        fontsize=13.5,
+        fontweight="bold",
+        color=TEXT_DARK,
+        y=0.975,
+    )
+    fig.text(
+        0.5,
+        0.937,
+        (
+            f"Frozen 10-family GenBank cohort ({total_records:,} genomes): "
+            f"{tot_speedup:.2f}× faster total runtime, "
+            f"{max_r1:,.0f} → {max_r2:,.0f} MB peak RSS, "
+            f"pooled frame-breaking indels {pool_fb1_cnt} → {pool_fb2_cnt}"
+        ),
+        ha="center",
+        va="top",
+        fontsize=9.5,
+        color=TEXT_MUTED,
+    )
+    legend_handles = [
+        Patch(facecolor=v01_color, alpha=0.82, edgecolor="#FFFFFF", label="Smart-Align v0.1.0"),
+        Patch(facecolor=v02_color, edgecolor="#FFFFFF", label="Smart-Align v0.2.0"),
+        Patch(facecolor=PASS_TEAL, edgecolor="#FFFFFF", label="Smart-Align v0.2.0 (Quality Gates)"),
+    ]
+    fig.legend(
+        handles=legend_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.908),
+        ncol=3,
+        frameon=True,
+        fontsize=9.1,
+    )
+    return save_both(fig, "fig3_v01_vs_v02_improvement")
+
+
 def main() -> None:
     configure_style()
     _summary, records = load_benchmark_records()
     fig1_png, fig1_svg = build_figure1(records)
     fig2_png, fig2_svg = build_figure2(records)
-    print(f"Generated:\n  {fig1_png}\n  {fig1_svg}\n  {fig2_png}\n  {fig2_svg}")
+    fig3_png, fig3_svg = build_figure3()
+    print(
+        "Generated:\n"
+        f"  {fig1_png}\n  {fig1_svg}\n"
+        f"  {fig2_png}\n  {fig2_svg}\n"
+        f"  {fig3_png}\n  {fig3_svg}"
+    )
 
 
 if __name__ == "__main__":

@@ -1,8 +1,0 @@
-#NEXUS
-begin sets;
-    charset CDS_NA_0_1410_pos1 = 1-1410\3;
-    charset CDS_NA_0_1410_pos2 = 2-1410\3;
-    charset CDS_NA_0_1410_pos3 = 3-1410\3;
-    charset CDS_NA_0_1410_suffix = 1411-1412;
-    charset 3UTR = 1413-1426;
-end;

@@ -303,7 +303,7 @@ class TestIdentitySpeedAndEquivalence(unittest.TestCase):
 
 class TestCLIHelpAndVersion(unittest.TestCase):
     def test_version_exposed_and_cli_version_matches(self):
-        self.assertEqual(smart_align.__version__, "0.1.0")
+        self.assertEqual(smart_align.__version__, "0.2.0")
         self.assertIn("__version__", smart_align.__all__)
 
         out_buf = io.StringIO()

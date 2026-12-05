@@ -1,6 +1,6 @@
 # Smart-Align Virosphere Showcase Datasets
 
-This directory contains four compact, reproducible real-world viral genome alignment showcases curated from authentic NCBI GenBank records (`rettype=gbwithparts`). Each subset demonstrates a distinct viral genome architecture—circular genomes with extensive overlapping ORFs, bidirectional circular genomes with mixed strand orientations and shifted origins, divergent multi-serotype polyprotein genomes, and multi-segment genomes with spliced and overlapping genes—while keeping repository footprint lightweight (`~230 KB` total; large `.fasta`, `.gb`, `.gbk`, and `.geneious` binaries are excluded and reproducible on demand from the accession lists).
+This directory contains four compact, reproducible real-world viral genome alignment showcases curated from authentic NCBI GenBank records (`rettype=gbwithparts`). Each subset demonstrates a distinct viral genome architecture—circular genomes with extensive overlapping ORFs, bidirectional circular genomes with mixed strand orientations and shifted origins, divergent multi-serotype polyprotein genomes, and multi-segment genomes with spliced and overlapping genes—while keeping repository footprint lightweight (`304 KB` total; large `.fasta`, `.gb`, `.gbk`, and `.geneious` binaries are excluded and reproducible on demand from the accession lists).
 
 ---
 
@@ -11,7 +11,7 @@ This directory contains four compact, reproducible real-world viral genome align
 | `hepadnaviridae_hbv` | Hepatitis B virus (genotypes A–F + recombinants) | 18 (18) | Circular dsDNA-RT, 5 overlapping `CDS_OVERLAP` regions (`P/S`, `P/X`, `X/preC`, `P/C`), origin-wrapping `P` | `--circular --auto-orient --overlap-mode primary` | **100.0%** (`9/9` blocks, `3,221 bp`) | `0.0%` vs `0.0%` (`0/105` vs `0/105` intact CDS disrupted) | Circularly rotated `NC_003977@2` & `MW926562@1399`; `160 INTACT`, `2 PREMATURE_STOP` (`G1896A` precore stop in `OR250061`, `MW926562`); `14 LIFTOVER` |
 | `circoviridae_pcv2` | Porcine circovirus 2 (genotypes 2a, 2b, 2d, 2e) | 18 (18) | Circular ssDNA, bidirectional `+Rep` (`+1`) / `-Cap` (`-1`), mixed orientations & shifted origins | `--circular --auto-orient --overlap-mode primary` | **100.0%** (`5/5` blocks, `1,784 bp`) | **`0.0%` vs `60.53%`** (`0/42` vs `13/42` [`30.95%`] intact CDS disrupted) | Auto-oriented 2 records (`KJ094606`, `PX068375`); rotated 1 record (`PX464744@738`); `36/36 INTACT` |
 | `flaviviridae_denv` | Dengue virus serotypes 1–4 (4 per serotype incl. all 4 RefSeqs) | 16 (16) | Linear `+ssRNA`, single `~10.2 kb` polyprotein CDS, divergent 5'/3' UTRs (`72.87%` mean NT id) | `--auto-orient` | **100.0%** (`3/3` blocks, `10,783 bp`) | **`0.0%` vs `54.17%`** (`0/16` vs `16/16` [`100.0%`] intact CDS disrupted) | Smart-Align preserves all 64 internal polyprotein gap runs in-frame; MAFFT breaks 52/96 gap runs across 100% of genomes |
-| `orthomyxoviridae_flua` | Influenza A virus (H1N1, H3N2, H5N1, H9N2; complete 8-segment strains) | 120 (15) | Segmented `-ssRNA`, spliced `M1/M2` & `NS1/NEP`, overlapping `PB1/PB1-F2` & `PA/PA-X` | `--segmented --overlap-mode primary --auto-orient` | **100.0%** (`17/17` clusters, `27,535` audited cols) | `0.0%` vs `0.0%` (`0/168` vs `0/168` intact CDS disrupted) | Clusters 120 records into 17 segment/subtype cohorts (`M`, `PB1`, `PA` unified 15/15; `NS` alleles A/B; subtype `HA`/`NA`); `270/270 INTACT` |
+| `orthomyxoviridae_flua` | Influenza A virus (H1N1, H3N2, H5N1, H9N2; complete 8-segment strains) | 120 (15) | Segmented `-ssRNA`, spliced `M1/M2` & `NS1/NEP`, overlapping `PB1/PB1-F2` & `PA/PA-X` | `--segmented --overlap-mode primary --auto-orient` | **100.0%** (`8/8` segments, `13,371` audited cols) | **`0.0%` vs `33.76%`** (`0/168` vs `28/168` [`16.67%`] intact CDS disrupted) | Pass-3 segment merging unifies all 120 records into exact **8** genomic segments (`15/15` strains per segment across H1N1/H3N2/H5N1/H9N2); `270/270 INTACT` |
 
 ---
 
@@ -35,14 +35,14 @@ This directory contains four compact, reproducible real-world viral genome align
 ### 4. `orthomyxoviridae_flua/` — Influenza A Virus (15 Complete 8-Segment Strains = 120 Records)
 * **Biological challenge:** Multi-segment genome (`PB2`, `PB1`, `PA`, `HA`, `NP`, `NA`, `M`, `NS`) combining spliced multi-exon CDSs (`M2` and `NEP`/`NS2`), overlapping ORFs (`M1/M2`, `NS1/NEP`, `PB1/PB1-F2`, `PA/PA-X`), and deep subtype divergence across `H1N1`, `H3N2`, `H5N1`, and `H9N2`.
 * **Cohort composition:** 15 complete 8-segment strains (`2 H1N1`, `2 H3N2`, `5 H5N1`, `6 H9N2`; 120 GenBank records total).
-* **Results & QC:** `assign_segments()` clustered the 120 records into **17 segment/subtype cohorts** (unifying `PB1`, `PA`, and spliced `M1/M2` across all 15 strains, separating `NS` into Alleles A [12] and B [3], and partitioning divergent `HA`/`NA` subtypes). All 17 segment alignments passed `smart-align validate` with **100.0%** weighted codon consistency (`27,535` audited columns; `270/270 INTACT`).
+* **Results & QC:** `assign_segments()` (with `v0.2.0` Pass-3 cluster-to-cluster merging) unified all 120 records into the exact **8 Influenza A genomic segments** (`PB2`, `PB1`, `PA`, `HA`, `NP`, `NA`, `M1/M2`, `NS1/NEP` — `15/15` strains per segment across `H1N1`, `H3N2`, `H5N1`, and `H9N2`). All 8 segment alignments passed `smart-align validate` with **100.0%** weighted codon consistency (`13,371` audited columns; `270/270 INTACT`), maintaining **0.0%** (`0/233`) frame-breaking internal CDS gap runs (`0/168` disrupted CDSs) versus **`33.76%`** (`53/157`, `28/168` disrupted CDSs) in naive `mafft --auto`.
 
 ---
 
 ## Files Included Per Showcase Directory
 
 * `<name>_accessions.txt` — Exact NCBI GenBank accession list (one per line, RefSeq first where present).
-* `<name>_manifest.json` — Full Smart-Align v0.1.0 reproducibility manifest (CLI args, tool versions, transforms, block coordinates, QC summary, checksums).
+* `<name>_manifest.json` — Full Smart-Align v0.2.0 reproducibility manifest (CLI args, tool versions, transforms, block coordinates, QC summary, per-stage `timings_sec`, `peak_rss_mb`, checksums).
 * `<name>_qc.tsv` — 25-column per-`(record, coding_block)` quality control report.
 * `<name>_blocks.tsv` (or `<name>_blocks_<seg>.tsv`) — 16-column aligned syntenic block coordinate table.
 * `<name>_partitions.nex` (or `<name>_partitions_<seg>.nex`) — NEXUS `SETS` partition file covering `1..L` contiguously (ready for IQ-TREE / MrBayes / PartitionFinder).

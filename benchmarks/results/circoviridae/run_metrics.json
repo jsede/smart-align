@@ -1,5 +1,6 @@
 {
   "family": "circoviridae",
+  "smart_align_version": "0.2.0",
   "raw_gb": "/Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/circoviridae.gb",
   "primary_status": "PASS",
   "fallback_used": "NONE",
@@ -14,10 +15,10 @@
   "median_length_bp": 1767.0,
   "total_annotated_cds": 200,
   "mean_pairwise_nt_id_pct": 95.629,
-  "sa_wall_clock_s": 45.604,
-  "sa_peak_rss_mb": 80.828,
-  "mafft_wall_clock_s": 36.552,
-  "mafft_peak_rss_mb": 255.062,
+  "sa_wall_clock_s": 12.277,
+  "sa_peak_rss_mb": 70.969,
+  "mafft_wall_clock_s": 32.497,
+  "mafft_peak_rss_mb": 242.797,
   "mafft_exit_code": 0,
   "lossless_status": "PASS",
   "lossless_dropped_count": 0,
@@ -85,5 +86,28 @@
   "per_gene_hyphy_ok": true,
   "per_gene_msa_count": 3,
   "per_gene_mod3_pct": 100.0,
-  "per_gene_zero_internal_stops_pct": 100.0
+  "per_gene_zero_internal_stops_pct": 100.0,
+  "per_gene_excluded_count": 1,
+  "sa_timings_sec": {
+    "parse_io": 0.015413,
+    "preprocess": 0.16707,
+    "liftover": 8.618365,
+    "partition_and_collinearity": 0.143179,
+    "block_msa": 2.225117,
+    "frameshift_dp": 0.0,
+    "stitch": 0.00932,
+    "per_gene_msa": 0.896965,
+    "export_io": 0.032077,
+    "total": 12.115772
+  },
+  "sa_timings_sub_sec": {
+    "preprocess": {
+      "auto_orient": 0.04444,
+      "circular_rotate": 0.122582,
+      "assign_segments": 0.0
+    },
+    "liftover_thread_sec": 33.846341,
+    "block_msa_wall_sec": 2.225117,
+    "frameshift_dp_thread_sec": 0.0
+  }
 }

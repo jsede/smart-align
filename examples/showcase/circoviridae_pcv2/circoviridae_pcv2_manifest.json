@@ -1,6 +1,6 @@
 {
-  "smart_align_version": "0.1.0",
-  "timestamp_utc": "2026-12-05T03:38:51Z",
+  "smart_align_version": "0.2.0",
+  "timestamp_utc": "2026-12-05T18:25:43Z",
   "tool_versions": {
     "mafft": "v7.490 (2021/Oct/30)",
     "miniprot": "unavailable",
@@ -9,8 +9,8 @@
     "mash": "unavailable"
   },
   "cli_args": {
-    "input": "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gb",
-    "output_prefix": "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2",
+    "input": "circoviridae_pcv2.gb",
+    "output_prefix": "circoviridae_pcv2",
     "gff": null,
     "reference": null,
     "threads": 4,
@@ -24,18 +24,19 @@
     "refine_boundaries": false,
     "frameshift_backend": "builtin",
     "macse_path": "macse",
-    "qc_tsv": "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_qc.tsv",
-    "blocks_tsv": "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_blocks.tsv",
+    "qc_tsv": "circoviridae_pcv2_qc.tsv",
+    "blocks_tsv": "circoviridae_pcv2_blocks.tsv",
     "blocks_bed": null,
-    "partitions": "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_partitions.nex",
+    "partitions": "circoviridae_pcv2_partitions.nex",
     "per_gene_dir": null,
     "strip_stops": false,
+    "include_defective_per_gene": false,
     "accuracy": "default",
     "protein_aligner": "mafft",
     "famsa_path": null,
     "scale_mode": false,
     "core_size": 100,
-    "manifest": "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_manifest.json",
+    "manifest": "circoviridae_pcv2_manifest.json",
     "auto_orient": true,
     "circular": true,
     "segmented": false,
@@ -43,7 +44,8 @@
     "skip_failed_liftover": false,
     "per_seq_annotations": false,
     "ungapped_genbank": false,
-    "report": true
+    "report": true,
+    "profile": false
   },
   "reference_id": "LC946307",
   "block_mode": "reference",
@@ -243,17 +245,44 @@
   },
   "checksums": {
     "inputs": {
-      "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gb": "7d12eb500d85c4d6e532f62294c5c32b41fa005a2db6f947457cec3e44d2a6a8"
+      "circoviridae_pcv2.gb": "7d12eb500d85c4d6e532f62294c5c32b41fa005a2db6f947457cec3e44d2a6a8"
     },
     "outputs": {
-      "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.geneious": "ff79bbb8f3adcfa3f2ea5cf7ac14ab5a27d0f22371f6d8dd2b97c0657a2d0303",
-      "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.fasta": "88f12c491b41b2b1247a5b0ee5127716c5d8058b22c38d9f7c5b1c96afce3fd1",
-      "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gbk": "66ce074de0bedd08b208727be01122825561567959926dbc60dfbd4d5a5fdd6d",
-      "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gff3": "3261bf111dabe4e490d25127e88984be1585b0665217a791ab2876ea2a006892",
-      "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.ungapped.gff3": "0e95e9badebb630b04e82ed71d4ca3dcc60cba8e8e105eacdc4912c5796da982",
-      "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_qc.tsv": "dc7b8ad5aae5431c939d7442e1c5b143ae07930f9bab98f2d1a77e4ee424089c",
-      "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_blocks.tsv": "e8a96d4bcdd309344fca49d8c8a7cf51a25a518378077c46bd6bee171bead4b0",
-      "benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_partitions.nex": "87293f3c369f641d428a9b36ff2d96f641c806214cb3e38a07982f0312752847"
+      "circoviridae_pcv2.geneious": "d408c9bc98b21084d4f0d3c09928e7fdb9525ea937cb4404c010f3e1ade4becb",
+      "circoviridae_pcv2.fasta": "88f12c491b41b2b1247a5b0ee5127716c5d8058b22c38d9f7c5b1c96afce3fd1",
+      "circoviridae_pcv2.gbk": "d9e94d2e67064142fb809abe324515d14d4232735b114b5382e588f4ecdc9aa2",
+      "circoviridae_pcv2.gff3": "3261bf111dabe4e490d25127e88984be1585b0665217a791ab2876ea2a006892",
+      "circoviridae_pcv2.ungapped.gff3": "0e95e9badebb630b04e82ed71d4ca3dcc60cba8e8e105eacdc4912c5796da982",
+      "circoviridae_pcv2_qc.tsv": "dc7b8ad5aae5431c939d7442e1c5b143ae07930f9bab98f2d1a77e4ee424089c",
+      "circoviridae_pcv2_blocks.tsv": "e8a96d4bcdd309344fca49d8c8a7cf51a25a518378077c46bd6bee171bead4b0",
+      "circoviridae_pcv2_partitions.nex": "87293f3c369f641d428a9b36ff2d96f641c806214cb3e38a07982f0312752847"
     }
+  },
+  "timings_sec": {
+    "parse_io": 0.003967,
+    "preprocess": 0.032587,
+    "liftover": 1.814355,
+    "partition_and_collinearity": 0.030269,
+    "block_msa": 0.755148,
+    "frameshift_dp": 0.0,
+    "stitch": 0.002204,
+    "per_gene_msa": 0.0,
+    "export_io": 0.010327,
+    "total": 2.651548
+  },
+  "timings_sub_sec": {
+    "preprocess": {
+      "auto_orient": 0.008942,
+      "circular_rotate": 0.023633,
+      "assign_segments": 0.0
+    },
+    "liftover_thread_sec": 6.574039,
+    "block_msa_wall_sec": 0.755148,
+    "frameshift_dp_thread_sec": 0.0
+  },
+  "peak_rss_mb": {
+    "self_mb": 35.594,
+    "children_mb": 51.516,
+    "max_mb": 51.516
   }
 }

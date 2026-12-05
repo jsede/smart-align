@@ -1,7 +1,7 @@
 # Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/circoviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --circular --auto-orient --overlap-mode primary --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/manifest.json --report
-# Exit code: 0 | Timed out: False | Wall clock: 45.604s | Peak RSS: 80.828 MB
+# Exit code: 0 | Timed out: False | Wall clock: 12.277s | Peak RSS: 70.969 MB
 === STDOUT ===
-=== Smart-Align v0.1.0 ===
+=== Smart-Align v0.2.0 ===
 Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/circoviridae.gb
 Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae
 MAFFT binary:  /opt/homebrew/bin/mafft
@@ -17,7 +17,7 @@ Partitioned into 5 blocks (2 coding CDS blocks [0 overlap], 3 non-coding blocks)
 Lossless check passed: 100% of sequences match input nucleotide content.
 Final aligned length: 1796 bp
 
-Alignment completed successfully in 45.46s!
+Alignment completed successfully in 12.19s!
   • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
   • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae.fasta
   • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/circoviridae/sa_circoviridae.gff3  (gapped alignment coordinates)
@@ -38,3 +38,22 @@ CDS_Rep_50_995                         CDS          51..995        +1     945   
 INTERGENIC_995_1028                    NON_CODING   996..1028      -      39         97.0%  Nuc MSA
 CDS_Cap_1028_1745                      CDS          1029..1745     -1     729        92.5%  Codon MSA [StopCol]
 3UTR                                   NON_CODING   1746..1778     -      33         96.8%  Nuc MSA
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0154       0.1%
+preprocess                         0.1671       1.4%
+  auto_orient                      0.0444       0.4%
+  circular_rotate                  0.1226       1.0%
+  assign_segments                  0.0000       0.0%
+liftover                           8.6184      71.1%
+partition_and_collinearity         0.1432       1.2%
+block_msa                          2.2251      18.4%
+frameshift_dp                      0.0000       0.0%
+stitch                             0.0093       0.1%
+per_gene_msa                       0.8970       7.4%
+export_io                          0.0321       0.3%
+----------------------------------------------------
+total                             12.1158     100.0%
+Peak RSS (MB): self=54.81  children=70.97  max=70.97

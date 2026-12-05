@@ -1,6 +1,6 @@
-=== Smart-Align v0.1.0 ===
-Input:         benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gb
-Output prefix: benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2
+=== Smart-Align v0.2.0 ===
+Input:         circoviridae_pcv2.gb
+Output prefix: circoviridae_pcv2
 MAFFT binary:  /opt/homebrew/bin/mafft
 Algorithm:     auto
 Threads:       4
@@ -14,16 +14,16 @@ Partitioned into 5 blocks (2 coding CDS blocks [0 overlap], 3 non-coding blocks)
 Lossless check passed: 100% of sequences match input nucleotide content.
 Final aligned length: 1784 bp
 
-Alignment completed successfully in 9.10s!
-  • Geneious Archive:  benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
-  • Aligned FASTA:     benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.fasta
-  • Aligned GFF3:    benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gff3  (gapped alignment coordinates)
-  • Ungapped GFF3:   benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.ungapped.gff3  (ungapped sequence coordinates)
-  • Aligned GenBank:   benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2.gbk
-  • Per-Sequence QC:   benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_qc.tsv
-  • Blocks TSV:        benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_blocks.tsv
-  • NEXUS Partitions:  benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_partitions.nex
-  • Run Manifest:      benchmarks/workspace/showcase_runs/circoviridae_pcv2/circoviridae_pcv2_manifest.json
+Alignment completed successfully in 2.71s!
+  • Geneious Archive:  circoviridae_pcv2.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     circoviridae_pcv2.fasta
+  • Aligned GFF3:    circoviridae_pcv2.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   circoviridae_pcv2.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   circoviridae_pcv2.gbk
+  • Per-Sequence QC:   circoviridae_pcv2_qc.tsv
+  • Blocks TSV:        circoviridae_pcv2_blocks.tsv
+  • NEXUS Partitions:  circoviridae_pcv2_partitions.nex
+  • Run Manifest:      circoviridae_pcv2_manifest.json
 
 --- Syntenic Block QC Report ---
 Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
@@ -33,3 +33,22 @@ CDS_Rep_50_995                         CDS          51..995        +1     945   
 INTERGENIC_995_1028                    NON_CODING   996..1028      -      39         95.7%  Nuc MSA
 CDS_Cap_1028_1745                      CDS          1029..1745     -1     717        90.9%  Codon MSA [StopCol]
 3UTR                                   NON_CODING   1746..1778     -      33         96.6%  Nuc MSA
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0040       0.1%
+preprocess                         0.0326       1.2%
+  auto_orient                      0.0089       0.3%
+  circular_rotate                  0.0236       0.9%
+  assign_segments                  0.0000       0.0%
+liftover                           1.8144      68.4%
+partition_and_collinearity         0.0303       1.1%
+block_msa                          0.7551      28.5%
+frameshift_dp                      0.0000       0.0%
+stitch                             0.0022       0.1%
+per_gene_msa                       0.0000       0.0%
+export_io                          0.0103       0.4%
+----------------------------------------------------
+total                              2.6515     100.0%
+Peak RSS (MB): self=35.59  children=51.52  max=51.52

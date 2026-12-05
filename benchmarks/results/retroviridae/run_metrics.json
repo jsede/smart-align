@@ -1,5 +1,6 @@
 {
   "family": "retroviridae",
+  "smart_align_version": "0.2.0",
   "raw_gb": "/Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/retroviridae.gb",
   "primary_status": "PASS",
   "fallback_used": "NONE",
@@ -15,10 +16,10 @@
   "median_length_bp": 8997.5,
   "total_annotated_cds": 577,
   "mean_pairwise_nt_id_pct": 85.2263,
-  "sa_wall_clock_s": 499.548,
-  "sa_peak_rss_mb": 774.266,
-  "mafft_wall_clock_s": 21.499,
-  "mafft_peak_rss_mb": 1261.688,
+  "sa_wall_clock_s": 94.917,
+  "sa_peak_rss_mb": 195.734,
+  "mafft_wall_clock_s": 21.625,
+  "mafft_peak_rss_mb": 1247.312,
   "mafft_exit_code": 0,
   "lossless_status": "PASS",
   "lossless_dropped_count": 0,
@@ -35,13 +36,9 @@
   "validate_passed": false,
   "overall_codon_consistency_pct": 99.9789,
   "min_block_consistency_pct": 99.8534,
-  "rearranged_records": [
-    "NC_001802"
-  ],
+  "rearranged_records": [],
   "validate_errors": [
-    "Block 'CDS_gag protein_808_2106' codon consistency 99.85% < 100.00% (discordant={'NC_001802': 2}).",
-    "Block 'CDS_nef protein_8886_9531' coding width 836 (span 9846..10683, prefix=0, suffix=0, case4_ins=1) is not divisible by 3.",
-    "Non-collinear / genome rearrangement detected (NON_COLLINEAR) in record(s): NC_001802."
+    "Block 'CDS_gag protein_808_2106' codon consistency 99.85% < 100.00% (discordant={'NC_001802': 2})."
   ],
   "intact_input_cds_total": 513,
   "smart_align_cds_metrics": {
@@ -56,9 +53,9 @@
   "mafft_auto_cds_metrics": {
     "evaluated_records": 70,
     "intact_input_cds_total": 513,
-    "internal_cds_gap_runs_total": 7295,
-    "frame_breaking_gap_runs_count": 2823,
-    "frame_breaking_indels_pct": 38.6977,
+    "internal_cds_gap_runs_total": 7354,
+    "frame_breaking_gap_runs_count": 2882,
+    "frame_breaking_indels_pct": 39.1896,
     "disrupted_intact_cds_count": 512,
     "disrupted_intact_cds_pct": 99.8051
   },
@@ -67,9 +64,9 @@
   "sa_frame_breaking_indels_pct": 6.0475,
   "sa_disrupted_intact_cds_count": 321,
   "sa_disrupted_intact_cds_pct": 62.5731,
-  "mafft_internal_cds_gap_runs_total": 7295,
-  "mafft_frame_breaking_gap_runs_count": 2823,
-  "mafft_frame_breaking_indels_pct": 38.6977,
+  "mafft_internal_cds_gap_runs_total": 7354,
+  "mafft_frame_breaking_gap_runs_count": 2882,
+  "mafft_frame_breaking_indels_pct": 39.1896,
   "mafft_disrupted_intact_cds_count": 512,
   "mafft_disrupted_intact_cds_pct": 99.8051,
   "qc_intact": 1282,
@@ -83,14 +80,37 @@
   "qc_own_cds_split": 0,
   "qc_codon_snapped": 14,
   "qc_liftover": 201,
-  "qc_non_collinear_records": 1,
+  "qc_non_collinear_records": 0,
   "qc_auto_oriented_records": 0,
   "qc_rotated_records": 0,
   "biopython_gbk_ok": true,
   "gff3_integrity_ok": true,
   "nexus_coverage_ok": true,
-  "per_gene_hyphy_ok": false,
+  "per_gene_hyphy_ok": true,
   "per_gene_msa_count": 10,
-  "per_gene_mod3_pct": 0.0,
-  "per_gene_zero_internal_stops_pct": 50.0
+  "per_gene_mod3_pct": 100.0,
+  "per_gene_zero_internal_stops_pct": 100.0,
+  "per_gene_excluded_count": 56,
+  "sa_timings_sec": {
+    "parse_io": 0.046813,
+    "preprocess": 0.177104,
+    "liftover": 10.953759,
+    "partition_and_collinearity": 48.474357,
+    "block_msa": 15.471602,
+    "frameshift_dp": 2.496925,
+    "stitch": 0.04835,
+    "per_gene_msa": 16.849518,
+    "export_io": 0.192072,
+    "total": 94.739524
+  },
+  "sa_timings_sub_sec": {
+    "preprocess": {
+      "auto_orient": 0.177104,
+      "circular_rotate": 0.0,
+      "assign_segments": 0.0
+    },
+    "liftover_thread_sec": 43.417263,
+    "block_msa_wall_sec": 17.968526,
+    "frameshift_dp_thread_sec": 2.634257
+  }
 }

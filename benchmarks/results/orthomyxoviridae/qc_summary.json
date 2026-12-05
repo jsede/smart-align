@@ -10,8 +10,8 @@
     "NON_CODING": 0
   },
   "boundary_sources": {
-    "REFERENCE": 34,
-    "OWN_CDS": 804,
+    "REFERENCE": 18,
+    "OWN_CDS": 820,
     "OWN_CDS_SPLIT": 0,
     "MINIPROT": 0,
     "CODON_SNAPPED": 0,
@@ -20,8 +20,8 @@
     "NON_CODING": 0
   },
   "outlier_flags": {
-    "HIGH_LIFTOVER_DRIFT": 42,
-    "IDENTITY_OUTLIER": 26,
+    "HIGH_LIFTOVER_DRIFT": 74,
+    "IDENTITY_OUTLIER": 5,
     "LOW_COMPLETENESS": 14
   },
   "non_collinear_records_count": 0,

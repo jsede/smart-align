@@ -1,5 +1,6 @@
 {
   "family": "picornaviridae",
+  "smart_align_version": "0.2.0",
   "raw_gb": "/Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/picornaviridae.gb",
   "primary_status": "PASS",
   "fallback_used": "NONE",
@@ -10,11 +11,11 @@
   "n_segments": 1,
   "median_length_bp": 7372.5,
   "total_annotated_cds": 70,
-  "mean_pairwise_nt_id_pct": 78.7187,
-  "sa_wall_clock_s": 158.051,
-  "sa_peak_rss_mb": 754.922,
-  "mafft_wall_clock_s": 15.568,
-  "mafft_peak_rss_mb": 1055.031,
+  "mean_pairwise_nt_id_pct": 78.7222,
+  "sa_wall_clock_s": 38.342,
+  "sa_peak_rss_mb": 637.172,
+  "mafft_wall_clock_s": 15.257,
+  "mafft_peak_rss_mb": 1055.047,
   "mafft_exit_code": 0,
   "lossless_status": "PASS",
   "lossless_dropped_count": 0,
@@ -37,7 +38,7 @@
   "smart_align_cds_metrics": {
     "evaluated_records": 70,
     "intact_input_cds_total": 70,
-    "internal_cds_gap_runs_total": 356,
+    "internal_cds_gap_runs_total": 234,
     "frame_breaking_gap_runs_count": 0,
     "frame_breaking_indels_pct": 0.0,
     "disrupted_intact_cds_count": 0,
@@ -46,20 +47,20 @@
   "mafft_auto_cds_metrics": {
     "evaluated_records": 70,
     "intact_input_cds_total": 70,
-    "internal_cds_gap_runs_total": 304,
-    "frame_breaking_gap_runs_count": 132,
-    "frame_breaking_indels_pct": 43.4211,
+    "internal_cds_gap_runs_total": 303,
+    "frame_breaking_gap_runs_count": 128,
+    "frame_breaking_indels_pct": 42.2442,
     "disrupted_intact_cds_count": 70,
     "disrupted_intact_cds_pct": 100.0
   },
-  "sa_internal_cds_gap_runs_total": 356,
+  "sa_internal_cds_gap_runs_total": 234,
   "sa_frame_breaking_gap_runs_count": 0,
   "sa_frame_breaking_indels_pct": 0.0,
   "sa_disrupted_intact_cds_count": 0,
   "sa_disrupted_intact_cds_pct": 0.0,
-  "mafft_internal_cds_gap_runs_total": 304,
-  "mafft_frame_breaking_gap_runs_count": 132,
-  "mafft_frame_breaking_indels_pct": 43.4211,
+  "mafft_internal_cds_gap_runs_total": 303,
+  "mafft_frame_breaking_gap_runs_count": 128,
+  "mafft_frame_breaking_indels_pct": 42.2442,
   "mafft_disrupted_intact_cds_count": 70,
   "mafft_disrupted_intact_cds_pct": 100.0,
   "qc_intact": 70,
@@ -82,5 +83,28 @@
   "per_gene_hyphy_ok": true,
   "per_gene_msa_count": 1,
   "per_gene_mod3_pct": 100.0,
-  "per_gene_zero_internal_stops_pct": 100.0
+  "per_gene_zero_internal_stops_pct": 100.0,
+  "per_gene_excluded_count": 0,
+  "sa_timings_sec": {
+    "parse_io": 0.03225,
+    "preprocess": 0.154154,
+    "liftover": 16.765758,
+    "partition_and_collinearity": 1.68721,
+    "block_msa": 19.034303,
+    "frameshift_dp": 0.0,
+    "stitch": 0.02976,
+    "per_gene_msa": 0.201855,
+    "export_io": 0.137548,
+    "total": 38.057721
+  },
+  "sa_timings_sub_sec": {
+    "preprocess": {
+      "auto_orient": 0.154154,
+      "circular_rotate": 0.0,
+      "assign_segments": 0.0
+    },
+    "liftover_thread_sec": 66.309243,
+    "block_msa_wall_sec": 19.034303,
+    "frameshift_dp_thread_sec": 0.0
+  }
 }

@@ -1,6 +1,6 @@
-=== Smart-Align v0.1.0 ===
-Input:         benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gb
-Output prefix: benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv
+=== Smart-Align v0.2.0 ===
+Input:         hepadnaviridae_hbv.gb
+Output prefix: hepadnaviridae_hbv
 MAFFT binary:  /opt/homebrew/bin/mafft
 Algorithm:     auto
 Threads:       4
@@ -13,16 +13,16 @@ Partitioned into 9 blocks (9 coding CDS blocks [5 overlap], 0 non-coding blocks)
 Lossless check passed: 100% of sequences match input nucleotide content.
 Final aligned length: 3221 bp
 
-Alignment completed successfully in 18.02s!
-  • Geneious Archive:  benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
-  • Aligned FASTA:     benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.fasta
-  • Aligned GFF3:    benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gff3  (gapped alignment coordinates)
-  • Ungapped GFF3:   benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.ungapped.gff3  (ungapped sequence coordinates)
-  • Aligned GenBank:   benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv.gbk
-  • Per-Sequence QC:   benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_qc.tsv
-  • Blocks TSV:        benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_blocks.tsv
-  • NEXUS Partitions:  benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_partitions.nex
-  • Run Manifest:      benchmarks/workspace/showcase_runs/hepadnaviridae_hbv/hepadnaviridae_hbv_manifest.json
+Alignment completed successfully in 9.50s!
+  • Geneious Archive:  hepadnaviridae_hbv.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
+  • Aligned FASTA:     hepadnaviridae_hbv.fasta
+  • Aligned GFF3:    hepadnaviridae_hbv.gff3  (gapped alignment coordinates)
+  • Ungapped GFF3:   hepadnaviridae_hbv.ungapped.gff3  (ungapped sequence coordinates)
+  • Aligned GenBank:   hepadnaviridae_hbv.gbk
+  • Per-Sequence QC:   hepadnaviridae_hbv_qc.tsv
+  • Blocks TSV:        hepadnaviridae_hbv_blocks.tsv
+  • NEXUS Partitions:  hepadnaviridae_hbv_partitions.nex
+  • Run Manifest:      hepadnaviridae_hbv_manifest.json
 
 --- Syntenic Block QC Report ---
 Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
@@ -36,3 +36,22 @@ CDS_preC/C_1838_2306                   CDS          1839..2306     +2     468   
 OVERLAP_P_preC/C_C_2306_2458           CDS_OVERLAP  2307..2458     +1     152        95.7%  Overlap Codon MSA (P)
 CDS_P_part1_2458_2853                  CDS          2459..2853     +3     395        85.3%  Codon MSA
 OVERLAP_P_S_2853_3221                  CDS_OVERLAP  2854..3221     +2     368        84.0%  Overlap Codon MSA (P)
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0084       0.1%
+preprocess                         3.7366      39.7%
+  auto_orient                      0.0166       0.2%
+  circular_rotate                  3.7199      39.5%
+  assign_segments                  0.0000       0.0%
+liftover                           2.0948      22.2%
+partition_and_collinearity         2.4414      25.9%
+block_msa                          1.1103      11.8%
+frameshift_dp                      0.0000       0.0%
+stitch                             0.0046       0.0%
+per_gene_msa                       0.0000       0.0%
+export_io                          0.0234       0.2%
+----------------------------------------------------
+total                              9.4229     100.0%
+Peak RSS (MB): self=90.67  children=150.11  max=150.11

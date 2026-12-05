@@ -2,7 +2,7 @@
 """
 Virosphere Benchmark Runner for Smart-Align vs. MAFFT --auto.
 
-Executes Smart-Align (v0.1.0) and orientation/rotation-matched MAFFT --auto
+Executes Smart-Align (v0.2.0) and orientation/rotation-matched MAFFT --auto
 baselines across curated multi-genome viral GenBank panels (or single-file
 smoke mode), wrapped with macOS `/usr/bin/time -l` for process-tree peak RSS
 tracking, diagnostic failure ablations, `smart-align validate --json`, internal
@@ -1677,6 +1677,8 @@ def run_single_panel(
 ) -> Dict[str, Any]:
     run_dir = runs_root / family
     res_dir = results_root / family
+    if run_dir.exists():
+        shutil.rmtree(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     res_dir.mkdir(parents=True, exist_ok=True)
     out_prefix = run_dir / f"sa_{family}"
@@ -1953,6 +1955,7 @@ def run_single_panel(
 
     run_metrics: Dict[str, Any] = {
         "family": family,
+        "smart_align_version": manifest_data.get("smart_align_version") if manifest_data else None,
         "raw_gb": str(raw_gb),
         "primary_status": primary_status,
         "fallback_used": fallback_used or "NONE",
@@ -2010,6 +2013,9 @@ def run_single_panel(
         "per_gene_msa_count": downstream["per_gene_msa_count"],
         "per_gene_mod3_pct": downstream["per_gene_mod3_pct"],
         "per_gene_zero_internal_stops_pct": downstream["per_gene_zero_internal_stops_pct"],
+        "per_gene_excluded_count": len((manifest_data or {}).get("per_gene_excluded") or []),
+        "sa_timings_sec": manifest_data.get("timings_sec") if manifest_data else None,
+        "sa_timings_sub_sec": manifest_data.get("timings_sub_sec") if manifest_data else None,
     }
     (res_dir / "run_metrics.json").write_text(
         json.dumps(run_metrics, indent=2) + "\n", encoding="utf-8"

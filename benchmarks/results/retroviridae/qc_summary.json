@@ -26,13 +26,10 @@
     "HIGH_N_CONTENT": 2,
     "IDENTITY_OUTLIER": 11,
     "LOW_COMPLETENESS": 76,
-    "NON_COLLINEAR": 1,
     "PREMATURE_STOP": 10
   },
-  "non_collinear_records_count": 1,
-  "non_collinear_records": [
-    "NC_001802"
-  ],
+  "non_collinear_records_count": 0,
+  "non_collinear_records": [],
   "auto_oriented_records_count": 0,
   "auto_oriented_records": [],
   "rotated_records_count": 0,

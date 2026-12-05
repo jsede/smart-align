@@ -1,7 +1,7 @@
 # Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/picornaviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/sa_picornaviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/manifest.json --report
-# Exit code: 0 | Timed out: False | Wall clock: 158.051s | Peak RSS: 754.922 MB
+# Exit code: 0 | Timed out: False | Wall clock: 38.342s | Peak RSS: 637.172 MB
 === STDOUT ===
-=== Smart-Align v0.1.0 ===
+=== Smart-Align v0.2.0 ===
 Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/picornaviridae.gb
 Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/sa_picornaviridae
 MAFFT binary:  /opt/homebrew/bin/mafft
@@ -13,9 +13,9 @@ Loaded 70 viral genome records.
 Selected reference genome: PZ583208 (7503 bp, 1 CDS features)
 Partitioned into 3 blocks (1 coding CDS blocks [0 overlap], 2 non-coding blocks).
 Lossless check passed: 100% of sequences match input nucleotide content.
-Final aligned length: 7618 bp
+Final aligned length: 7612 bp
 
-Alignment completed successfully in 157.85s!
+Alignment completed successfully in 38.19s!
   • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/sa_picornaviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
   • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/sa_picornaviridae.fasta
   • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/picornaviridae/sa_picornaviridae.gff3  (gapped alignment coordinates)
@@ -32,5 +32,24 @@ Alignment completed successfully in 157.85s!
 Block Name                             Type         Ref Span       Frame  Aln Len  NT Id%   Notes
 -------------------------------------------------------------------------------------------------------------
 5UTR                                   NON_CODING   1..868         -      882        86.1%  Nuc MSA
-CDS_POLY_868_7450                      CDS          869..7450      +1     6639       77.9%  Codon MSA [StopCol]
+CDS_POLY_868_7450                      CDS          869..7450      +1     6633       77.9%  Codon MSA [StopCol]
 3UTR                                   NON_CODING   7451..7503     -      97         83.9%  Nuc MSA
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0323       0.1%
+preprocess                         0.1542       0.4%
+  auto_orient                      0.1542       0.4%
+  circular_rotate                  0.0000       0.0%
+  assign_segments                  0.0000       0.0%
+liftover                          16.7658      44.1%
+partition_and_collinearity         1.6872       4.4%
+block_msa                         19.0343      50.0%
+frameshift_dp                      0.0000       0.0%
+stitch                             0.0298       0.1%
+per_gene_msa                       0.2019       0.5%
+export_io                          0.1375       0.4%
+----------------------------------------------------
+total                             38.0577     100.0%
+Peak RSS (MB): self=116.78  children=637.17  max=637.17

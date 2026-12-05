@@ -32,10 +32,10 @@ Smart-Align **orchestrates** MAFFT (and optionally `miniprot`, `FAMSA`, `MACSE`,
    - When `--auto-orient` (reverse-complement) or `--circular` (origin rotation) is active, dual verification confirms that applying the inverse transform logged in `--manifest` reproduces every raw input nucleotide sequence bit-for-bit.
 2. **100% Codon-Column Integrity**
    - Inside every intact `CDS` block and prioritized `CDS_OVERLAP` block, codon positions 1, 2, and 3 align column-for-column (`smart-align validate` verifies this independently).
-   - Supports cumulative reading-phase tracking across spliced/joined `CDS` features and `-1` / `+1` programmed ribosomal frameshift (PRF) slippage junctions (e.g., *Arteriviridae* / *Coronaviridae* `ORF1ab`) on both `+` and `-` strands.
+   - Supports cumulative reading-phase tracking across spliced/joined `CDS` features, `-1` / `+1` programmed ribosomal frameshift (PRF) slippage junctions (e.g., *Arteriviridae* / *Coronaviridae* `ORF1ab`) on both `+` and `-` strands, joint split-codon seam coupling across continuous `CDS | CDS_OVERLAP` boundaries, and co-transcriptional RNA-editing `FeatureSpan` synthesis for *Paramyxoviridae* `P/V/W` (`/exception`, `/note`, `/transl_except`).
    - Supports **27 NCBI genetic code tables** (`1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33`; default `1`).
 3. **3-Tier Boundary Anchoring Hierarchy & Pass-2 Refinement**
-   - **Tier 1 (Own Orthologous CDS):** Anchors each genome's block boundaries directly to its own annotated CDS matched by coordinate overlap with the lifted reference CDS (invariant to naming differences such as `S` vs. `spike glycoprotein CDS`).
+   - **Tier 1 (Own Orthologous CDS):** Anchors each genome's block boundaries directly to its own annotated CDS matched by coordinate overlap with the lifted reference CDS (invariant to naming differences such as `S` vs. `spike glycoprotein CDS`, with coordinate-gated edit-distance-1 typo tolerance such as `OFR3 → ORF3` and PRF-aware `ORF1a`/`ORF1ab` splitting).
    - **Tier 2 (Optional Protein-Level Transfer via `miniprot`):** Uses `miniprot` when available (or explicitly requested via `--boundary-engine miniprot`) to transfer CDS boundaries across divergent cohorts.
    - **Tier 3 (Codon-Snapped Nucleotide Liftover):** Snaps lifted nucleotide coordinates to the nearest in-frame start/stop codons within a bounded search window. Failed liftover fails loudly unless `--skip-failed-liftover` is specified.
    - **Pass-2 Refinement (`--refine-boundaries`):** Re-derives 3' block boundaries from the aligned stop-codon column of the initial codon MSA and re-aligns shifted blocks.
@@ -50,9 +50,9 @@ Smart-Align **orchestrates** MAFFT (and optionally `miniprot`, `FAMSA`, `MACSE`,
    - Writes a 25-column per-`(record, block)` QC TSV (`--qc-tsv`) with completeness, internal stops, frameshift counts, `% N`, liftover identity, boundary deltas, outlier flags, and transform metadata.
 6. **Virosphere Generalization (`strand == -1`, `--auto-orient`, `--circular`, `--segmented`)**
    - **Minus-Strand CDS:** Extracts, reverse-complements, applies minus-strand cumulative phase/start/stop logic, codon-aligns, and reverse-complements back before stitching.
-   - **`--auto-orient`:** Detects and reverse-complements oppositely oriented contigs/assemblies against the reference, transforms accompanying annotations consistently, and logs flipped IDs in `--qc-tsv` and `--manifest`.
+   - **`--auto-orient`:** Uses fast canonical 13-mer strand voting (with MAFFT verification for ambiguous records) to detect and reverse-complement oppositely oriented contigs/assemblies against the reference, transforms accompanying annotations consistently, and logs flipped IDs in `--qc-tsv` and `--manifest`.
    - **`--circular`:** Rotates circular genomes and shifts feature coordinates modulo genome length (preserving origin-wrapped `join(...)` features) to align with the reference origin.
-   - **`--segmented`:** Clusters multi-segment FASTA/GenBank inputs to reference segments by k-mer/MAFFT similarity and runs the full pipeline per segment.
+   - **`--segmented`:** Clusters multi-segment FASTA/GenBank inputs to reference segments using 13-mer nucleotide containment, singleton verification, and Pass-3 cluster-to-cluster merging (translated 6-frame AA 5-mer containment, MAFFT verification, and `/segment` qualifier tie-breakers), then runs the full pipeline per segment.
 7. **Union Block Architecture (`--block-mode {reference,union}`)**
    - `reference` (default) partitions strictly along the selected reference's synteny.
    - `union` discovers orthologous CDS clusters across *all* annotated input genomes, cleanly capturing lineage-specific accessory ORFs (e.g., coronavirus `ORFx`) even when absent from the chosen reference genome.
@@ -61,10 +61,11 @@ Smart-Align **orchestrates** MAFFT (and optionally `miniprot`, `FAMSA`, `MACSE`,
 9. **Large-Cohort Scaling & Presets (`--scale-mode`, `--accuracy`, `--protein-aligner`)**
    - `--accuracy {fast,default,high}` maps to MAFFT `FFT-NS-2` (`--retree 2`), `--auto`, and `L-INS-i` (`--localpair --maxiterate 1000`), with optional `--protein-aligner {mafft,famsa}`.
    - `--scale-mode` (with `--core-size`, default `100`) selects a diverse core via `mash` (if installed) or fast canonical k-mer farthest-first clustering, builds a high-accuracy core MSA, and places remaining sequences via `mafft --add --keeplength --mapout` while reconstructing insertions losslessly.
-   - Largest-first parallel block scheduling with proportional `mafft --thread k` allocation and $O(N \cdot L)$ exact pairwise identity reporting in `--report`.
-10. **Built-In Validator & Provenance (`smart-align validate`, `--manifest`)**
+   - Largest-first parallel block scheduling under a strict global `-t/--threads` budget across block workers and `mafft --thread k`, with proportional thread allocation, size-aware `FFT-NS-i` dispatch for large `--accuracy default` blocks, and $O(N \cdot L)$ exact pairwise identity reporting in `--report`.
+10. **Built-In Validator, Profiling & Provenance (`smart-align validate`, `--profile`, `--manifest`)**
     - `smart-align validate` verifies uniform alignment length, lossless reconstruction, and per-block / overall codon-column phase consistency against configurable `--min-codon-consistency` thresholds.
-    - `--manifest` writes a JSON provenance record capturing Smart-Align and external tool versions, CLI arguments, reference IDs, block tables, orientation/rotation transforms, QC summaries, and SHA-256 input/output checksums.
+    - `--profile` (and `--report`) prints a per-stage wall-clock timing and OS peak RSS table (`parse_io`, `preprocess`, `liftover`, `partition_and_collinearity`, `block_msa`, `frameshift_dp`, `stitch`, `per_gene_msa`, `export_io`).
+    - `--manifest` writes a JSON provenance record capturing Smart-Align and external tool versions, CLI arguments, reference IDs, block tables, orientation/rotation transforms, QC summaries, per-stage `timings_sec` / `timings_sub_sec` / `peak_rss_mb`, `per_gene_excluded` quarantine logs, and SHA-256 input/output checksums.
 
 ---
 
@@ -144,7 +145,7 @@ smart-align examples/public/Nobeco.fasta \
 Running example #1 above produces the following terminal output:
 
 ```text
-=== Smart-Align v0.1.0 ===
+=== Smart-Align v0.2.0 ===
 Input:         examples/public/WPDV.gb
 Output prefix: wpdv_aligned
 MAFFT binary:  /opt/homebrew/bin/mafft
@@ -158,7 +159,7 @@ Partitioned into 15 blocks (7 coding CDS blocks [0 overlap], 8 non-coding blocks
 Lossless check passed: 100% of sequences match input nucleotide content.
 Final aligned length: 13583 bp
 
-Alignment completed successfully in 24.76s!
+Alignment completed successfully in 6.72s!
   • Geneious Archive:  wpdv_aligned.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
   • Aligned FASTA:     wpdv_aligned.fasta
   • Aligned GFF3:    wpdv_aligned.gff3  (gapped alignment coordinates)
@@ -185,6 +186,25 @@ CDS_M_12549_12858                      CDS          12550..12858   +2     309   
 OVERLAP_M_N_12858_13028                NON_CODING   12859..13028   -      170        84.5%  Nuc MSA
 CDS_N_13028_13239                      CDS          13029..13239   +3     217        81.4%  Codon MSA [StopCol]
 3UTR                                   NON_CODING   13240..13339   -      115        93.1%  Nuc MSA
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0109       0.2%
+preprocess                         0.0000       0.0%
+  auto_orient                      0.0000       0.0%
+  circular_rotate                  0.0000       0.0%
+  assign_segments                  0.0000       0.0%
+liftover                           3.9478      59.4%
+partition_and_collinearity         0.4381       6.6%
+block_msa                          2.1884      32.9%
+frameshift_dp                      0.0000       0.0%
+stitch                             0.0093       0.1%
+per_gene_msa                       0.0000       0.0%
+export_io                          0.0443       0.7%
+----------------------------------------------------
+total                              6.6476     100.0%
+Peak RSS (MB): self=61.42  children=843.30  max=843.30
 ```
 
 Validation output:
@@ -235,6 +255,32 @@ smart-align circovirus_cohort.gb -o circo_aligned --circular --auto-orient -t 8
 
 ---
 
+## Virosphere Benchmark & Example Results (`v0.2.0`)
+
+`Smart-Align v0.2.0` was re-benchmarked end-to-end against orientation- and rotation-matched `MAFFT v7.490 (--auto)` across **10 frozen NCBI GenBank viral panels** (**1,049 records**, **18 unified segment clusters**, **5,112 annotated CDS features**, **5,008 intact input CDSs**):
+
+* **Validation & HyPhy/PAML Readiness:** `smart-align validate` passes on **`9/10` panels** (`coronaviridae` `100.00%`, `hepadnaviridae` `100.00%`, `adenoviridae` `100.00%`, up from `6/10` in `v0.1.0`; `retroviridae` `99.98%` with `0` `NON_COLLINEAR` and `CDS_nef` fixed, leaving only `NC_001802`'s 2-column `CDS_gag` gag-pol PRF convention offset). Default `--per-gene-dir --strip-stops` passes HyPhy/PAML checks (**100.0% mod-3, 100.0% zero internal stops**) across **`10/10` panels (`116` MSAs)**, up from `5/10` in `v0.1.0`.
+* **Segment Merging, Collinearity & Lossless Reconstruction:** Pass-3 segment merging unifies `orthomyxoviridae` (**`18 → 8` segments**) and `arenaviridae` (**`11 → 2` segments**) with **0 false merges**; false `NON_COLLINEAR` warnings drop **`10 → 0`** (`10/10` clean); lossless round-trip remains **`10/10` PASS**.
+* **Frame-Breaking Indels & Speed/Memory:** Pooled frame-breaking internal CDS gap runs drop **`960 (5.36%) → 754 (4.24%)`** (`hepadnaviridae` `90 → 0`, `coronaviridae` `271 → 68`), compared with `6,004 (35.41%)` in Naive MAFFT (**8.35×** reduction). Total wall-clock runtime improves **4.24×** (**`2,901.64s → 684.27s`**) and max peak RSS drops **76.2%** (**`3,786.55 MB → 902.02 MB`**).
+
+| Family (Scope) | `N` (Segs) | Time (`v0.1 → v0.2`) | Peak RSS (`v0.1 → v0.2`) | `validate` Cons. (%) | SA FB Indels (%) [Disr. CDS] | MAFFT FB Indels (%) [Disr. CDS] | HyPhy `per_gene` |
+|---|---:|---:|---:|---:|---:|---:|:---:|
+| `coronaviridae` (PEDV) | 70 (1) | 579.02s → **69.18s** | 3,786.5 → **802.5 MB** | **PASS 100.00%** | 6.37% [68/428] | 1.54% [3/428] | **PASS** (8 MSAs) |
+| `flaviviridae` (DENV-1–4) | 90 (1) | 271.17s → **74.43s** | 1,258.8 → **902.0 MB** | **PASS 100.00%** | **0.00% [0/88]** | 55.15% [88/88] | **PASS** (1 MSA) |
+| `picornaviridae` (Enterovirus A) | 70 (1) | 158.05s → **38.34s** | 754.9 → **637.2 MB** | **PASS 100.00%** | **0.00% [0/70]** | 42.24% [70/70] | **PASS** (1 MSA) |
+| `paramyxoviridae` (Measles) | 70 (1) | 110.02s → **41.44s** | 305.9 → **207.6 MB** | **PASS 100.00%** | **0.00% [0/560]** | 0.00% [0/560] | **PASS** (8 MSAs) |
+| `orthomyxoviridae` (Influenza A) | 372 (8) | 437.01s → **109.50s** | 159.9 → **126.7 MB** | **PASS 100.00%** | **0.00% [0/531]** | 30.04% [95/531] | **PASS** (12 MSAs) |
+| `arenaviridae` (Lassa virus) | 72 (2) | 397.30s → **70.86s** | 881.5 → **623.1 MB** | **PASS 100.00%** | **0.00% [0/139]** | 44.62% [33/139] | **PASS** (4 MSAs) |
+| `circoviridae` (PCV2) | 90 (1) | 45.60s → **12.28s** | 80.8 → **71.0 MB** | **PASS 100.00%** | **0.00% [0/199]** | 67.42% [90/199] | **PASS** (3 MSAs) |
+| `hepadnaviridae` (HBV) | 90 (1) | 123.57s → **55.53s** | 191.0 → **168.2 MB** | **PASS 100.00%** | **0.00% [0/495]** | 25.32% [177/495] | **PASS** (9 MSAs) |
+| `retroviridae` (HIV-1 Group M) | 70 (1) | 499.55s → **94.92s** | 774.3 → **195.7 MB** | FAIL 99.98% | 6.05% [321/513] | 39.19% [512/513] | **PASS** (10 MSAs) |
+| `adenoviridae` (HAdV-C) | 55 (1) | 280.34s → **117.80s** | 365.2 → **396.4 MB** | **PASS 100.00%** | 3.92% [233/1,985] | 30.78% [979/1,985] | **PASS** (60 MSAs) |
+| **Total (10 Panels)** | **1,049 (18)** | **2,901.64s → 684.27s (4.24×)** | **3,786.5 → 902.0 MB (-76.2%)** | **9/10 PASS** | **4.24% [622/5,008]** | **35.41% [2,047/5,008]** | **10/10 PASS (116 MSAs)** |
+
+See [`benchmarks/virosphere_benchmark_report.md`](benchmarks/virosphere_benchmark_report.md) (plus [`benchmarks/README_SNIPPET.md`](benchmarks/README_SNIPPET.md) and [`examples/showcase/`](examples/showcase/README.md)) for the full `v0.1.0 → v0.2.0` scorecard, stage-level profiling deltas, and publication figures.
+
+---
+
 ## Downstream Phylogenetics & Tooling Workflows
 
 ### 1. IQ-TREE / RAxML Partitioned Phylogenetics (`--partitions`, `--blocks-bed`, `--blocks-tsv`)
@@ -255,12 +301,19 @@ Then pass the alignment and partition file to an external phylogenetic tool such
 iqtree2 -s wpdv_aligned.fasta -p wpdv_partitions.nex -m MFP+MERGE -B 1000 -T AUTO
 ```
 
-### 2. HyPhy / PAML Selection & dN/dS Analysis (`--per-gene-dir`, `--strip-stops`)
-Generate a full-length, in-frame codon nucleotide MSA (`<gene>.fasta`) and matching amino acid MSA (`<gene>.aa.fasta`) for every CDS gene cluster—spanning any internal `CDS_OVERLAP` boundaries and re-aligned in that gene's own reading frame. Add `--strip-stops` to remove terminal stop codons and trailing all-gap codon columns for HyPhy/codeml compatibility:
+### 2. HyPhy / PAML Selection & dN/dS Analysis (`--per-gene-dir`, `--strip-stops`, `--include-defective-per-gene`)
+Generate a full-length, in-frame codon nucleotide MSA (`<gene>.fasta`) and matching amino acid MSA (`<gene>.aa.fasta`) for every CDS gene cluster—spanning any internal `CDS_OVERLAP` boundaries, clustering synonymous GenBank annotations by aligned genomic locus, and slicing single-block genes directly without redundant re-alignment. Add `--strip-stops` to remove terminal stop codons and trailing all-gap codon columns for HyPhy/codeml compatibility.
+
+By default (`v0.2.0`), `--per-gene-dir` produces **strictly HyPhy/PAML-clean** MSAs (`100%` mod-3, `0` split-codon gaps, `0` internal `*` stops) by quarantining records flagged `FRAMESHIFT_REPAIRED`, `DEGRADED`, or `PREMATURE_STOP` (while retaining pure all-gap `---` rows for `ABSENT` records) and logging excluded records to `manifest.json["per_gene_excluded"]` and `<per_gene_dir>/per_gene_excluded.tsv`. Pass `--include-defective-per-gene` to opt defective records back into `<gene>.fasta` / `<gene>.aa.fasta`:
 
 ```bash
+# Default HyPhy/PAML-clean per-gene MSAs (quarantines defective records & logs exclusions)
 smart-align examples/public/WPDV.gb -o wpdv_aligned -t 8 \
-  --per-gene-dir wpdv_per_gene --strip-stops
+  --per-gene-dir wpdv_per_gene --strip-stops --manifest wpdv_manifest.json
+
+# Opt defective/repaired records back into per-gene MSAs
+smart-align examples/public/WPDV.gb -o wpdv_aligned_all -t 8 \
+  --per-gene-dir wpdv_per_gene_all --strip-stops --include-defective-per-gene
 ```
 
 Then run HyPhy (must be installed separately) with your gene tree (`gene_tree.nwk` is user-supplied):
@@ -277,17 +330,18 @@ Drag-and-drop **`<prefix>.geneious`** into Geneious Prime (or **File -> Import -
 - Per-sequence Smart-Align block annotations are omitted by default to avoid $N \times \text{blocks}$ clutter; pass **`--per-seq-annotations`** to include them when needed.
 - Standard `.gbk` (or `--ungapped-genbank`) and `.gff3` / `.ungapped.gff3` tracks are written alongside `.geneious` for interoperability.
 
-### 4. Validation & Reproducibility Auditing (`smart-align validate`, `--qc-tsv`, `--manifest`)
-Run `smart-align validate` in CI or downstream pipelines to enforce lossless reconstruction and codon-column phase consistency:
+### 4. Validation, Profiling & Reproducibility Auditing (`smart-align validate`, `--profile`, `--qc-tsv`, `--manifest`)
+Run `smart-align validate` in CI or downstream pipelines to enforce lossless reconstruction and codon-column phase consistency, and pass `--profile` to print per-stage wall-clock timing and peak RSS memory breakdowns (also persisted in `--manifest` under `timings_sec`, `timings_sub_sec`, and `peak_rss_mb`):
 
 ```bash
-# Produce alignment + metadata (auto-selected reference)
+# Produce alignment + metadata + stage timing/memory profile (auto-selected reference)
 smart-align examples/public/Nobeco.fasta \
   --gff examples/public/Nobeco.gff \
   -o nobeco_aligned -t 8 \
   --qc-tsv nobeco_qc.tsv \
   --blocks-tsv nobeco_blocks.tsv \
-  --manifest nobeco_manifest.json
+  --manifest nobeco_manifest.json \
+  --profile
 
 # Validate with strict 100% codon-column consistency (exits non-zero on failure)
 smart-align validate nobeco_aligned.fasta \
@@ -326,7 +380,7 @@ Smart-Align requires only `mafft` (`>= 7.490` recommended/tested). Optional bioi
    - Inter-core unannotated `union` accessory insertions/inversions are detected when carrier genomes retain flanking core gene annotations. If a carrier has **zero annotations** or carries an unannotated accessory at a **genome edge lacking a trailing core anchor**, adjacent CDS boundaries may absorb or truncate it (flagged `DEGRADED` / `PREMATURE_STOP` and caught by `smart-align validate`).
 3. **Genetic Codes, Paramyxovirus RNA Editing & Stop-Codon Readthrough:**
    - Supports **27 NCBI genetic code tables** (`1–6, 9–16, 21–33`; unsupported IDs raise `ValueError`). All records in a single run share one `-g` table.
-   - **Paramyxovirus-style unsplit co-transcriptional RNA editing:** Unsplit non-mod-3 genomic CDS features do not have pseudo-templated `G` nucleotides computationally inserted; `--per-gene-dir` cleanly trims trailing non-mod-3 remainders for HyPhy/PAML codon compatibility, while whole-genome raw `smart-align validate` flags the unsplit frameshift unless `--qc-tsv` and `--manifest` are supplied.
+   - **Paramyxovirus-style co-transcriptional RNA editing:** During `parse_genbank()`, unjoined non-mod-3 CDS features carrying RNA-editing qualifiers (`/exception="RNA editing"`, `/note`, or `/transl_except`) alongside a canonical `A{4,6}G{2,5}` slippery motif are automatically synthesized into `+1`/`+2` overlapping two-segment `FeatureSpan`s verified against `/translation` (0 internal stops). Unannotated non-mod-3 features lacking RNA-editing metadata are classified via the 4-case engine and quarantined from default HyPhy/PAML `--per-gene-dir` outputs unless `--include-defective-per-gene` is passed.
    - **Selenocysteine / stop-codon readthrough:** Internal in-frame stop codons (e.g., `UGA` readthrough) are classified as `PREMATURE_STOP` and masked as `X` during protein MSA while preserving exact original nucleotides.
 4. **Validating Repaired / Degraded Cohorts (`smart-align validate`):**
    - Always pass `--qc-tsv` and `--manifest` (plus `--blocks-tsv` when generated) to `smart-align validate` when validating cohorts containing ONT homopolymer frameshift repairs (`FRAMESHIFT_REPAIRED`), non-mod-3 `N`-runs, `DEGRADED` / `ABSENT` genes, or unsplit RNA-editing features so the validator accounts for documented QC records.
@@ -353,13 +407,14 @@ usage: smart-align [-h] -o OUTPUT_PREFIX [--gff GFF] [-r REFERENCE]
                    [--macse-path MACSE_PATH] [--qc-tsv QC_TSV]
                    [--blocks-tsv BLOCKS_TSV] [--blocks-bed BLOCKS_BED]
                    [--partitions PARTITIONS] [--per-gene-dir PER_GENE_DIR]
-                   [--strip-stops] [--accuracy {fast,default,high}]
+                   [--strip-stops] [--include-defective-per-gene]
+                   [--accuracy {fast,default,high}]
                    [--protein-aligner {mafft,famsa}] [--famsa-path FAMSA_PATH]
                    [--scale-mode] [--core-size CORE_SIZE]
                    [--manifest MANIFEST] [--auto-orient] [--circular]
                    [--segmented] [--block-mode {reference,union}]
                    [--skip-failed-liftover] [--per-seq-annotations]
-                   [--ungapped-genbank] [--report] [-v]
+                   [--ungapped-genbank] [--report] [--profile] [-v]
                    input
 ```
 
@@ -385,8 +440,9 @@ usage: smart-align [-h] -o OUTPUT_PREFIX [--gff GFF] [-r REFERENCE]
 | `--blocks-tsv` | path | `None` | Optional output path for aligned block coordinates TSV (16 columns). |
 | `--blocks-bed` | path | `None` | Optional output path for 0-based reference block BED (BED6+3). |
 | `--partitions` | path | `None` | Optional output path for IQ-TREE/RAxML NEXUS `SETS` partition file. |
-| `--per-gene-dir` | dir path | `None` | Optional output directory for per-gene codon NT (`<gene>.fasta`) and AA (`<gene>.aa.fasta`) MSAs. |
+| `--per-gene-dir` | dir path | `None` | Optional output directory for HyPhy/PAML-clean per-gene codon NT (`<gene>.fasta`), AA (`<gene>.aa.fasta`), and `per_gene_excluded.tsv`. |
 | `--strip-stops` | flag | `False` | Strip terminal stop codons from `--per-gene-dir` alignments (HyPhy/PAML ready). |
+| `--include-defective-per-gene` | flag | `False` | Include `FRAMESHIFT_REPAIRED`, `DEGRADED`, and `PREMATURE_STOP` records in `--per-gene-dir` alignments (by default quarantined). |
 | `--accuracy` | `{fast,default,high}` | `default` | Alignment speed/accuracy preset: `fast` (`FFT-NS-2`), `default` (`--auto`), `high` (`L-INS-i`). |
 | `--protein-aligner` | `{mafft,famsa}` | `mafft` | Protein alignment backend for CDS codon blocks. |
 | `--famsa-path` | path | `None` (`famsa`) | Explicit path to `famsa` binary. |
@@ -400,8 +456,9 @@ usage: smart-align [-h] -o OUTPUT_PREFIX [--gff GFF] [-r REFERENCE]
 | `--skip-failed-liftover` | flag | `False` | Warn and exclude records whose pairwise MAFFT liftover fails instead of aborting. |
 | `--per-seq-annotations` | flag | `False` | Include per-sequence Smart-Align block annotations inside `.geneious` output. |
 | `--ungapped-genbank` | flag | `False` | Write ungapped sequences and coordinates in `.gbk` output. |
-| `--report` | flag | `False` | Print detailed block alignment QC report. |
-| `-v`, `--version` | flag | — | Show program's version number (`smart-align 0.1.0`) and exit. |
+| `--report` | flag | `False` | Print detailed block alignment QC report (and stage timing / peak RSS summary). |
+| `--profile` | flag | `False` | Print per-stage wall-clock timing and peak RSS profile. |
+| `-v`, `--version` | flag | — | Show program's version number (`smart-align 0.2.0`) and exit. |
 
 ### `smart-align validate` (Validation Subcommand)
 

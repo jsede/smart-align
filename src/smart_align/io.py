@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 import warnings
 import zipfile
@@ -2165,7 +2166,11 @@ def _detect_optional_tool_version(bin_name: str, version_args: Sequence[str] = (
     return "installed"
 
 
-def _get_smart_align_version(default: str = "0.1.0") -> str:
+def _get_smart_align_version(default: str = "0.2.0") -> str:
+    pkg = sys.modules.get("smart_align")
+    pkg_ver = getattr(pkg, "__version__", None) if pkg is not None else None
+    if isinstance(pkg_ver, str) and pkg_ver.strip():
+        return pkg_ver.strip()
     try:
         return importlib.metadata.version("smart-align")
     except Exception:

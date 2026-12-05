@@ -1,9 +1,0 @@
-#NEXUS
-begin sets;
-    charset 5UTR = 1-45;
-    charset CDS_NP_40_1537_pos1 = 46-1542\3;
-    charset CDS_NP_40_1537_pos2 = 47-1542\3;
-    charset CDS_NP_40_1537_pos3 = 48-1542\3;
-    charset CDS_NP_40_1537_suffix = 1543-1544;
-    charset 3UTR = 1545-1567;
-end;

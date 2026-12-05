@@ -1,7 +1,7 @@
 # Command: /Users/johnsebastiane/Projects/Smart-Align/.venv/bin/smart-align /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/retroviridae.gb -o /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae -t 4 --mafft-path /opt/homebrew/bin/mafft --overlap-mode primary --block-mode union --auto-orient --qc-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/qc.tsv --blocks-tsv /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/blocks.tsv --blocks-bed /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/blocks.bed --partitions /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/partitions.nex --per-gene-dir /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/per_gene --strip-stops --manifest /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/manifest.json --report
-# Exit code: 0 | Timed out: False | Wall clock: 499.548s | Peak RSS: 774.266 MB
+# Exit code: 0 | Timed out: False | Wall clock: 94.917s | Peak RSS: 195.734 MB
 === STDOUT ===
-=== Smart-Align v0.1.0 ===
+=== Smart-Align v0.2.0 ===
 Input:         /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/raw/retroviridae.gb
 Output prefix: /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae
 MAFFT binary:  /opt/homebrew/bin/mafft
@@ -15,7 +15,7 @@ Partitioned into 24 blocks (19 coding CDS blocks [8 overlap], 5 non-coding block
 Lossless check passed: 100% of sequences match input nucleotide content.
 Final aligned length: 11111 bp
 
-Alignment completed successfully in 499.29s!
+Alignment completed successfully in 94.82s!
   • Geneious Archive:  /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae.geneious  (1-click import into Geneious Prime with alignment + CDS & block tracks)
   • Aligned FASTA:     /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae.fasta
   • Aligned GFF3:    /Users/johnsebastiane/Projects/Smart-Align/benchmarks/workspace/runs/retroviridae/sa_retroviridae.gff3  (gapped alignment coordinates)
@@ -55,6 +55,22 @@ CDS_envelope glycoprotein_8743_8885    CDS          8744..8885     +3     205   
 INTERGENIC_8885_8886                   NON_CODING   8886..8886     -      31         38.6%  Nuc MSA
 CDS_nef protein_8886_9531              CDS          8887..9531     +1     837        81.6%  Codon MSA [StopCol]; FSRepaired:MN153492,OK392124,MW006067,OR496590,+1; PrematureStop:NC_001802; Degraded:MW006059,MN153480
 3UTR                                   NON_CODING   9532..9833     -      428        84.4%  Nuc MSA
-=== STDERR ===
-/Users/johnsebastiane/Projects/Smart-Align/src/smart_align/partitioner.py:1911: UserWarning: Non-collinear / rearranged genome detected in record(s): NC_001802. Flagged as NON_COLLINEAR in QC.
-  return self._build_blocks_union()
+
+--- Stage Timing & Peak RSS Profile ---
+Stage                            Time (s)  Share (%)
+----------------------------------------------------
+parse_io                           0.0468       0.0%
+preprocess                         0.1771       0.2%
+  auto_orient                      0.1771       0.2%
+  circular_rotate                  0.0000       0.0%
+  assign_segments                  0.0000       0.0%
+liftover                          10.9538      11.6%
+partition_and_collinearity        48.4744      51.2%
+block_msa                         15.4716      16.3%
+frameshift_dp                      2.4969       2.6%
+stitch                             0.0483       0.1%
+per_gene_msa                      16.8495      17.8%
+export_io                          0.1921       0.2%
+----------------------------------------------------
+total                             94.7395     100.0%
+Peak RSS (MB): self=143.62  children=195.73  max=195.73
