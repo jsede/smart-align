@@ -135,6 +135,11 @@ Examples:
         help="Strip terminal stop codons from --per-gene-dir alignments (HyPhy/PAML ready)",
     )
     parser.add_argument(
+        "--include-defective-per-gene",
+        action="store_true",
+        help="Include FRAMESHIFT_REPAIRED, DEGRADED, and PREMATURE_STOP records in --per-gene-dir alignments",
+    )
+    parser.add_argument(
         "--accuracy",
         choices=["fast", "default", "high"],
         default="default",
@@ -300,6 +305,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             partitions=args.partitions,
             per_gene_dir=args.per_gene_dir,
             strip_stops=args.strip_stops,
+            include_defective_per_gene=args.include_defective_per_gene,
             genetic_code=args.genetic_code,
             algorithm=args.algorithm,
             accuracy=args.accuracy,

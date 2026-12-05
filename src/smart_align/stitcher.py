@@ -396,6 +396,176 @@ def _interval_overlap_total(subs_a: Sequence[Tuple[int, int]], subs_b: Sequence[
     return ov
 
 
+_GENERIC_GENE_NAMES: Set[str] = {
+    "",
+    "?",
+    "cds",
+    "orf",
+    "protein",
+    "hypothetical protein",
+    "putative protein",
+    "unknown",
+}
+
+_GENERIC_DESC_TOKENS: Set[str] = {
+    "protein",
+    "control",
+    "early",
+    "late",
+    "putative",
+    "hypothetical",
+    "membrane",
+    "glycoprotein",
+    "precursor",
+    "capsid",
+    "core",
+    "encapsidation",
+    "major",
+    "minor",
+    "kda",
+    "like",
+    "e1a",
+    "e1b",
+    "e2a",
+    "e2b",
+    "e3",
+    "e4",
+    "l1",
+    "l2",
+    "l3",
+    "l4",
+    "l5",
+}
+
+
+def _norm_gene_token(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", s.strip().lower())
+
+
+def _edit_distance_le_1(a: str, b: str) -> bool:
+    """
+    Safe Damerau-Levenshtein <= 1 fuzzy gene-name match (e.g. OFR3 <-> ORF3),
+    explicitly rejecting trailing gene-index/paralog differences (ORF1a/ORF1b,
+    ORF3/ORF6, ORF3/ORF3a, NS4A/NS4B, UL10/UL11) and digit substitutions.
+    """
+    na = _norm_gene_token(a)
+    nb = _norm_gene_token(b)
+    if na == nb:
+        return bool(na)
+    if len(na) < 4 or len(nb) < 4:
+        return False
+    if na.startswith(nb) or nb.startswith(na):
+        return False
+    if len(na) == len(nb):
+        diffs = [i for i in range(len(na)) if na[i] != nb[i]]
+        if len(diffs) == 1:
+            i = diffs[0]
+            if i == len(na) - 1 or na[i].isdigit() or nb[i].isdigit():
+                return False
+            return True
+        if len(diffs) == 2 and diffs[1] == diffs[0] + 1:
+            i = diffs[0]
+            if na[i] == nb[i + 1] and na[i + 1] == nb[i]:
+                if na[i].isdigit() and nb[i].isdigit():
+                    return False
+                return True
+        return False
+    if abs(len(na) - len(nb)) == 1:
+        longer, shorter = (na, nb) if len(na) > len(nb) else (nb, na)
+        for i in range(len(shorter)):
+            if longer[i] != shorter[i]:
+                return longer[i + 1:] == shorter[i:] and not longer[i].isdigit()
+    return False
+
+
+def _feature_all_names(feat: FeatureSpan) -> List[str]:
+    out: List[str] = []
+    if feat.gene_name and feat.gene_name.strip().lower() not in _GENERIC_GENE_NAMES:
+        out.append(feat.gene_name.strip())
+    for k in ("gene", "gene_name", "Name", "name", "product", "standard_name"):
+        for val in feat.qualifiers.get(k, ()):
+            vs = str(val).strip()
+            if vs and vs.lower() not in _GENERIC_GENE_NAMES and vs not in out:
+                out.append(vs)
+    return out
+
+
+def _distinctive_gene_tokens(names: Sequence[str]) -> Set[str]:
+    tokens: Set[str] = set()
+    for name in names:
+        for raw_tok in re.split(r"[\s_,;:|()]+", name.lower()):
+            nt = _norm_gene_token(raw_tok)
+            if len(nt) < 4:
+                continue
+            if nt in _GENERIC_DESC_TOKENS or nt.isdigit():
+                continue
+            tokens.add(nt)
+    return tokens
+
+
+def _feature_5p_col(feat: FeatureSpan, seq_len: int) -> int:
+    subs = feat.sub_locations if feat.sub_locations else [(feat.start, feat.end)]
+    order = (
+        bio_order_indices(feat, seq_len=seq_len, circular=feat.origin_wrapped)
+        if feat.sub_locations
+        else [0]
+    )
+    s0, e0 = subs[order[0]]
+    return e0 if feat.strand == -1 else s0
+
+
+def _col_frame_map(feat: FeatureSpan, seq: str) -> Dict[int, int]:
+    subs = feat.sub_locations if feat.sub_locations else [(feat.start, feat.end)]
+    order = (
+        bio_order_indices(feat, seq_len=len(seq), circular=feat.origin_wrapped)
+        if feat.sub_locations
+        else [0]
+    )
+    phase = resolve_feature_bio_5p_phase(feat, seq_len=len(seq), circular=feat.origin_wrapped)
+    out: Dict[int, int] = {}
+    t = 0
+    for si in order:
+        s, e = subs[si]
+        col_iter = range(e - 1, s - 1, -1) if feat.strand == -1 else range(s, e)
+        for ci in col_iter:
+            if 0 <= ci < len(seq) and seq[ci] != "-":
+                out[ci] = (t - phase) % 3
+                t += 1
+    return out
+
+
+def _col_frames_compatible(m1: Dict[int, int], m2: Dict[int, int]) -> bool:
+    matches = 0
+    total = 0
+    for ci, ph1 in m1.items():
+        if ci in m2:
+            total += 1
+            if ph1 == m2[ci]:
+                matches += 1
+            if total >= 30:
+                break
+    return total > 0 and (matches / total) >= 0.80
+
+
+def _exon_boundary_jaccard(subs_a: Sequence[Tuple[int, int]], subs_b: Sequence[Tuple[int, int]]) -> float:
+    if len(subs_a) <= 1 and len(subs_b) <= 1:
+        return 1.0
+    if len(subs_a) != len(subs_b):
+        return 0.0
+    hits = 0
+    for (s1, e1), (s2, e2) in zip(subs_a, subs_b):
+        if abs(s1 - s2) <= 15 and abs(e1 - e2) <= 15:
+            hits += 1
+    return hits / max(1, len(subs_a))
+
+
+def _sanitize_gene_stem(raw_name: str, fallback: str) -> str:
+    stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(raw_name)).strip("_")
+    if not stem or stem in (".", ".."):
+        return fallback
+    return stem
+
+
 def _cluster_matches_gene(cl: Dict[str, Any], target: str) -> bool:
     tgt = target.strip().lower()
     if not tgt:
@@ -418,6 +588,7 @@ def write_per_gene_msas(
     output_dir: Union[str, Path],
     *,
     strip_stops: bool = False,
+    include_defective_per_gene: bool = False,
     genetic_code: int = 1,
     mafft_bin: str = "mafft",
     algorithm: str = "auto",
@@ -439,6 +610,7 @@ def write_per_gene_msas(
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     written: Dict[str, Path] = {}
+    result.summary_report["per_gene_excluded"] = []
 
     if not result.records:
         return written
@@ -453,17 +625,28 @@ def write_per_gene_msas(
     clusters: List[Dict[str, Any]] = []
     for rec in ordered_records:
         seq_len = len(rec.seq)
+        rec_feats: List[Tuple[FeatureSpan, List[Tuple[int, int]], int, int, List[str], Set[str], Dict[int, int]]] = []
         for feat in rec.get_cds_features():
             subs = sorted(feat.sub_locations if feat.sub_locations else [(feat.start, feat.end)])
             flen = sum(max(0, e - s) for s, e in subs)
             if flen <= 0:
                 continue
+            fnames = _feature_all_names(feat)
+            rec_feats.append(
+                (
+                    feat,
+                    subs,
+                    flen,
+                    _feature_5p_col(feat, seq_len),
+                    fnames,
+                    _distinctive_gene_tokens(fnames),
+                    _col_frame_map(feat, rec.seq),
+                )
+            )
 
-            best_cl: Optional[Dict[str, Any]] = None
-            best_score: Tuple[float, int] = (-1.0, -1)
-            for cl in clusters:
-                if rec.id in cl["members"]:
-                    continue
+        candidates: List[Tuple[int, float, int, int, int]] = []
+        for fi, (feat, subs, flen, f5p, fnames, ftoks, fmap) in enumerate(rec_feats):
+            for ci, cl in enumerate(clusters):
                 if cl["strand"] != feat.strand:
                     continue
                 seed_subs = cl["seed_subs"]
@@ -471,31 +654,92 @@ def write_per_gene_msas(
                 ov = _interval_overlap_total(subs, seed_subs)
                 if ov <= 0:
                     continue
-                if (ov / flen) >= 0.5 and (ov / seed_len) >= 0.5:
-                    jacc = ov / max(1, flen + seed_len - ov)
-                    if (jacc, ov) > best_score:
-                        best_score = (jacc, ov)
-                        best_cl = cl
-
-            if best_cl is not None:
-                best_cl["members"][rec.id] = feat
-            else:
-                gname = feat.gene_name or f"CDS_{feat.start + 1}_{feat.end}"
-                clusters.append(
-                    {
-                        "gene_name": gname,
-                        "strand": feat.strand,
-                        "seed_feat": feat,
-                        "seed_rec": rec,
-                        "seed_subs": subs,
-                        "seed_len": flen,
-                        "seed_seq_len": seq_len,
-                        "members": {rec.id: feat},
-                    }
+                recip_ok = (ov / flen) >= 0.5 and (ov / seed_len) >= 0.5
+                name_match = (
+                    any(_cluster_matches_gene(cl, fn) for fn in fnames)
+                    or any(_edit_distance_le_1(fn, cn) for fn in fnames for cn in cl["seed_names"])
+                    or any(
+                        ft == ct or _edit_distance_le_1(ft, ct)
+                        for ft in ftoks
+                        for ct in cl["seed_tokens"]
+                    )
                 )
+                trunc_ok = (
+                    (ov / flen) >= 0.5
+                    and ov >= 30
+                    and (
+                        name_match
+                        or (
+                            abs(f5p - cl["seed_5p"]) <= 15
+                            and _col_frames_compatible(fmap, cl["seed_fmap"])
+                        )
+                    )
+                )
+                if recip_ok or trunc_ok:
+                    jacc = ov / max(1, flen + seed_len - ov)
+                    candidates.append((1 if name_match else 0, round(jacc, 6), ov, fi, ci))
+
+        candidates.sort(reverse=True)
+        assigned_feats: Set[int] = set()
+        assigned_clusters: Set[int] = set()
+        for _nm, _jacc, _ov, fi, ci in candidates:
+            if fi in assigned_feats or ci in assigned_clusters:
+                continue
+            assigned_feats.add(fi)
+            assigned_clusters.add(ci)
+            clusters[ci]["members"][rec.id] = rec_feats[fi][0]
+
+        for fi, (feat, subs, flen, f5p, fnames, ftoks, fmap) in enumerate(rec_feats):
+            if fi in assigned_feats:
+                continue
+            gname = feat.gene_name or f"CDS_{feat.start + 1}_{feat.end}"
+            clusters.append(
+                {
+                    "gene_name": gname,
+                    "strand": feat.strand,
+                    "seed_feat": feat,
+                    "seed_rec": rec,
+                    "seed_subs": subs,
+                    "seed_len": flen,
+                    "seed_seq_len": seq_len,
+                    "seed_5p": f5p,
+                    "seed_names": fnames,
+                    "seed_tokens": ftoks,
+                    "seed_fmap": fmap,
+                    "members": {rec.id: feat},
+                }
+            )
 
     if not clusters:
         return written
+
+    # Merge any residual synonymous clusters sitting at the same aligned genomic locus
+    merged_clusters: List[Dict[str, Any]] = []
+    for cl in clusters:
+        merged_into: Optional[Dict[str, Any]] = None
+        for mcl in merged_clusters:
+            if mcl["strand"] != cl["strand"]:
+                continue
+            if set(mcl["members"].keys()) & set(cl["members"].keys()):
+                continue
+            ov = _interval_overlap_total(cl["seed_subs"], mcl["seed_subs"])
+            if ov <= 0:
+                continue
+            if (
+                (ov / cl["seed_len"]) >= 0.80
+                and (ov / mcl["seed_len"]) >= 0.80
+                and _col_frames_compatible(cl["seed_fmap"], mcl["seed_fmap"])
+                and _exon_boundary_jaccard(cl["seed_subs"], mcl["seed_subs"]) >= 0.75
+            ):
+                merged_into = mcl
+                break
+        if merged_into is not None:
+            merged_into["members"].update(cl["members"])
+            if merged_into["gene_name"].strip().lower() in _GENERIC_GENE_NAMES and cl["gene_name"].strip().lower() not in _GENERIC_GENE_NAMES:
+                merged_into["gene_name"] = cl["gene_name"]
+        else:
+            merged_clusters.append(cl)
+    clusters = merged_clusters
 
     # Map alignment block spans and per-record QC status
     block_spans: List[Tuple[int, int, str, str, Tuple[str, ...], Dict[str, Dict[str, Any]]]] = []
@@ -511,14 +755,66 @@ def write_per_gene_msas(
             pri_g = str(b_metrics.get("priority_gene") or b_metrics.get("gene_name") or "")
             block_spans.append((c0, c1, b.block_type, pri_g, ov_genes, qc_map))
 
+    # Resolve clean canonical non-numeric-suffixed filenames when generic names collide
+    initial_stems = [
+        _sanitize_gene_stem(str(cl["gene_name"]), f"gene_{idx_cl}")
+        for idx_cl, cl in enumerate(clusters, start=1)
+    ]
+    stem_counts = Counter(initial_stems)
+    taken_canonical: Set[str] = {
+        s
+        for cl, s in zip(clusters, initial_stems)
+        if stem_counts[s] == 1 and str(cl["gene_name"]).strip().lower() not in _GENERIC_GENE_NAMES
+    }
+
+    def _pick_canonical_stem(cl: Dict[str, Any], init_stem: str, idx_cl: int) -> str:
+        raw_low = str(cl["gene_name"]).strip().lower()
+        if stem_counts[init_stem] == 1 and raw_low not in _GENERIC_GENE_NAMES:
+            return init_stem
+        # If multiple clusters share init_stem, keep init_stem for the primary ref/largest cluster if appropriate
+        matching_blocks = [
+            (b1 - b0, bt, pg)
+            for b0, b1, bt, pg, _ovg, _qm in block_spans
+            if bt in ("CDS", "CDS_OVERLAP")
+            and pg
+            and pg.strip().lower() not in _GENERIC_GENE_NAMES
+            and (_interval_overlap_total(cl["seed_subs"], [(b0, b1)]) / max(1, cl["seed_len"])) >= 0.80
+        ]
+        if matching_blocks:
+            matching_blocks.sort(reverse=True)
+            cand_pg = _sanitize_gene_stem(matching_blocks[0][2], init_stem)
+            if cand_pg not in taken_canonical:
+                taken_canonical.add(cand_pg)
+                return cand_pg
+
+        # Collect distinctive candidate qualifiers across cluster members (short gene symbols before product)
+        for key_group in (("gene", "standard_name", "Name", "name"), ("product",)):
+            qual_counts: Counter = Counter()
+            for feat_m in (cl.get("members") or {}).values():
+                for key_q in key_group:
+                    for v_q in feat_m.qualifiers.get(key_q, ()):
+                        vs = str(v_q).strip()
+                        if vs and vs.lower() not in _GENERIC_GENE_NAMES:
+                            cand_s = _sanitize_gene_stem(vs, "")
+                            if cand_s and cand_s != init_stem:
+                                qual_counts[cand_s] += 1
+            for cand_s, _cnt in qual_counts.most_common():
+                if cand_s not in taken_canonical:
+                    taken_canonical.add(cand_s)
+                    return cand_s
+
+        if init_stem not in taken_canonical:
+            taken_canonical.add(init_stem)
+            return init_stem
+        return init_stem
+
+    excluded_entries: List[Dict[str, Any]] = []
     used_stems: Set[str] = set()
     for idx_cl, cl in enumerate(clusters, start=1):
         seed_f: FeatureSpan = cl["seed_feat"]
         seed_subs: List[Tuple[int, int]] = cl["seed_subs"]
         raw_name = str(cl["gene_name"])
-        base_stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", raw_name).strip("_")
-        if not base_stem or base_stem in (".", ".."):
-            base_stem = f"gene_{idx_cl}"
+        base_stem = _pick_canonical_stem(cl, initial_stems[idx_cl - 1], idx_cl)
         stem = base_stem
         suffix_idx = 2
         while stem in used_stems:
@@ -562,6 +858,7 @@ def write_per_gene_msas(
         gene_seqs: Dict[str, str] = {}
         seq_frames: Dict[str, int] = {}
         binfo: Dict[str, Dict[str, Any]] = {}
+        excluded_map: Dict[str, str] = {}
         for r in result.records:
             f_r: Optional[FeatureSpan] = cl["members"].get(r.id)
             r_cds_feats = r.get_cds_features()
@@ -620,6 +917,14 @@ def write_per_gene_msas(
                 )
             )
             if is_excluded:
+                if not include_defective_per_gene and any(
+                    bt in ("CDS", "CDS_OVERLAP")
+                    and bool(qm)
+                    and qm.get(r.id, {}).get("classification") == "DEGRADED"
+                    and (not pg or _cluster_matches_gene(cl, pg) or (bt == "CDS" and f_r is None))
+                    for _b0, _b1, bt, pg, _ovg, qm in ov_blocks_meta
+                ):
+                    excluded_map[r.id] = "DEGRADED"
                 gene_seqs[r.id] = ""
                 seq_frames[r.id] = 0
                 continue
@@ -642,6 +947,35 @@ def write_per_gene_msas(
                         seg_nt = seg_nt.replace("T", "U")
                 parts.append(seg_nt)
             raw_nt = "".join(parts)
+
+            # Upfront defective quarantine from ov_blocks_meta (excluding ABSENT)
+            if not include_defective_per_gene and raw_nt and ov_blocks_meta:
+                is_short_own_ortholog = f_r is not None and len(raw_nt) < 0.85 * max(1, cl["seed_len"])
+                def_reason_upfront: Optional[str] = None
+                for _b0, _b1, bt, pg, _ovg, qm in ov_blocks_meta:
+                    if not qm or bt not in ("CDS", "CDS_OVERLAP"):
+                        continue
+                    if pg and not _cluster_matches_gene(cl, pg) and not (bt == "CDS" and f_r is None):
+                        continue
+                    q_info = qm.get(r.id)
+                    if not q_info:
+                        continue
+                    cls_q = str(q_info.get("classification", ""))
+                    istops_q = int(q_info.get("internal_stops", 0))
+                    if cls_q in ("FRAMESHIFT_REPAIRED", "DEGRADED"):
+                        def_reason_upfront = cls_q
+                        break
+                    if not is_short_own_ortholog and (
+                        cls_q == "PREMATURE_STOP" or (strip_stops and istops_q >= 1)
+                    ):
+                        def_reason_upfront = "PREMATURE_STOP"
+                        break
+                if def_reason_upfront is not None:
+                    excluded_map[r.id] = def_reason_upfront
+                    gene_seqs[r.id] = ""
+                    seq_frames[r.id] = 0
+                    continue
+
             gene_seqs[r.id] = raw_nt
             if raw_nt:
                 if f_r is not None:
@@ -687,12 +1021,22 @@ def write_per_gene_msas(
                 seq_frames[r.id] = 0
 
         if not any(gene_seqs.values()):
+            for rid_ex, rsn_ex in sorted(excluded_map.items()):
+                excluded_entries.append(
+                    {
+                        "gene": stem,
+                        "gene_name": raw_name,
+                        "record_id": rid_ex,
+                        "reason": rsn_ex,
+                        "cluster_skipped": True,
+                    }
+                )
             continue
 
-        seed_gene_len = len(gene_seqs.get(seed_rec.id, "")) or max(
-            (len(v) for v in gene_seqs.values()), default=0
-        )
-        seed_reading_frame = seq_frames.get(seed_rec.id, 0)
+        active_rids = [r.id for r in result.records if gene_seqs.get(r.id)]
+        eff_seed_id = seed_rec.id if gene_seqs.get(seed_rec.id) else active_rids[0]
+        seed_gene_len = len(gene_seqs[eff_seed_id])
+        seed_reading_frame = seq_frames.get(eff_seed_id, 0)
         gene_block = GenomeBlock(
             name=raw_name,
             block_type="CDS",
@@ -717,52 +1061,90 @@ def write_per_gene_msas(
             core_size=core_size,
             core_ids=core_ids,
         )
-        if is_overlapping_cluster:
-            aln_qc = (aln_blk.metrics or {}).get("qc_per_seq") or {}
-            newly_excluded = [
-                r.id
-                for r in result.records
-                if gene_seqs.get(r.id)
-                and cl["members"].get(r.id) is None
-                and bool(r.get_cds_features())
-                and (
-                    aln_qc.get(r.id, {}).get("classification") in ("ABSENT", "DEGRADED")
-                    or (
-                        aln_qc.get(r.id, {}).get("classification") == "PREMATURE_STOP"
-                        and int(aln_qc.get(r.id, {}).get("internal_stops", 0)) >= 1
-                    )
-                )
-            ]
-            if newly_excluded:
-                for rid in newly_excluded:
-                    gene_seqs[rid] = ""
-                    seq_frames[rid] = 0
-                    binfo.pop(rid, None)
-                if not any(gene_seqs.values()):
+        aln_qc = (aln_blk.metrics or {}).get("qc_per_seq") or {}
+        newly_defective: Dict[str, str] = {}
+        newly_absent: List[str] = []
+        if not include_defective_per_gene:
+            for r in result.records:
+                if not gene_seqs.get(r.id):
                     continue
-                aln_blk = align_codon_block(
-                    GenomeBlock(
-                        name=raw_name,
-                        block_type="CDS",
-                        strand=1,
-                        reading_frame=seed_reading_frame,
-                        ref_start=0,
-                        ref_end=seed_gene_len,
-                        sequences=gene_seqs,
-                        seq_frames=seq_frames,
-                        metadata={"gene": raw_name, "boundary_info": binfo},
-                    ),
-                    mafft_bin=mafft_bin,
-                    genetic_code=genetic_code,
-                    algorithm=algorithm,
-                    threads=threads,
-                    accuracy=accuracy,
-                    protein_aligner=protein_aligner,
-                    famsa_bin=famsa_bin,
-                    scale_mode=scale_mode,
-                    core_size=core_size,
-                    core_ids=core_ids,
-                )
+                q_rec = aln_qc.get(r.id, {})
+                cls_a = str(q_rec.get("classification", ""))
+                istops_a = int(q_rec.get("internal_stops", 0))
+                if cls_a in ("FRAMESHIFT_REPAIRED", "DEGRADED", "PREMATURE_STOP"):
+                    newly_defective[r.id] = cls_a
+                elif strip_stops and istops_a >= 1:
+                    newly_defective[r.id] = "PREMATURE_STOP"
+                elif (
+                    is_overlapping_cluster
+                    and cl["members"].get(r.id) is None
+                    and bool(r.get_cds_features())
+                    and cls_a == "ABSENT"
+                ):
+                    newly_absent.append(r.id)
+        elif is_overlapping_cluster:
+            for r in result.records:
+                if (
+                    gene_seqs.get(r.id)
+                    and cl["members"].get(r.id) is None
+                    and bool(r.get_cds_features())
+                ):
+                    q_rec = aln_qc.get(r.id, {})
+                    cls_a = str(q_rec.get("classification", ""))
+                    if cls_a in ("ABSENT", "DEGRADED") or (
+                        cls_a == "PREMATURE_STOP" and int(q_rec.get("internal_stops", 0)) >= 1
+                    ):
+                        newly_absent.append(r.id)
+
+        if newly_defective or newly_absent:
+            for rid_d, rsn_d in newly_defective.items():
+                excluded_map[rid_d] = rsn_d
+                gene_seqs[rid_d] = ""
+                seq_frames[rid_d] = 0
+                binfo.pop(rid_d, None)
+            for rid_a in newly_absent:
+                gene_seqs[rid_a] = ""
+                seq_frames[rid_a] = 0
+                binfo.pop(rid_a, None)
+            if not any(gene_seqs.values()):
+                for rid_ex, rsn_ex in sorted(excluded_map.items()):
+                    excluded_entries.append(
+                        {
+                            "gene": stem,
+                            "gene_name": raw_name,
+                            "record_id": rid_ex,
+                            "reason": rsn_ex,
+                            "cluster_skipped": True,
+                        }
+                    )
+                continue
+            active_rids = [r.id for r in result.records if gene_seqs.get(r.id)]
+            eff_seed_id = seed_rec.id if gene_seqs.get(seed_rec.id) else active_rids[0]
+            seed_gene_len = len(gene_seqs[eff_seed_id])
+            seed_reading_frame = seq_frames.get(eff_seed_id, 0)
+            aln_blk = align_codon_block(
+                GenomeBlock(
+                    name=raw_name,
+                    block_type="CDS",
+                    strand=1,
+                    reading_frame=seed_reading_frame,
+                    ref_start=0,
+                    ref_end=seed_gene_len,
+                    sequences=gene_seqs,
+                    seq_frames=seq_frames,
+                    metadata={"gene": raw_name, "boundary_info": binfo},
+                ),
+                mafft_bin=mafft_bin,
+                genetic_code=genetic_code,
+                algorithm=algorithm,
+                threads=threads,
+                accuracy=accuracy,
+                protein_aligner=protein_aligner,
+                famsa_bin=famsa_bin,
+                scale_mode=scale_mode,
+                core_size=core_size,
+                core_ids=core_ids,
+            )
 
         metrics = aln_blk.metrics or {}
         pfx_cols = int(metrics.get("prefix_cols", 0))
@@ -805,6 +1187,67 @@ def write_per_gene_msas(
             body_len -= body_len % 3
             body_seqs = {rid: seq[:body_len] for rid, seq in body_seqs.items()}
 
+        # Post-filter HyPhy/PAML safety check when include_defective_per_gene=False
+        if not include_defective_per_gene and body_len > 0:
+            for r in result.records:
+                nt_s = body_seqs.get(r.id, "-" * body_len)
+                if not nt_s.replace("-", ""):
+                    continue
+                has_split = any(
+                    "-" in nt_s[pos:pos + 3] and nt_s[pos:pos + 3] != "---"
+                    for pos in range(0, body_len, 3)
+                )
+                aa_chk = "".join(
+                    "-" if nt_s[pos:pos + 3] == "---"
+                    else ("X" if "-" in nt_s[pos:pos + 3] else translate_codon(nt_s[pos:pos + 3], table=genetic_code))
+                    for pos in range(0, body_len, 3)
+                )
+                aa_ug = aa_chk.replace("-", "")
+                has_bad_stop = ("*" in aa_chk) if strip_stops else (bool(aa_ug) and "*" in aa_ug[:-1])
+                if has_split or has_bad_stop:
+                    excluded_map[r.id] = "FRAMESHIFT_REPAIRED" if has_split else "PREMATURE_STOP"
+                    body_seqs[r.id] = "-" * body_len
+
+        # Strip any all-gap codon columns left after removing defective rows
+        if body_len >= 3:
+            keep_codon_starts = [
+                pos
+                for pos in range(0, body_len, 3)
+                if any(seq[pos:pos + 3] != "---" for seq in body_seqs.values())
+            ]
+            if len(keep_codon_starts) * 3 < body_len:
+                body_seqs = {
+                    rid: "".join(seq[pos:pos + 3] for pos in keep_codon_starts)
+                    for rid, seq in body_seqs.items()
+                }
+                body_len = len(keep_codon_starts) * 3
+
+        if not include_defective_per_gene and (
+            body_len == 0 or not any(seq.replace("-", "") for seq in body_seqs.values())
+        ):
+            for rid_ex, rsn_ex in sorted(excluded_map.items()):
+                excluded_entries.append(
+                    {
+                        "gene": stem,
+                        "gene_name": raw_name,
+                        "record_id": rid_ex,
+                        "reason": rsn_ex,
+                        "cluster_skipped": True,
+                    }
+                )
+            continue
+
+        for rid_ex, rsn_ex in sorted(excluded_map.items()):
+            excluded_entries.append(
+                {
+                    "gene": stem,
+                    "gene_name": raw_name,
+                    "record_id": rid_ex,
+                    "reason": rsn_ex,
+                    "cluster_skipped": False,
+                }
+            )
+
         nt_records: List[ViralRecord] = []
         aa_records: List[ViralRecord] = []
         for r in result.records:
@@ -827,5 +1270,17 @@ def write_per_gene_msas(
         write_fasta(aa_records, aa_path)
         written[f"{stem}.fasta"] = nt_path
         written[f"{stem}.aa.fasta"] = aa_path
+
+    result.summary_report["per_gene_excluded"] = list(excluded_entries)
+    if excluded_entries:
+        excl_tsv = out_dir / "per_gene_excluded.tsv"
+        lines = ["gene\tgene_name\trecord_id\treason\tcluster_skipped"]
+        for item in excluded_entries:
+            lines.append(
+                f"{item['gene']}\t{item['gene_name']}\t{item['record_id']}\t{item['reason']}\t"
+                f"{'true' if item['cluster_skipped'] else 'false'}"
+            )
+        excl_tsv.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        written["per_gene_excluded.tsv"] = excl_tsv
 
     return written

@@ -237,7 +237,15 @@ def test_f4b_non_mod3_per_gene_msa_clean_codons(tmp_path: Path) -> None:
         ViralRecord("e_del", seq=u + edited_del + u, features=[FeatureSpan("CDS", 20, 20 + len(edited_del), 1, qualifiers={"gene": ["P_edited"]})]),
     ]
     res = align_genomes(recs, reference=recs[0], mafft_bin=mafft)
-    write_alignment_outputs(res, recs, tmp_path / "aln", per_gene_dir=tmp_path / "pg", strip_stops=True, mafft_bin=mafft)
+    write_alignment_outputs(
+        res,
+        recs,
+        tmp_path / "aln",
+        per_gene_dir=tmp_path / "pg",
+        strip_stops=True,
+        include_defective_per_gene=True,
+        mafft_bin=mafft,
+    )
 
     nt = _read_raw_fasta(tmp_path / "pg" / "P_edited.fasta")
     aa = _read_raw_fasta(tmp_path / "pg" / "P_edited.aa.fasta")
@@ -544,6 +552,7 @@ def test_f8_compensating_non_mod3_n_runs_short_island(tmp_path: Path) -> None:
         output_prefix=tmp_path / "aln",
         per_gene_dir=tmp_path / "pg",
         strip_stops=True,
+        include_defective_per_gene=True,
         qc_tsv=tmp_path / "qc.tsv",
         manifest=tmp_path / "man.json",
         mafft_bin=mafft,

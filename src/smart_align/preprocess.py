@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from smart_align.codon import IUPAC_EXPANSIONS, reverse_complement, translate_dna
+from smart_align.codon import IUPAC_EXPANSIONS, STANDARD_GENETIC_CODE, reverse_complement, translate_dna
 from smart_align.liftover import PairwiseLiftover
 from smart_align.models import (
     FeatureSpan,
@@ -765,6 +765,83 @@ def _extract_aa_kmers(seq: str, k: int = 5) -> Set[str]:
     return out
 
 
+_SEGMENT_IGNORE_VALS = frozenset({"", "NA", "N/A", "NONE", "UNKNOWN", "UNASSIGNED", "?"})
+
+
+def _normalize_segment_label(raw: str) -> str:
+    s = str(raw).strip().upper()
+    while True:
+        s_next = re.sub(r"^(?:SEGMENT|SEG|RNA)[\s:_-]+", "", s).strip()
+        if s_next == s:
+            break
+        s = s_next
+    return "" if s in _SEGMENT_IGNORE_VALS else s
+
+
+def _record_segment_labels(rec: ViralRecord) -> Set[str]:
+    labels: Set[str] = set()
+    for feat in rec.features:
+        for val in feat.qualifiers.get("segment", ()):
+            norm = _normalize_segment_label(val)
+            if norm:
+                labels.add(norm)
+    meta_seg = rec.metadata.get("segment") if rec.metadata else None
+    if meta_seg is not None:
+        if isinstance(meta_seg, (list, tuple, set)):
+            for val in meta_seg:
+                norm = _normalize_segment_label(str(val))
+                if norm:
+                    labels.add(norm)
+        else:
+            norm = _normalize_segment_label(str(meta_seg))
+            if norm:
+                labels.add(norm)
+    return labels
+
+
+def _aligned_aa_identity(ref_aln: str, query_aln: str) -> Tuple[float, int]:
+    """Computes best-frame aligned AA identity across paired 3-nt codons in a pairwise MSA."""
+    if not ref_aln or len(ref_aln) != len(query_aln):
+        return 0.0, 0
+    best_ident = 0.0
+    best_codons = 0
+    code = STANDARD_GENETIC_CODE
+    for ra_s, qa_s in (
+        (ref_aln.upper().replace("U", "T"), query_aln.upper().replace("U", "T")),
+        (reverse_complement(ref_aln).upper().replace("U", "T"), reverse_complement(query_aln).upper().replace("U", "T")),
+    ):
+        for fr in (0, 1, 2):
+            skip = fr
+            r_buf = []
+            q_buf = []
+            aligned_codons = 0
+            aa_matches = 0
+            for a, b in zip(ra_s, qa_s):
+                if a == "-":
+                    continue
+                if skip > 0:
+                    skip -= 1
+                    continue
+                r_buf.append(a)
+                q_buf.append(b)
+                if len(r_buf) == 3:
+                    if "-" not in q_buf:
+                        aa_r = code.get("".join(r_buf))
+                        aa_q = code.get("".join(q_buf))
+                        if aa_r and aa_q and aa_r != "*" and aa_q != "*":
+                            aligned_codons += 1
+                            if aa_r == aa_q:
+                                aa_matches += 1
+                    r_buf.clear()
+                    q_buf.clear()
+            if aligned_codons > 0:
+                ident = aa_matches / aligned_codons
+                if (ident, aligned_codons) > (best_ident, best_codons):
+                    best_ident = ident
+                    best_codons = aligned_codons
+    return best_ident, best_codons
+
+
 def assign_segments(
     records: List[ViralRecord],
     explicit_references: Optional[List[ViralRecord]] = None,
@@ -1173,6 +1250,320 @@ def assign_segments(
                 clusters = new_clusters
                 cluster_seeds = new_seeds
                 cluster_explicit_ref = new_exp
+
+    # Pass 3: Cluster-to-Cluster Connected-Component Merging for divergent homologous subtypes/lineages
+    if len(clusters) > 1:
+        pass3_verify_cache: Dict[Tuple[str, str], bool] = {}
+
+        def _select_cluster_reps(
+            members: List[ViralRecord], exp_ref: Optional[ViralRecord]
+        ) -> List[ViralRecord]:
+            if len(members) <= 3:
+                if exp_ref is not None and exp_ref in members:
+                    return [exp_ref] + [m for m in members if m.id != exp_ref.id]
+                return list(members)
+            rep0 = exp_ref if (exp_ref is not None and exp_ref in members) else members[0]
+            chosen: List[ViralRecord] = [rep0]
+            chosen_ids: Set[str] = {rep0.id}
+            pool = members if len(members) <= 60 else members[:60]
+            # Rep 2: most divergent from rep0 (tie-broken by longest, then input order)
+            rem = [m for m in pool if m.id not in chosen_ids]
+            if rem:
+                rep1 = min(
+                    rem,
+                    key=lambda m: (_pair_sim(rep0.id, m.id)[0], -len(m.seq), orig_order[m.id]),
+                )
+                chosen.append(rep1)
+                chosen_ids.add(rep1.id)
+            # Rep 3: most divergent from {rep0, rep1} (or longest remaining)
+            rem = [m for m in pool if m.id not in chosen_ids]
+            if rem:
+                rep2 = min(
+                    rem,
+                    key=lambda m: (
+                        max(_pair_sim(c.id, m.id)[0] for c in chosen),
+                        -len(m.seq),
+                        orig_order[m.id],
+                    ),
+                )
+                chosen.append(rep2)
+            return chosen
+
+        def _verify_pass3_cluster_pair(
+            id_a: str,
+            id_b: str,
+            seg_relation: str,
+            aa_sim: float,
+            aa_sh: int,
+            k11_sim: float,
+            k11_sh: int,
+        ) -> bool:
+            key = (id_a, id_b) if id_a <= id_b else (id_b, id_a)
+            if seg_relation == "mismatch" and aa_sim < 0.08:
+                return False
+            if seg_relation == "unknown" and k11_sh < 25:
+                return False
+            if key in pass3_verify_cache:
+                return pass3_verify_cache[key]
+            if mafft_sim_cache.get(key, 0.0) > 0.0:
+                pass3_verify_cache[key] = True
+                return True
+
+            la, lb = len_by_id[id_a], len_by_id[id_b]
+            m_len = min(la, lb)
+            if not mafft_resolved or m_len < 60:
+                ok = (aa_sim >= 0.04 and aa_sh >= 10) or (k11_sim >= 0.03 and k11_sh >= 10)
+                pass3_verify_cache[key] = ok
+                return ok
+
+            sa, sb = seq_by_id[id_a], seq_by_id[id_b]
+            long_id, s_long, s_short = (id_a, sa, sb) if len(sa) >= len(sb) else (id_b, sb, sa)
+            ok = False
+            if len(s_long) > 10000:
+                best_id = _sliced_mafft_sim_over_30k(long_id, s_long, s_short)
+                ok = best_id >= 45.0
+            else:
+                non_n_a = sum(1 for c in seq_by_id[id_a].upper() if c in _ACGTU)
+                non_n_b = sum(1 for c in seq_by_id[id_b].upper() if c in _ACGTU)
+                min_uniq = (
+                    min(
+                        len(_kmers(id_a, 13)) / max(1, non_n_a),
+                        len(_kmers(id_b, 13)) / max(1, non_n_b),
+                    )
+                    if m_len >= 400
+                    else 1.0
+                )
+                min_k9_uniq = (
+                    min(
+                        len(_kmers(id_a, 9)) / max(1, min(non_n_a, 10000)),
+                        len(_kmers(id_b, 9)) / max(1, min(non_n_b, 10000)),
+                    )
+                    if m_len >= 400
+                    else 1.0
+                )
+                len_ratio = len(s_short) / len(s_long)
+                for cand_s in (s_short, reverse_complement(s_short)):
+                    lo = PairwiseLiftover(
+                        s_long,
+                        cand_s,
+                        mafft_bin=mafft_resolved,
+                        accuracy="fast" if len(s_long) > 5000 else "default",
+                    )
+                    if len_ratio >= 0.80:
+                        ident = lo.compute_span_identity(0, len(s_long))
+                        cov_ok = True
+                        if ident >= 45.0:
+                            ok = True
+                            break
+                    else:
+                        rs, re_, ident_span, cov_ratio = lo.aligned_query_span_identity()
+                        cov_ok = cov_ratio >= 0.60 and (re_ - rs) >= 0.40 * len(s_long)
+                        if cov_ok and ident_span >= 55.0:
+                            ok = True
+                            break
+                        if cov_ok and ident_span >= 45.0:
+                            lo._align()
+                            aa_ident, n_cod = _aligned_aa_identity(lo._ref_aln, lo._query_aln)
+                            if n_cod >= 30 and aa_ident >= 0.40:
+                                ok = True
+                                break
+                    if cov_ok and aa_sh >= 8 and min_uniq >= 0.70 and min_k9_uniq >= 0.78:
+                        lo._align()
+                        aa_ident, n_cod = _aligned_aa_identity(lo._ref_aln, lo._query_aln)
+                        if n_cod >= 30 and aa_ident >= 0.40:
+                            ok = True
+                            break
+            pass3_verify_cache[key] = ok
+            return ok
+
+        n_cl = len(clusters)
+        cl_med_len: List[float] = [
+            float(statistics.median(len(r.seq) for r in members)) for members in clusters
+        ]
+        cl_seg_labels: List[Set[str]] = []
+        for members in clusters:
+            lbls: Set[str] = set()
+            for m in members:
+                lbls.update(_record_segment_labels(m))
+            cl_seg_labels.append(lbls)
+        cl_reps: List[List[ViralRecord]] = [
+            _select_cluster_reps(members, exp_ref)
+            for members, exp_ref in zip(clusters, cluster_explicit_ref)
+        ]
+
+        # Collect candidate cluster edges passing length, explicit-ref, singleton-orphan, and k-mer gates
+        cand_edges: List[
+            Tuple[Tuple[int, float, float, int], int, int, str, str, str, float, int, float, int]
+        ] = []
+        for i in range(n_cl):
+            for j in range(i + 1, n_cl):
+                if cluster_explicit_ref[i] is not None and cluster_explicit_ref[j] is not None:
+                    continue
+                if (cluster_explicit_ref[i] is None and len(clusters[i]) < 2) or (
+                    cluster_explicit_ref[j] is None and len(clusters[j]) < 2
+                ):
+                    continue
+                len_hi = max(cl_med_len[i], cl_med_len[j])
+                len_lo = min(cl_med_len[i], cl_med_len[j])
+                if len_hi <= 0.0 or (len_lo / len_hi) < 0.45:
+                    continue
+
+                if cl_seg_labels[i] and cl_seg_labels[j]:
+                    seg_rel = "match" if (cl_seg_labels[i] & cl_seg_labels[j]) else "mismatch"
+                else:
+                    seg_rel = "unknown"
+
+                best_aa_sim = 0.0
+                best_aa_sh = 0
+                best_k11_sim = 0.0
+                best_k11_sh = 0
+                best_pair_ids: Optional[Tuple[str, str]] = None
+                best_pair_score = (-1.0, -1, -1.0, -1)
+
+                for rep_a in cl_reps[i]:
+                    aa_a = _aa5_kmers(rep_a.id)
+                    k11_a = _kmers(rep_a.id, 11) if len_by_id[rep_a.id] >= 11 else set()
+                    for rep_b in cl_reps[j]:
+                        aa_sim, aa_sh = _kmer_containment(aa_a, _aa5_kmers(rep_b.id))
+                        if len_by_id[rep_a.id] >= 11 and len_by_id[rep_b.id] >= 11:
+                            k11_sim, k11_sh = _kmer_containment(k11_a, _kmers(rep_b.id, 11))
+                        else:
+                            k11_sim, k11_sh = 0.0, 0
+                        if aa_sim > best_aa_sim:
+                            best_aa_sim = aa_sim
+                        if aa_sh > best_aa_sh:
+                            best_aa_sh = aa_sh
+                        if k11_sim > best_k11_sim:
+                            best_k11_sim = k11_sim
+                        if k11_sh > best_k11_sh:
+                            best_k11_sh = k11_sh
+                        la_r, lb_r = len_by_id[rep_a.id], len_by_id[rep_b.id]
+                        if min(la_r, lb_r) / max(la_r, lb_r) >= 0.45:
+                            sc_pair = (aa_sim, aa_sh, k11_sim, k11_sh)
+                            if sc_pair > best_pair_score:
+                                best_pair_score = sc_pair
+                                best_pair_ids = (rep_a.id, rep_b.id)
+
+                if best_pair_ids is None:
+                    best_pair_ids = (cl_reps[i][0].id, cl_reps[j][0].id)
+
+                if seg_rel == "mismatch" and best_aa_sim < 0.08:
+                    continue
+
+                if seg_rel == "match":
+                    cand_ok = (best_aa_sim >= 0.012 and best_aa_sh >= 6) or (
+                        best_k11_sim >= 0.015 and best_k11_sh >= 8
+                    )
+                else:
+                    cand_ok = (
+                        best_aa_sim >= 0.015
+                        and best_aa_sh >= 6
+                        and best_k11_sh >= 25
+                    )
+                if not cand_ok:
+                    continue
+
+                sort_key = (
+                    1 if seg_rel == "match" else 0,
+                    best_aa_sim,
+                    best_k11_sim,
+                    best_aa_sh,
+                )
+                cand_edges.append(
+                    (
+                        sort_key,
+                        i,
+                        j,
+                        best_pair_ids[0],
+                        best_pair_ids[1],
+                        seg_rel,
+                        best_aa_sim,
+                        best_aa_sh,
+                        best_k11_sim,
+                        best_k11_sh,
+                    )
+                )
+
+        if cand_edges:
+            cand_edges.sort(key=lambda item: item[0], reverse=True)
+            uf_parent = list(range(n_cl))
+            comp_exp_ref: List[Optional[ViralRecord]] = list(cluster_explicit_ref)
+
+            def _uf_find(x: int) -> int:
+                while uf_parent[x] != x:
+                    uf_parent[x] = uf_parent[uf_parent[x]]
+                    x = uf_parent[x]
+                return x
+
+            merged_any = False
+            for (
+                _sk,
+                i,
+                j,
+                rep_id_a,
+                rep_id_b,
+                seg_rel,
+                b_aa_sim,
+                b_aa_sh,
+                b_k11_sim,
+                b_k11_sh,
+            ) in cand_edges:
+                ri = _uf_find(i)
+                rj = _uf_find(j)
+                if ri == rj:
+                    continue
+                if comp_exp_ref[ri] is not None and comp_exp_ref[rj] is not None:
+                    continue
+                if not _verify_pass3_cluster_pair(
+                    rep_id_a,
+                    rep_id_b,
+                    seg_rel,
+                    b_aa_sim,
+                    b_aa_sh,
+                    b_k11_sim,
+                    b_k11_sh,
+                ):
+                    continue
+                # Prefer surviving root with explicit reference
+                if comp_exp_ref[rj] is not None and comp_exp_ref[ri] is None:
+                    ri, rj = rj, ri
+                uf_parent[rj] = ri
+                if comp_exp_ref[ri] is None:
+                    comp_exp_ref[ri] = comp_exp_ref[rj]
+                merged_any = True
+
+            if merged_any:
+                comp_members: Dict[int, List[ViralRecord]] = defaultdict(list)
+                comp_order: List[int] = []
+                for idx in range(n_cl):
+                    root = _uf_find(idx)
+                    if root not in comp_members:
+                        comp_order.append(root)
+                    comp_members[root].extend(clusters[idx])
+
+                merged_clusters: List[List[ViralRecord]] = []
+                merged_seeds: List[ViralRecord] = []
+                merged_exp: List[Optional[ViralRecord]] = []
+                for root in comp_order:
+                    members = comp_members[root]
+                    exp_ref = comp_exp_ref[root]
+                    if exp_ref is not None:
+                        seed = exp_ref
+                    else:
+                        seed = min(
+                            members,
+                            key=lambda r: (
+                                -len(r.get_cds_features()),
+                                -len(r.seq),
+                                orig_order[r.id],
+                            ),
+                        )
+                    merged_clusters.append(members)
+                    merged_seeds.append(seed)
+                    merged_exp.append(exp_ref)
+                clusters = merged_clusters
+                cluster_seeds = merged_seeds
+                cluster_explicit_ref = merged_exp
 
     # Reject unassignable singleton orphan contigs (annotated or unannotated) with insufficient similarity
     if len(clusters) > 1:

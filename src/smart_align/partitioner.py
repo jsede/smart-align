@@ -9,6 +9,7 @@ Partitions viral genomes into contiguous, non-overlapping blocks:
 from __future__ import annotations
 
 import concurrent.futures
+import re
 import time
 import warnings
 from collections import Counter, defaultdict
@@ -1373,6 +1374,112 @@ def _feature_matches_name(feat: FeatureSpan, target: str) -> bool:
     return False
 
 
+_NON_ALNUM_RE = re.compile(r"[^a-z0-9]")
+_GENERIC_GENE_PREFIXES = ("hypothetical", "unnamed", "unknown", "cds_", "gp_")
+_GENERIC_GENE_TOKENS = frozenset({"?", "protein", "polyprotein", "orf"})
+
+
+def _normalize_gene_token(name: str) -> str:
+    return _NON_ALNUM_RE.sub("", name.strip().lower())
+
+
+def _is_generic_gene_label(name: str) -> bool:
+    low = name.strip().lower()
+    if not low or low in _GENERIC_GENE_TOKENS:
+        return True
+    return low.startswith(_GENERIC_GENE_PREFIXES)
+
+
+def _safe_gene_edit_distance_le_1(a: str, b: str) -> bool:
+    """
+    Returns True iff normalized alphanumeric tokens (len >= 4) have Damerau-Levenshtein
+    edit distance <= 1, explicitly excluding trailing gene-index/paralog differences
+    (e.g., ORF1a/ORF1b, ORF3/ORF6, ORF3/ORF3a, NS4A/NS4B, UL10/UL11).
+    """
+    na = _normalize_gene_token(a)
+    nb = _normalize_gene_token(b)
+    if len(na) < 4 or len(nb) < 4:
+        return False
+    if na == nb:
+        return True
+    if abs(len(na) - len(nb)) > 1:
+        return False
+
+    if len(na) == len(nb):
+        diffs = [i for i in range(len(na)) if na[i] != nb[i]]
+        if len(diffs) == 1:
+            i = diffs[0]
+            if i == len(na) - 1:
+                return False
+            if i >= len(na) - 2 and (
+                na[i].isdigit() or nb[i].isdigit() or na[-1].isdigit() or nb[-1].isdigit()
+            ):
+                return False
+            return True
+        if len(diffs) == 2:
+            i0, i1 = diffs
+            if i1 == i0 + 1 and na[i0] == nb[i1] and na[i1] == nb[i0]:
+                if na[i0].isdigit() or na[i1].isdigit():
+                    return False
+                return True
+        return False
+
+    shorter, longer = (na, nb) if len(na) < len(nb) else (nb, na)
+    diff_idx = len(shorter)
+    for idx in range(len(shorter)):
+        if shorter[idx] != longer[idx]:
+            diff_idx = idx
+            break
+    if shorter[diff_idx:] != longer[diff_idx + 1 :]:
+        return False
+    if diff_idx == len(shorter):
+        return False
+    if longer[diff_idx].isdigit():
+        return False
+    if diff_idx >= len(shorter) - 1 and diff_idx > 0 and shorter[diff_idx - 1].isdigit():
+        return False
+    return True
+
+
+def _extract_gene_tokens(feat: FeatureSpan) -> List[str]:
+    tokens: List[str] = []
+    seen: Set[str] = set()
+    if feat.gene_name:
+        g = feat.gene_name.strip()
+        if g and not _is_generic_gene_label(g):
+            tokens.append(g)
+            seen.add(g)
+    for k in ("gene", "gene_name", "Name", "name", "standard_name", "locus_tag"):
+        for val in feat.qualifiers.get(k, ()):
+            v = str(val).strip()
+            if v and v not in seen and not _is_generic_gene_label(v):
+                tokens.append(v)
+                seen.add(v)
+    return tokens
+
+
+def _features_match_exact_or_safe_fuzzy(feat_a: FeatureSpan, feat_b: FeatureSpan) -> bool:
+    if feat_a.gene_name and not _is_generic_gene_label(feat_a.gene_name):
+        if _feature_matches_name(feat_b, feat_a.gene_name):
+            return True
+    if feat_b.gene_name and not _is_generic_gene_label(feat_b.gene_name):
+        if _feature_matches_name(feat_a, feat_b.gene_name):
+            return True
+    toks_a = _extract_gene_tokens(feat_a)
+    toks_b = _extract_gene_tokens(feat_b)
+    if not toks_a or not toks_b:
+        return False
+    norm_a = {_normalize_gene_token(t) for t in toks_a} - {""}
+    norm_b = {_normalize_gene_token(t) for t in toks_b} - {""}
+    if norm_a & norm_b:
+        return True
+    for ta in toks_a:
+        for tb in toks_b:
+            if _safe_gene_edit_distance_le_1(ta, tb):
+                return True
+    return False
+
+
 def _extract_cds_segments(
     feat: FeatureSpan,
     seq_len: Optional[int] = None,
@@ -1633,11 +1740,52 @@ def _match_cds_segments_by_overlap(
                 if ov <= 0:
                     continue
                 q_len = max(1, q_phys_e - q_phys_s)
-                if (ov / q_len) >= 0.5 and (ov / ref_span_len) >= 0.5:
+                matched_std = (ov / q_len) >= 0.5 and (ov / ref_span_len) >= 0.5
+                matched_orig = (
+                    check_ref_coverage
+                    and not matched_std
+                    and (ov / q_len) >= 0.5
+                    and (ov / ref_orig_len) >= 0.5
+                )
+                matched_trunc_ortholog = False
+                if not matched_std and not matched_orig and ov >= 30:
+                    shared_5p = (
+                        abs(q_phys_e - le) <= 15
+                        if ref_feat.strand == -1
+                        else abs(q_phys_s - ls) <= 15
+                    )
+                    if ((ov / q_len) >= 0.35 or shared_5p) and _features_match_exact_or_safe_fuzzy(
+                        ref_feat, q_feat
+                    ):
+                        if _has_same_frame_overlap(
+                            lo,
+                            phys_s,
+                            phys_e,
+                            _fs,
+                            _sp,
+                            ref_feat.strand,
+                            q_phys_s,
+                            q_phys_e,
+                            _q_fs,
+                            _q_sp,
+                            q_feat.strand,
+                        ):
+                            matched_trunc_ortholog = True
+
+                if matched_std or matched_orig or matched_trunc_ortholog:
                     if check_ref_coverage:
-                        if _is_distinct_alt_frame_orf(
-                            lo, ref_feat, phys_s, phys_e, _fs, _sp,
-                            q_feat, q_phys_s, q_phys_e, _q_fs, _q_sp,
+                        if not matched_trunc_ortholog and _is_distinct_alt_frame_orf(
+                            lo,
+                            ref_feat,
+                            phys_s,
+                            phys_e,
+                            _fs,
+                            _sp,
+                            q_feat,
+                            q_phys_s,
+                            q_phys_e,
+                            _q_fs,
+                            _q_sp,
                             genetic_code=genetic_code,
                         ):
                             continue
@@ -1646,25 +1794,19 @@ def _match_cds_segments_by_overlap(
                         )
                         if paired_ref < 0.45 * min(q_len, ref_orig_len):
                             continue
-                        score = min(ov, paired_ref) / max(q_len, ref_orig_len)
+                        base_score = min(ov, paired_ref) / max(q_len, ref_orig_len)
+                        if matched_std:
+                            score = base_score
+                        elif matched_orig:
+                            score = 0.99 * base_score
+                        else:
+                            score = 0.95 * base_score
                         candidates.append((score, paired_ref, (feat_idx, sub_idx), q_idx))
                     else:
                         union_len = max(1, max(q_phys_e, le) - min(q_phys_s, ls))
                         jaccard = ov / union_len
-                        candidates.append((jaccard, ov, (feat_idx, sub_idx), q_idx))
-                elif check_ref_coverage and (ov / q_len) >= 0.5 and (ov / ref_orig_len) >= 0.5:
-                    if _is_distinct_alt_frame_orf(
-                        lo, ref_feat, phys_s, phys_e, _fs, _sp,
-                        q_feat, q_phys_s, q_phys_e, _q_fs, _q_sp,
-                        genetic_code=genetic_code,
-                    ):
-                        continue
-                    paired_ref, _ = lo.aligned_ref_coverage_for_query_span(
-                        q_phys_s, q_phys_e, ref_bounds=(phys_s, phys_e)
-                    )
-                    if paired_ref >= 0.45 * min(q_len, ref_orig_len):
-                        score = 0.99 * (min(ov, paired_ref) / max(q_len, ref_orig_len))
-                        candidates.append((score, paired_ref, (feat_idx, sub_idx), q_idx))
+                        score = jaccard if matched_std else 0.95 * jaccard
+                        candidates.append((score, ov, (feat_idx, sub_idx), q_idx))
 
     pair_seg_hits: Dict[Tuple[int, int], Set[int]] = defaultdict(set)
     for _sc, _pr, (fi, si), q_idx in candidates:

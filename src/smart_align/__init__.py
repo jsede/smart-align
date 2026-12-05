@@ -3,6 +3,7 @@ Smart-Align: Codon-Aware Partitioned Viral Genome Multiple Sequence Aligner.
 """
 from __future__ import annotations
 
+import json
 import time
 import warnings
 from collections import Counter
@@ -228,6 +229,7 @@ def write_alignment_outputs(
     partitions: Optional[Union[str, Path]] = None,
     per_gene_dir: Optional[Union[str, Path]] = None,
     strip_stops: bool = False,
+    include_defective_per_gene: bool = False,
     genetic_code: Optional[int] = None,
     algorithm: str = "auto",
     accuracy: str = "default",
@@ -302,6 +304,7 @@ def write_alignment_outputs(
                 partitions=seg_part,
                 per_gene_dir=seg_pg,
                 strip_stops=strip_stops,
+                include_defective_per_gene=include_defective_per_gene,
                 genetic_code=eff_gc,
                 algorithm=algorithm,
                 accuracy=accuracy,
@@ -321,6 +324,9 @@ def write_alignment_outputs(
                 for pg_file in sorted(seg_pg.glob("*.fasta")):
                     if pg_file not in all_output_paths:
                         all_output_paths.append(pg_file)
+                excl_tsv = seg_pg / "per_gene_excluded.tsv"
+                if excl_tsv.is_file() and excl_tsv not in all_output_paths:
+                    all_output_paths.append(excl_tsv)
 
         if qc_tsv is not None:
             t_qc_0 = time.perf_counter()
@@ -337,6 +343,15 @@ def write_alignment_outputs(
             export_wall_sec,
         )
 
+        if per_gene_dir is not None:
+            all_pg_excluded: List[Dict[str, Any]] = []
+            for seg_tag, sr in result.segment_results.items():
+                for item in (sr.summary_report.get("per_gene_excluded") or []):
+                    entry = dict(item)
+                    entry.setdefault("segment_id", seg_tag)
+                    all_pg_excluded.append(entry)
+            result.summary_report["per_gene_excluded"] = all_pg_excluded
+
         if manifest is not None:
             man_path = Path(manifest)
             blocks_data = {
@@ -349,7 +364,7 @@ def write_alignment_outputs(
                 for sr in result.segment_results.values()
                 for item in (sr.summary_report.get("skipped_records") or [])
             ]
-            write_manifest_json(
+            payload = write_manifest_json(
                 man_path,
                 mafft_bin=mafft_bin,
                 cli_args=cli_args,
@@ -366,6 +381,13 @@ def write_alignment_outputs(
                 timings_sub_sec=sub_timings,
                 peak_rss_mb=peak_rss,
             )
+            if per_gene_dir is not None or "per_gene_excluded" in result.summary_report:
+                pg_excl = list(result.summary_report.get("per_gene_excluded") or [])
+                payload["per_gene_excluded"] = pg_excl
+                payload.setdefault("qc_summary", {})
+                payload["qc_summary"]["per_gene_excluded_count"] = len(pg_excl)
+                payload["qc_summary"]["per_gene_excluded"] = pg_excl
+                man_path.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
             outputs["manifest"] = man_path
 
         return outputs
@@ -457,6 +479,7 @@ def write_alignment_outputs(
             result=result,
             output_dir=per_gene_dir,
             strip_stops=strip_stops,
+            include_defective_per_gene=include_defective_per_gene,
             genetic_code=eff_gc,
             mafft_bin=mafft_bin,
             algorithm=algorithm,
@@ -483,7 +506,7 @@ def write_alignment_outputs(
     if manifest is not None:
         man_path = Path(manifest)
         manifest_blocks = blocks_to_table(result.blocks, include_excluded=True)
-        write_manifest_json(
+        payload = write_manifest_json(
             man_path,
             mafft_bin=mafft_bin,
             cli_args=cli_args,
@@ -500,6 +523,13 @@ def write_alignment_outputs(
             timings_sub_sec=sub_timings,
             peak_rss_mb=peak_rss,
         )
+        if per_gene_dir is not None or "per_gene_excluded" in result.summary_report:
+            pg_excl = list(result.summary_report.get("per_gene_excluded") or [])
+            payload["per_gene_excluded"] = pg_excl
+            payload.setdefault("qc_summary", {})
+            payload["qc_summary"]["per_gene_excluded_count"] = len(pg_excl)
+            payload["qc_summary"]["per_gene_excluded"] = pg_excl
+            man_path.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
         outputs["manifest"] = man_path
 
     return outputs
@@ -1046,6 +1076,7 @@ def align_file(
     partitions: Optional[Union[str, Path]] = None,
     per_gene_dir: Optional[Union[str, Path]] = None,
     strip_stops: bool = False,
+    include_defective_per_gene: bool = False,
     manifest: Optional[Union[str, Path]] = None,
     accuracy: str = "default",
     protein_aligner: str = "mafft",
@@ -1123,6 +1154,7 @@ def align_file(
             partitions=partitions,
             per_gene_dir=per_gene_dir,
             strip_stops=strip_stops,
+            include_defective_per_gene=include_defective_per_gene,
             genetic_code=genetic_code,
             algorithm=algorithm,
             accuracy=accuracy,

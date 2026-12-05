@@ -22,6 +22,12 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple, Uni
 from urllib.parse import unquote
 from xml.sax.saxutils import escape
 
+from smart_align.codon import (
+    GENETIC_CODE_TABLES,
+    is_stop_codon,
+    reverse_complement,
+    translate_dna,
+)
 from smart_align.models import (
     AlignedBlock,
     FeatureSpan,
@@ -37,6 +43,9 @@ from smart_align.models import (
 
 _GENBANK_MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
 _XML_ILLEGAL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ufffe\uffff]")
+_RNA_EDIT_SLIPPERY_RE = re.compile(r"A{4,6}G{2,5}")
+_TRANSL_EXCEPT_POS_RE = re.compile(r"pos:\s*(?:<|>)?(\d+)(?:\.\.(?:<|>)?(\d+))?")
+_TRANSL_EXCEPT_AA_RE = re.compile(r"aa:\s*([A-Za-z0-9_*]+)")
 _UNQUOTED_GB_QUALIFIERS = frozenset({"codon_start", "transl_table", "number", "estimated_length"})
 _VALUELESS_GB_QUALIFIERS = frozenset(
     {
@@ -265,6 +274,140 @@ def parse_location_string(loc_str: str) -> Tuple[int, int, int, bool, bool, List
     """
     s, e, strand, ps, pe, sub_locs, _ = _parse_location_detailed(loc_str)
     return s, e, strand, ps, pe, sub_locs
+
+
+def _has_rna_editing_evidence(feat: FeatureSpan) -> bool:
+    if "pseudo" in feat.qualifiers or "pseudogene" in feat.qualifiers:
+        return False
+    exc_text = " ".join(str(v) for v in feat.qualifiers.get("exception", [])).lower()
+    if "rna editing" in exc_text:
+        return True
+    note_text = " ".join(str(v) for v in feat.qualifiers.get("note", [])).lower()
+    if any(
+        kw in note_text
+        for kw in (
+            "rna editing",
+            "non-templated",
+            "cotranscriptional",
+            "co-transcriptional",
+            "stuttering",
+        )
+    ):
+        return True
+    for raw_tex in feat.qualifiers.get("transl_except", []):
+        tex = str(raw_tex).strip()
+        if not tex:
+            continue
+        pos_m = _TRANSL_EXCEPT_POS_RE.search(tex)
+        if pos_m is None:
+            return True
+        p_s0 = int(pos_m.group(1)) - 1
+        p_e0 = int(pos_m.group(2)) if pos_m.group(2) else (p_s0 + 1)
+        if not (feat.start <= p_s0 < feat.end and p_s0 < p_e0 <= feat.end):
+            continue
+        aa_m = _TRANSL_EXCEPT_AA_RE.search(tex)
+        aa_val = aa_m.group(1).lower() if aa_m else ""
+        if feat.strand == -1:
+            is_5p_start = p_e0 >= feat.end - 3
+            is_3p_end = p_s0 <= feat.start + 3
+        else:
+            is_5p_start = p_s0 <= feat.start + 3
+            is_3p_end = p_e0 >= feat.end - 3
+        if aa_val == "met" and is_5p_start:
+            continue
+        if aa_val == "term" and is_3p_end:
+            continue
+        return True
+    return False
+
+
+def _synthesize_rna_editing_sublocations(feat: FeatureSpan, full_seq: str) -> None:
+    if feat.feature_type != "CDS" or len(feat.sub_locations) > 1:
+        return
+    seq_len = len(full_seq)
+    s, e = feat.start, feat.end
+    if not (0 <= s < e <= seq_len):
+        return
+    feat_len = e - s
+    if feat_len < 60 or feat_len % 3 == 0:
+        return
+    if not _has_rna_editing_evidence(feat):
+        return
+
+    dna_raw = reverse_complement(full_seq[s:e]) if feat.strand == -1 else full_seq[s:e]
+    dna_upper = dna_raw.upper().replace("U", "T")
+    overlap = 1 if (feat_len % 3 == 2) else 2
+
+    table = 1
+    if "transl_table" in feat.qualifiers and feat.qualifiers["transl_table"]:
+        try:
+            cand_tbl = int(feat.qualifiers["transl_table"][0])
+            if cand_tbl in GENETIC_CODE_TABLES:
+                table = cand_tbl
+        except (ValueError, TypeError):
+            table = 1
+
+    trans_vals = feat.qualifiers.get("translation", [])
+    trans_clean = trans_vals[0].strip().rstrip("*").upper() if trans_vals and trans_vals[0] else ""
+    unedited_aa: Optional[str] = None
+    if trans_clean:
+        unedited_cod = dna_upper[: (len(dna_upper) // 3) * 3]
+        if len(unedited_cod) >= 3:
+            unedited_aa = translate_dna(unedited_cod, table=table, allow_partial=False).rstrip("*")
+
+    # Candidate: (tier_rank, not_has_term, split_c) where tier_rank 0 = exact/prefix trans or no trans, 1 = unedited-trans submitter artifact
+    best_cand: Optional[Tuple[int, int, int]] = None
+    for m in _RNA_EDIT_SLIPPERY_RE.finditer(dna_upper):
+        split_c = m.end()
+        if split_c < overlap + 3 or (feat_len - (split_c - overlap)) < 3:
+            continue
+        cat_dna = dna_upper[:split_c] + dna_upper[split_c - overlap :]
+        if len(cat_dna) % 3 != 0 or len(cat_dna) < 6:
+            continue
+        aa_full = translate_dna(cat_dna, table=table, allow_partial=False)
+        has_term = is_stop_codon(cat_dna[-3:], table=table, allow_ambiguous=True)
+        aa_body = aa_full[:-1] if (has_term and aa_full.endswith("*")) else aa_full
+        if "*" in aa_body:
+            continue
+
+        if trans_clean:
+            min_cmp = min(len(aa_body), len(trans_clean))
+            if min_cmp >= 20 and (
+                aa_body == trans_clean
+                or aa_body.startswith(trans_clean)
+                or trans_clean.startswith(aa_body)
+            ):
+                cand = (0, 0 if has_term else 1, split_c)
+            else:
+                pre_codons = m.start() // 3
+                if (
+                    pre_codons >= 10
+                    and has_term
+                    and unedited_aa is not None
+                    and (unedited_aa == trans_clean or unedited_aa.startswith(trans_clean))
+                    and aa_body[:pre_codons] == trans_clean[:pre_codons]
+                ):
+                    cand = (1, 0, split_c)
+                else:
+                    continue
+        else:
+            cand = (0, 0 if has_term else 1, split_c)
+
+        if best_cand is None or cand < best_cand:
+            best_cand = cand
+
+    if best_cand is None:
+        return
+
+    split_c = best_cand[2]
+    if feat.strand == -1:
+        split_g = e - split_c
+        feat.sub_locations = [(s, split_g + overlap), (split_g, e)]
+    else:
+        split_g = s + split_c
+        feat.sub_locations = [(s, split_g), (split_g - overlap, e)]
+    feat.phase = 0
+    feat.qualifiers.setdefault("smart_align_synthesized_rna_edit", ["true"])
 
 
 def _parse_genbank_entry(entry: str, circular: bool = False) -> ViralRecord:
@@ -510,6 +653,8 @@ def _parse_genbank_entry(entry: str, circular: bool = False) -> ViralRecord:
     full_seq = "".join(seq_parts)
     seq_len = len(full_seq)
     if seq_len > 0:
+        for feat in features:
+            _synthesize_rna_editing_sublocations(feat, full_seq)
         is_circular_locus = circular or ("circular" in metadata.get("LOCUS", "").lower().split())
         for feat in features:
             if len(feat.sub_locations) >= 2:
