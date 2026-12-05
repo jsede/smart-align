@@ -329,7 +329,7 @@ class TestM4NonCollinearFastPathAndCacheRelease(unittest.TestCase):
             self.assertTrue(lo_ref._aligned)
             gp.release_caches()
             self.assertEqual(gp.liftovers, {})
-            self.assertEqual(gp._temp_caches, [])
+            self.assertFalse(hasattr(gp, "_temp_caches"))
             self.assertFalse(lo_ref._aligned)
             self.assertEqual(lo_ref._ref_aln, "")
 

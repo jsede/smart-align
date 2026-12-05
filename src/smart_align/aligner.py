@@ -1059,87 +1059,13 @@ def _run_3frame_dp(
                 if (d_max - d_min) + 2 * half_w >= L:
                     use_full = True
 
-    # Single-frame baseline score (no frameshift jumps) for FS_MIN_GAIN comparison
-    n_sf = L // 3
-    if n_sf > 0:
-        g_ext = _G_EXT
-        neg_inf = _NEG_INF
-        sf_aa_idx = [0] + [codons3_idx[i_sf * 3] for i_sf in range(1, n_sf + 1)]
-        if d_min is not None and d_max is not None and not use_full:
-            d_sf_lo = (d_min // 3) - 2
-            d_sf_hi = (d_max // 3) + 2
-            sf_hw = (half_w // 3) + 40
-            sf_prev = [neg_inf] * (n_sf + 1)
-            sf_curr = [neg_inf] * (n_sf + 1)
-            hi_0 = min(n_sf, max(0, d_sf_hi + sf_hw))
-            sf_prev[0] = 0
-            for i_sf in range(1, hi_0 + 1):
-                sf_prev[i_sf] = i_sf * g_ext
-            prev_lo_sf = 0
-            prev_hi_sf = hi_0
-            for j in range(1, M + 1):
-                sc_row = col_scores_idx[j - 1]
-                lo_sf = j + d_sf_lo - sf_hw
-                if lo_sf < 0:
-                    lo_sf = 0
-                elif lo_sf > n_sf:
-                    lo_sf = n_sf
-                hi_sf = n_sf if j == M else (j + d_sf_hi + sf_hw)
-                if hi_sf < 0:
-                    hi_sf = 0
-                elif hi_sf > n_sf:
-                    hi_sf = n_sf
-                if lo_sf == 0:
-                    sf_curr[0] = sf_prev[0] + g_ext
-                i_start_sf = 1 if lo_sf == 0 else lo_sf
-                for i_sf in range(i_start_sf, hi_sf + 1):
-                    v1 = sf_prev[i_sf - 1] + sc_row[sf_aa_idx[i_sf]]
-                    v2 = sf_prev[i_sf] + g_ext
-                    v3 = sf_curr[i_sf - 1] + g_ext
-                    sf_curr[i_sf] = v1 if (v1 >= v2 and v1 >= v3) else (v2 if v2 >= v3 else v3)
-                if j < M:
-                    sf_prev[prev_lo_sf : prev_hi_sf + 1] = [neg_inf] * (prev_hi_sf - prev_lo_sf + 1)
-                    sf_prev, sf_curr = sf_curr, sf_prev
-                    prev_lo_sf = lo_sf
-                    prev_hi_sf = hi_sf
-            single_score = sf_curr[n_sf]
-        else:
-            if L * M <= 400_000:
-                sf_half_w = max(n_sf, M) + 5
-            else:
-                sf_half_w = max(80, abs(n_sf - M) + 40)
-            prev_row = [neg_inf] * (M + 1)
-            curr_row = [neg_inf] * (M + 1)
-            prev_row[0] = 0
-            hi_0 = min(M, sf_half_w)
-            for j in range(1, hi_0 + 1):
-                prev_row[j] = j * g_ext
-            prev_lo_sf = 0
-            prev_hi_sf = hi_0
-            for i_sf in range(1, n_sf + 1):
-                aa_idx = sf_aa_idx[i_sf]
-                c_center = int(round(i_sf * M / n_sf))
-                j_lo = max(0, c_center - sf_half_w)
-                j_hi = min(M, c_center + sf_half_w)
-                if j_lo == 0:
-                    curr_row[0] = prev_row[0] + g_ext
-                for j in range(max(1, j_lo), j_hi + 1):
-                    sc = col_scores_idx[j - 1][aa_idx]
-                    v1 = prev_row[j - 1] + sc
-                    v2 = prev_row[j] + g_ext
-                    v3 = curr_row[j - 1] + g_ext
-                    curr_row[j] = v1 if (v1 >= v2 and v1 >= v3) else (v2 if v2 >= v3 else v3)
-                if i_sf < n_sf:
-                    prev_row[prev_lo_sf : prev_hi_sf + 1] = [neg_inf] * (prev_hi_sf - prev_lo_sf + 1)
-                    prev_row, curr_row = curr_row, prev_row
-                    prev_lo_sf = j_lo
-                    prev_hi_sf = j_hi
-            single_score = curr_row[M]
-    else:
-        single_score = _NEG_INF
-
     is_n1 = [False] + [ch == "N" for ch in nt_seq]
     is_nn2 = [False, False] + [is_n1[k - 1] and is_n1[k] for k in range(2, L + 1)]
+
+    eff_half_w = half_w
+    eff_use_full = use_full
+    eff_d_min = d_min
+    eff_d_max = d_max
 
     total_score, bt_cols, col_los, col_his = _solve_3frame_dp_pass(
         L, M, codons3_idx, is_n1, is_nn2, col_scores_idx, half_w, use_full, d_min=d_min, d_max=d_max
@@ -1191,13 +1117,99 @@ def _run_3frame_dp(
         wide_full = (L * M) <= 2_500_000 or (
             wide_hw >= L if d_min is None else ((d_max - d_min) + 2 * wide_hw >= L)
         )
+        eff_half_w = wide_hw
+        eff_use_full = wide_full
         total_score, bt_cols, col_los, col_his = _solve_3frame_dp_pass(
             L, M, codons3_idx, is_n1, is_nn2, col_scores_idx, wide_hw, wide_full, d_min=d_min, d_max=d_max
         )
         if not wide_full and (total_score <= _NEG_INF // 2 or _trace_hits_band_edge(bt_cols, col_los, col_his)):
+            eff_half_w = L + 1
+            eff_use_full = True
+            eff_d_min = None
+            eff_d_max = None
             total_score, bt_cols, col_los, col_his = _solve_3frame_dp_pass(
                 L, M, codons3_idx, is_n1, is_nn2, col_scores_idx, L + 1, True
             )
+
+    # Single-frame baseline score (no frameshift jumps) for FS_MIN_GAIN comparison,
+    # computed once using the settled band/full mode after any fallback.
+    n_sf = L // 3
+    if n_sf > 0:
+        g_ext = _G_EXT
+        neg_inf = _NEG_INF
+        sf_aa_idx = [0] + [codons3_idx[i_sf * 3] for i_sf in range(1, n_sf + 1)]
+        if eff_d_min is not None and eff_d_max is not None and not eff_use_full:
+            d_sf_lo = (eff_d_min // 3) - 2
+            d_sf_hi = (eff_d_max // 3) + 2
+            sf_hw = (eff_half_w // 3) + 40
+            sf_prev = [neg_inf] * (n_sf + 1)
+            sf_curr = [neg_inf] * (n_sf + 1)
+            hi_0 = min(n_sf, max(0, d_sf_hi + sf_hw))
+            sf_prev[0] = 0
+            for i_sf in range(1, hi_0 + 1):
+                sf_prev[i_sf] = i_sf * g_ext
+            prev_lo_sf = 0
+            prev_hi_sf = hi_0
+            for j in range(1, M + 1):
+                sc_row = col_scores_idx[j - 1]
+                lo_sf = j + d_sf_lo - sf_hw
+                if lo_sf < 0:
+                    lo_sf = 0
+                elif lo_sf > n_sf:
+                    lo_sf = n_sf
+                hi_sf = n_sf if j == M else (j + d_sf_hi + sf_hw)
+                if hi_sf < 0:
+                    hi_sf = 0
+                elif hi_sf > n_sf:
+                    hi_sf = n_sf
+                if lo_sf == 0:
+                    sf_curr[0] = sf_prev[0] + g_ext
+                i_start_sf = 1 if lo_sf == 0 else lo_sf
+                for i_sf in range(i_start_sf, hi_sf + 1):
+                    v1 = sf_prev[i_sf - 1] + sc_row[sf_aa_idx[i_sf]]
+                    v2 = sf_prev[i_sf] + g_ext
+                    v3 = sf_curr[i_sf - 1] + g_ext
+                    sf_curr[i_sf] = v1 if (v1 >= v2 and v1 >= v3) else (v2 if v2 >= v3 else v3)
+                if j < M:
+                    sf_prev[prev_lo_sf : prev_hi_sf + 1] = [neg_inf] * (prev_hi_sf - prev_lo_sf + 1)
+                    sf_prev, sf_curr = sf_curr, sf_prev
+                    prev_lo_sf = lo_sf
+                    prev_hi_sf = hi_sf
+            single_score = sf_curr[n_sf]
+        else:
+            if eff_use_full:
+                sf_half_w = max(n_sf, M) + 5
+            else:
+                sf_half_w = max(80, abs(n_sf - M) + 40, (eff_half_w // 3) + 40)
+            prev_row = [neg_inf] * (M + 1)
+            curr_row = [neg_inf] * (M + 1)
+            prev_row[0] = 0
+            hi_0 = min(M, sf_half_w)
+            for j in range(1, hi_0 + 1):
+                prev_row[j] = j * g_ext
+            prev_lo_sf = 0
+            prev_hi_sf = hi_0
+            for i_sf in range(1, n_sf + 1):
+                aa_idx = sf_aa_idx[i_sf]
+                c_center = int(round(i_sf * M / n_sf))
+                j_lo = max(0, c_center - sf_half_w)
+                j_hi = min(M, c_center + sf_half_w)
+                if j_lo == 0:
+                    curr_row[0] = prev_row[0] + g_ext
+                for j in range(max(1, j_lo), j_hi + 1):
+                    sc = col_scores_idx[j - 1][aa_idx]
+                    v1 = prev_row[j - 1] + sc
+                    v2 = prev_row[j] + g_ext
+                    v3 = curr_row[j - 1] + g_ext
+                    curr_row[j] = v1 if (v1 >= v2 and v1 >= v3) else (v2 if v2 >= v3 else v3)
+                if i_sf < n_sf:
+                    prev_row[prev_lo_sf : prev_hi_sf + 1] = [neg_inf] * (prev_hi_sf - prev_lo_sf + 1)
+                    prev_row, curr_row = curr_row, prev_row
+                    prev_lo_sf = j_lo
+                    prev_hi_sf = j_hi
+            single_score = curr_row[M]
+    else:
+        single_score = _NEG_INF
 
     if total_score <= _NEG_INF // 2:
         return {

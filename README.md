@@ -263,6 +263,8 @@ smart-align circovirus_cohort.gb -o circo_aligned --circular --auto-orient -t 8
 * **Segment Merging, Collinearity & Lossless Reconstruction:** Pass-3 segment merging unifies `orthomyxoviridae` (**`18 → 8` segments**) and `arenaviridae` (**`11 → 2` segments**) with **0 false merges**; false `NON_COLLINEAR` warnings drop **`10 → 0`** (`10/10` clean); lossless round-trip remains **`10/10` PASS**.
 * **Frame-Breaking Indels & Speed/Memory:** Pooled frame-breaking internal CDS gap runs drop **`960 (5.36%) → 754 (4.24%)`** (`hepadnaviridae` `90 → 0`, `coronaviridae` `271 → 68`), compared with `6,004 (35.41%)` in Naive MAFFT (**8.35×** reduction). Total wall-clock runtime improves **4.24×** (**`2,901.64s → 684.27s`**) and max peak RSS drops **76.2%** (**`3,786.55 MB → 902.02 MB`**).
 
+![Coding-Frame Preservation Across 10 Real-World GenBank Viral Panels](benchmarks/figures/fig1_frame_disruption_comparison.png)
+
 | Family (Scope) | `N` (Segs) | Time (`v0.1 → v0.2`) | Peak RSS (`v0.1 → v0.2`) | `validate` Cons. (%) | SA FB Indels (%) [Disr. CDS] | MAFFT FB Indels (%) [Disr. CDS] | HyPhy `per_gene` |
 |---|---:|---:|---:|---:|---:|---:|:---:|
 | `coronaviridae` (PEDV) | 70 (1) | 579.02s → **69.18s** | 3,786.5 → **802.5 MB** | **PASS 100.00%** | 6.37% [68/428] | 1.54% [3/428] | **PASS** (8 MSAs) |

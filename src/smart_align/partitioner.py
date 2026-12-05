@@ -2313,30 +2313,19 @@ class GenomePartitioner:
             self._resolved_miniprot = None
 
         self.liftovers: Dict[str, PairwiseLiftover] = {}
-        self._temp_caches: List[Any] = []
         self.skipped_records: List[Tuple[str, str]] = []
         self.active_records: List[ViralRecord] = list(self.records)
         self.last_timings: Dict[str, float] = {}
 
     def release_caches(self) -> None:
         """
-        Releases cached PairwiseLiftover alignment strings/maps and temporary
-        partitioning caches immediately after `build_blocks()` finishes.
+        Releases cached PairwiseLiftover alignment strings/maps immediately
+        after `build_blocks()` finishes.
         """
         for lo in self.liftovers.values():
             if hasattr(lo, "release_alignments"):
                 lo.release_alignments()
         self.liftovers.clear()
-        for cache_obj in self._temp_caches:
-            if isinstance(cache_obj, dict):
-                for v in cache_obj.values():
-                    lo_v = v[0] if (isinstance(v, tuple) and v) else v
-                    if hasattr(lo_v, "release_alignments"):
-                        lo_v.release_alignments()
-                cache_obj.clear()
-            elif isinstance(cache_obj, list):
-                cache_obj.clear()
-        self._temp_caches.clear()
         _ref_rc_11mer_info.cache_clear()
 
     def _select_priority_feature(
