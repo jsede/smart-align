@@ -3,6 +3,7 @@ Smart-Align: Codon-Aware Partitioned Viral Genome Multiple Sequence Aligner.
 """
 from __future__ import annotations
 
+import time
 import warnings
 from collections import Counter
 from pathlib import Path
@@ -47,6 +48,7 @@ from smart_align.models import (
     GenomeBlock,
     TransformRecord,
     ViralRecord,
+    get_peak_rss_mb,
     is_origin_wrapped_feature,
     resolve_executable,
     resolve_feature_bio_5p_phase,
@@ -66,6 +68,59 @@ from smart_align.stitcher import stitch_alignment, write_per_gene_msas
 from smart_align.validator import validate_alignment
 
 __version__ = "0.1.0"
+
+TIMING_STAGE_KEYS: Tuple[str, ...] = (
+    "parse_io",
+    "preprocess",
+    "liftover",
+    "partition_and_collinearity",
+    "block_msa",
+    "frameshift_dp",
+    "stitch",
+    "per_gene_msa",
+    "export_io",
+    "total",
+)
+
+
+def _empty_timings_sec() -> Dict[str, float]:
+    return {k: 0.0 for k in TIMING_STAGE_KEYS}
+
+
+def _empty_timings_sub_sec() -> Dict[str, Any]:
+    return {
+        "preprocess": {
+            "auto_orient": 0.0,
+            "circular_rotate": 0.0,
+            "assign_segments": 0.0,
+        },
+        "liftover_thread_sec": 0.0,
+        "block_msa_wall_sec": 0.0,
+        "frameshift_dp_thread_sec": 0.0,
+    }
+
+
+def _normalize_timings_sec(raw: Optional[Dict[str, Any]]) -> Dict[str, float]:
+    base = _empty_timings_sec()
+    if raw:
+        for k in TIMING_STAGE_KEYS:
+            if k in raw and raw[k] is not None:
+                base[k] = round(max(0.0, float(raw[k])), 6)
+    return base
+
+
+def _normalize_timings_sub_sec(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    base = _empty_timings_sub_sec()
+    if raw:
+        pp = raw.get("preprocess") or {}
+        if isinstance(pp, dict):
+            for k in ("auto_orient", "circular_rotate", "assign_segments"):
+                if k in pp and pp[k] is not None:
+                    base["preprocess"][k] = round(max(0.0, float(pp[k])), 6)
+        for k in ("liftover_thread_sec", "block_msa_wall_sec", "frameshift_dp_thread_sec"):
+            if k in raw and raw[k] is not None:
+                base[k] = round(max(0.0, float(raw[k])), 6)
+    return base
 
 
 def resolve_reference_records(
@@ -193,8 +248,29 @@ def write_alignment_outputs(
     outputs: Dict[str, Path] = {}
     all_output_paths: List[Path] = []
     eff_gc = int(genetic_code if genetic_code is not None else result.summary_report.get("genetic_code", 1))
+    t_export_start = time.perf_counter()
+
+    def _finalize_export_timings(per_gene_sec: float, export_io_sec: float, export_wall_sec: float) -> Tuple[Dict[str, float], Dict[str, Any], Dict[str, float]]:
+        timings = _normalize_timings_sec(result.timings_sec or result.summary_report.get("timings_sec"))
+        sub_timings = _normalize_timings_sub_sec(result.summary_report.get("timings_sub_sec"))
+        prev_pg = timings["per_gene_msa"]
+        prev_exp = timings["export_io"]
+        pre_export_stages = sum(timings[k] for k in TIMING_STAGE_KEYS[:7])
+        base_pre_export = max(pre_export_stages, timings["total"] - prev_pg - prev_exp)
+        timings["per_gene_msa"] = round(max(0.0, per_gene_sec), 6)
+        timings["export_io"] = round(max(0.0, export_io_sec), 6)
+        stage_sum = sum(timings[k] for k in TIMING_STAGE_KEYS if k != "total")
+        timings["total"] = round(max(stage_sum, base_pre_export + max(0.0, export_wall_sec)), 6)
+        peak_rss = get_peak_rss_mb()
+        result.timings_sec = dict(timings)
+        result.summary_report["timings_sec"] = dict(timings)
+        result.summary_report["timings_sub_sec"] = sub_timings
+        result.summary_report["peak_rss_mb"] = peak_rss
+        return timings, sub_timings, peak_rss
 
     if result.segment_results:
+        acc_per_gene_msa = 0.0
+        acc_export_io = 0.0
         for seg_tag, seg_res in result.segment_results.items():
             seg_prefix = Path(f"{out_p}_{seg_tag}")
             seg_btsv = (
@@ -234,6 +310,9 @@ def write_alignment_outputs(
                 threads=threads,
                 mafft_bin=mafft_bin,
             )
+            seg_t = seg_res.timings_sec or seg_res.summary_report.get("timings_sec") or {}
+            acc_per_gene_msa += max(0.0, float(seg_t.get("per_gene_msa", 0.0)))
+            acc_export_io += max(0.0, float(seg_t.get("export_io", 0.0)))
             for k, p in seg_outs.items():
                 outputs[f"{seg_tag}:{k}"] = p
                 if k != "per_gene_dir":
@@ -244,10 +323,19 @@ def write_alignment_outputs(
                         all_output_paths.append(pg_file)
 
         if qc_tsv is not None:
+            t_qc_0 = time.perf_counter()
             qc_path = Path(qc_tsv)
             write_qc_tsv(result.qc_records, qc_path)
             outputs["qc_tsv"] = qc_path
             all_output_paths.append(qc_path)
+            acc_export_io += max(0.0, time.perf_counter() - t_qc_0)
+
+        export_wall_sec = max(0.0, time.perf_counter() - t_export_start)
+        timings, sub_timings, peak_rss = _finalize_export_timings(
+            acc_per_gene_msa,
+            acc_export_io,
+            export_wall_sec,
+        )
 
         if manifest is not None:
             man_path = Path(manifest)
@@ -274,6 +362,9 @@ def write_alignment_outputs(
                 extra_tool_bins=extra_tool_bins,
                 input_paths=input_paths,
                 output_paths=all_output_paths,
+                timings_sec=timings,
+                timings_sub_sec=sub_timings,
+                peak_rss_mb=peak_rss,
             )
             outputs["manifest"] = man_path
 
@@ -353,7 +444,9 @@ def write_alignment_outputs(
         outputs["partitions"] = part_path
         all_output_paths.append(part_path)
 
+    per_gene_sec = 0.0
     if per_gene_dir is not None:
+        t_pg_0 = time.perf_counter()
         raw_core_ids = result.summary_report.get("core_ids")
         pg_core_ids = (
             set(raw_core_ids)
@@ -377,6 +470,15 @@ def write_alignment_outputs(
         )
         outputs["per_gene_dir"] = Path(per_gene_dir)
         all_output_paths.extend(pg_written.values())
+        per_gene_sec = max(0.0, time.perf_counter() - t_pg_0)
+
+    export_wall_sec = max(0.0, time.perf_counter() - t_export_start)
+    export_io_sec = max(0.0, export_wall_sec - per_gene_sec)
+    timings, sub_timings, peak_rss = _finalize_export_timings(
+        per_gene_sec,
+        export_io_sec,
+        export_wall_sec,
+    )
 
     if manifest is not None:
         man_path = Path(manifest)
@@ -394,6 +496,9 @@ def write_alignment_outputs(
             extra_tool_bins=extra_tool_bins,
             input_paths=input_paths,
             output_paths=all_output_paths,
+            timings_sec=timings,
+            timings_sub_sec=sub_timings,
+            peak_rss_mb=peak_rss,
         )
         outputs["manifest"] = man_path
 
@@ -426,6 +531,7 @@ def _align_single_cohort(
     core_size: int = 100,
     block_mode: str = "reference",
 ) -> AlignmentResult:
+    t_cohort_0 = time.perf_counter()
     raw_seq_by_id = {r.id: r.seq for r in records}
     work_records = [r.copy() for r in records]
     anchor_ref = (
@@ -436,7 +542,12 @@ def _align_single_cohort(
     flipped_map: Dict[str, bool] = {r.id: False for r in work_records}
     rot_map: Dict[str, int] = {r.id: 0 for r in work_records}
 
+    sub_auto_orient = 0.0
+    sub_circular_rotate = 0.0
+    wrap_tag_sec = 0.0
+
     if auto_orient:
+        t_ao_0 = time.perf_counter()
         work_records, flipped_map = auto_orient_records(
             work_records,
             reference=anchor_ref,
@@ -444,15 +555,19 @@ def _align_single_cohort(
             mafft_bin=mafft_bin,
         )
         anchor_ref = next((r for r in work_records if r.id == anchor_ref.id), anchor_ref)
+        sub_auto_orient = max(0.0, time.perf_counter() - t_ao_0)
     if circular:
+        t_rot_0 = time.perf_counter()
         work_records, rot_map = rotate_circular_records(
             work_records,
             reference=anchor_ref,
             mafft_bin=mafft_bin,
         )
         anchor_ref = next((r for r in work_records if r.id == anchor_ref.id), anchor_ref)
+        sub_circular_rotate = max(0.0, time.perf_counter() - t_rot_0)
 
     if circular:
+        t_wrap_0 = time.perf_counter()
         for rec in work_records:
             rec_len = len(rec.seq)
             for feat in rec.features:
@@ -460,6 +575,7 @@ def _align_single_cohort(
                     feat.origin_wrapped = True
                     feat.phase = resolve_feature_bio_5p_phase(feat, seq_len=rec_len, circular=True)
         anchor_ref = next((r for r in work_records if r.id == anchor_ref.id), anchor_ref)
+        wrap_tag_sec = max(0.0, time.perf_counter() - t_wrap_0)
 
     transforms: Dict[str, TransformRecord] = {}
     for r in work_records:
@@ -500,17 +616,22 @@ def _align_single_cohort(
         )
 
     blocks = partitioner.build_blocks()
+    part_timings = partitioner.last_timings
     preprocessed_records = [r.copy() for r in partitioner.active_records]
 
+    scale_core_sec = 0.0
     core_ids: Optional[set[str]] = None
     if scale_mode and len(partitioner.active_records) > core_size:
+        t_core_0 = time.perf_counter()
         core_ids = select_core_record_ids(
             partitioner.active_records,
             reference=partitioner.reference,
             core_size=core_size,
             threads=threads,
         )
+        scale_core_sec = max(0.0, time.perf_counter() - t_core_0)
 
+    msa_timing: Dict[str, Any] = {}
     aligned_blocks = align_all_blocks_parallel(
         blocks=blocks,
         threads=threads,
@@ -525,6 +646,7 @@ def _align_single_cohort(
         scale_mode=scale_mode,
         core_size=core_size,
         core_ids=core_ids,
+        _timing_out=msa_timing,
     )
 
     if refine_boundaries:
@@ -543,8 +665,10 @@ def _align_single_cohort(
             scale_mode=scale_mode,
             core_size=core_size,
             core_ids=core_ids,
+            _timing_out=msa_timing,
         )
 
+    t_stitch_0 = time.perf_counter()
     result = stitch_alignment(
         aligned_blocks=aligned_blocks,
         original_records=partitioner.active_records,
@@ -553,6 +677,7 @@ def _align_single_cohort(
         transforms=transforms,
         segment_id=segment_id,
     )
+    stitch_sec = max(0.0, time.perf_counter() - t_stitch_0)
 
     # Dual lossless verification: (1) aligned ungapped == preprocessed, (2) inverse transform == original raw
     for aln_r in result.records:
@@ -575,8 +700,44 @@ def _align_single_cohort(
                 f"(flipped={tf.flipped}, rotation_offset={tf.rotation_offset})."
             )
 
+    cohort_wall_sec = max(0.0, time.perf_counter() - t_cohort_0)
+    preprocess_sec = sub_auto_orient + sub_circular_rotate + wrap_tag_sec
+    liftover_sec = max(0.0, float(part_timings.get("liftover_wall_sec", 0.0)))
+    liftover_thread_sec = max(0.0, float(part_timings.get("liftover_thread_sec", 0.0)))
+    part_col_sec = max(0.0, float(part_timings.get("partition_and_collinearity_sec", 0.0)))
+    raw_block_msa_wall = max(0.0, float(msa_timing.get("block_msa_wall_sec", 0.0)))
+    fs_thread_sec = max(0.0, float(msa_timing.get("frameshift_dp_thread_sec", 0.0)))
+    fs_wall_equiv = min(raw_block_msa_wall, max(0.0, float(msa_timing.get("frameshift_dp_wall_sec", 0.0))))
+    block_msa_sec = max(0.0, raw_block_msa_wall - fs_wall_equiv) + scale_core_sec
+    frameshift_dp_sec = fs_wall_equiv
+    stage_sum = preprocess_sec + liftover_sec + part_col_sec + block_msa_sec + frameshift_dp_sec + stitch_sec
+    timings_sec = {
+        "parse_io": 0.0,
+        "preprocess": round(preprocess_sec, 6),
+        "liftover": round(liftover_sec, 6),
+        "partition_and_collinearity": round(part_col_sec, 6),
+        "block_msa": round(block_msa_sec, 6),
+        "frameshift_dp": round(frameshift_dp_sec, 6),
+        "stitch": round(stitch_sec, 6),
+        "per_gene_msa": 0.0,
+        "export_io": 0.0,
+        "total": round(max(stage_sum, cohort_wall_sec), 6),
+    }
+    timings_sub_sec = {
+        "preprocess": {
+            "auto_orient": round(sub_auto_orient, 6),
+            "circular_rotate": round(sub_circular_rotate, 6),
+            "assign_segments": 0.0,
+        },
+        "liftover_thread_sec": round(liftover_thread_sec, 6),
+        "block_msa_wall_sec": round(raw_block_msa_wall, 6),
+        "frameshift_dp_thread_sec": round(fs_thread_sec, 6),
+    }
+    peak_rss_mb = get_peak_rss_mb()
+
     result.transforms = transforms
     result.preprocessed_records = preprocessed_records
+    result.timings_sec = dict(timings_sec)
     result.summary_report.update(
         {
             "reference_id": partitioner.reference.id,
@@ -607,6 +768,9 @@ def _align_single_cohort(
             "overlap_mode": overlap_mode,
             "priority_genes": list(priority_genes or []),
             "block_mode": block_mode,
+            "timings_sec": dict(timings_sec),
+            "timings_sub_sec": timings_sub_sec,
+            "peak_rss_mb": peak_rss_mb,
         }
     )
     return result
@@ -730,7 +894,10 @@ def align_genomes(
             block_mode=block_mode,
         )
 
+    t_align_seg_0 = time.perf_counter()
+    t_seg_0 = time.perf_counter()
     segments = assign_segments(records, explicit_references=ref_list, mafft_bin=mafft_bin)
+    assign_seg_sec = max(0.0, time.perf_counter() - t_seg_0)
     segment_results: Dict[str, AlignmentResult] = {}
     all_records: List[ViralRecord] = []
     all_qc: List[Dict[str, Any]] = []
@@ -776,6 +943,29 @@ def align_genomes(
         for k_c, v_c in (seg_res.summary_report.get("qc_classification_counts") or {}).items():
             cls_agg[k_c] += v_c
 
+    seg_wall_sec = max(0.0, time.perf_counter() - t_align_seg_0)
+    agg_timings = _empty_timings_sec()
+    agg_sub = _empty_timings_sub_sec()
+    agg_sub["preprocess"]["assign_segments"] = round(assign_seg_sec, 6)
+    agg_timings["preprocess"] = assign_seg_sec
+    for sr in segment_results.values():
+        st = sr.timings_sec or sr.summary_report.get("timings_sec") or {}
+        ssub = sr.summary_report.get("timings_sub_sec") or {}
+        for k in ("preprocess", "liftover", "partition_and_collinearity", "block_msa", "frameshift_dp", "stitch"):
+            agg_timings[k] += max(0.0, float(st.get(k, 0.0)))
+        sr_pp = ssub.get("preprocess") or {}
+        agg_sub["preprocess"]["auto_orient"] += max(0.0, float(sr_pp.get("auto_orient", 0.0)))
+        agg_sub["preprocess"]["circular_rotate"] += max(0.0, float(sr_pp.get("circular_rotate", 0.0)))
+        agg_sub["liftover_thread_sec"] += max(0.0, float(ssub.get("liftover_thread_sec", 0.0)))
+        agg_sub["block_msa_wall_sec"] += max(0.0, float(ssub.get("block_msa_wall_sec", 0.0)))
+        agg_sub["frameshift_dp_thread_sec"] += max(0.0, float(ssub.get("frameshift_dp_thread_sec", 0.0)))
+
+    agg_stage_sum = sum(agg_timings[k] for k in TIMING_STAGE_KEYS if k != "total")
+    agg_timings["total"] = max(agg_stage_sum, seg_wall_sec)
+    agg_timings = _normalize_timings_sec(agg_timings)
+    agg_sub = _normalize_timings_sub_sec(agg_sub)
+    peak_rss_mb = get_peak_rss_mb()
+
     return AlignmentResult(
         records=all_records,
         blocks=[],
@@ -816,11 +1006,15 @@ def align_genomes(
                     for rid in (sr.summary_report.get("rearranged_records") or [])
                 }
             ),
+            "timings_sec": dict(agg_timings),
+            "timings_sub_sec": agg_sub,
+            "peak_rss_mb": peak_rss_mb,
         },
         qc_records=all_qc,
         transforms=all_transforms,
         preprocessed_records=all_preprocessed,
         segment_results=segment_results,
+        timings_sec=dict(agg_timings),
     )
 
 
@@ -863,6 +1057,7 @@ def align_file(
     """
     Aligns genomes from a GenBank or FASTA file and optionally writes outputs.
     """
+    t_parse_0 = time.perf_counter()
     records, _ = load_input_records(
         input_file=input_file,
         gff_file=gff_file,
@@ -871,6 +1066,7 @@ def align_file(
         circular=circular,
     )
     ref_list = resolve_reference_records(records, reference_id=reference_id, segmented=segmented)
+    parse_io_sec = max(0.0, time.perf_counter() - t_parse_0)
 
     result = align_genomes(
         records=records,
@@ -898,6 +1094,11 @@ def align_file(
         core_size=core_size,
         block_mode=block_mode,
     )
+    timings = _normalize_timings_sec(result.timings_sec or result.summary_report.get("timings_sec"))
+    timings["parse_io"] = round(parse_io_sec, 6)
+    timings["total"] = round(max(sum(timings[k] for k in TIMING_STAGE_KEYS if k != "total"), timings["total"] + parse_io_sec), 6)
+    result.timings_sec = dict(timings)
+    result.summary_report["timings_sec"] = dict(timings)
 
     in_paths: List[Union[str, Path]] = [input_file]
     if gff_file is not None:
@@ -934,7 +1135,13 @@ def align_file(
             extra_tool_bins=extra_bins,
         )
     elif qc_tsv is not None:
+        t_qc_0 = time.perf_counter()
         write_qc_tsv(result.qc_records, qc_tsv)
+        qc_sec = max(0.0, time.perf_counter() - t_qc_0)
+        timings["export_io"] = round(qc_sec, 6)
+        timings["total"] = round(max(sum(timings[k] for k in TIMING_STAGE_KEYS if k != "total"), timings["total"] + qc_sec), 6)
+        result.timings_sec = dict(timings)
+        result.summary_report["timings_sec"] = dict(timings)
 
     return result
 

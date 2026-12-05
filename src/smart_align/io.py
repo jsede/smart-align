@@ -2046,6 +2046,9 @@ def write_manifest_json(
     extra_tool_bins: Optional[Mapping[str, Optional[str]]] = None,
     input_paths: Optional[Sequence[Union[str, Path]]] = None,
     output_paths: Optional[Sequence[Union[str, Path]]] = None,
+    timings_sec: Optional[Mapping[str, float]] = None,
+    timings_sub_sec: Optional[Mapping[str, Any]] = None,
+    peak_rss_mb: Optional[Mapping[str, float]] = None,
 ) -> Dict[str, Any]:
     """Writes a structured reproducibility manifest JSON with tool versions, transforms, and SHA-256 digests."""
     path = Path(filepath)
@@ -2121,6 +2124,18 @@ def write_manifest_json(
             "outputs": out_hashes,
         },
     }
+    if timings_sec is not None:
+        payload["timings_sec"] = {
+            str(k): round(max(0.0, float(v)), 6)
+            for k, v in timings_sec.items()
+        }
+    if timings_sub_sec is not None:
+        payload["timings_sub_sec"] = dict(timings_sub_sec)
+    if peak_rss_mb is not None:
+        payload["peak_rss_mb"] = {
+            str(k): round(max(0.0, float(v)), 3)
+            for k, v in peak_rss_mb.items()
+        }
     path.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
     return payload
 

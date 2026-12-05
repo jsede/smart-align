@@ -6,9 +6,29 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+
+try:
+    import resource
+except ImportError:  # pragma: no cover - non-POSIX fallback
+    resource = None  # type: ignore[assignment]
+
+
+def get_peak_rss_mb() -> Dict[str, float]:
+    """Returns process peak RSS in MiB for self, children, and max."""
+    if resource is None:
+        return {"self_mb": 0.0, "children_mb": 0.0, "max_mb": 0.0}
+    divisor = (1024.0 * 1024.0) if sys.platform == "darwin" else 1024.0
+    self_mb = round(max(0.0, float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / divisor), 3)
+    children_mb = round(max(0.0, float(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss) / divisor), 3)
+    return {
+        "self_mb": self_mb,
+        "children_mb": children_mb,
+        "max_mb": round(max(self_mb, children_mb), 3),
+    }
 
 
 def resolve_executable(bin_name: str) -> Optional[str]:
@@ -422,3 +442,4 @@ class AlignmentResult:
     transforms: Dict[str, TransformRecord] = field(default_factory=dict)
     preprocessed_records: List[ViralRecord] = field(default_factory=list)
     segment_results: Optional[Dict[str, "AlignmentResult"]] = None
+    timings_sec: Dict[str, float] = field(default_factory=dict)

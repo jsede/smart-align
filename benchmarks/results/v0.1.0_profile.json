@@ -1,0 +1,586 @@
+{
+  "version": "0.1.0",
+  "generated_utc": "2026-12-05T08:17:36Z",
+  "threads": 4,
+  "panels": {
+    "coronaviridae": {
+      "family": "coronaviridae",
+      "flags": [
+        "--overlap-mode",
+        "primary",
+        "--block-mode",
+        "union",
+        "--auto-orient"
+      ],
+      "threads": 4,
+      "total_wall_clock_s": 551.447,
+      "pipeline_total_sec": 550.726424,
+      "peak_rss_mb": {
+        "self_mb": 3608.766,
+        "children_mb": 411.453,
+        "max_mb": 3608.766,
+        "time_l_max_mb": 3608.766
+      },
+      "timings_sec": {
+        "parse_io": 0.170906,
+        "preprocess": 3.537659,
+        "liftover": 6.627832,
+        "partition_and_collinearity": 4.0159,
+        "block_msa": 137.694704,
+        "frameshift_dp": 0.0,
+        "stitch": 0.177467,
+        "per_gene_msa": 397.892901,
+        "export_io": 0.595565,
+        "total": 550.726424
+      },
+      "timings_sub_sec": {
+        "preprocess": {
+          "auto_orient": 3.537659,
+          "circular_rotate": 0.0,
+          "assign_segments": 0.0
+        },
+        "liftover_thread_sec": 25.982353,
+        "block_msa_wall_sec": 137.694704,
+        "frameshift_dp_thread_sec": 0.0
+      },
+      "stage_share_pct": {
+        "parse_io": 0.03,
+        "preprocess": 0.64,
+        "liftover": 1.2,
+        "partition_and_collinearity": 0.73,
+        "block_msa": 25.0,
+        "frameshift_dp": 0.0,
+        "stitch": 0.03,
+        "per_gene_msa": 72.25,
+        "export_io": 0.11
+      },
+      "hotspots": [
+        {
+          "type": "runtime",
+          "stage": "block_msa",
+          "time_sec": 137.694704,
+          "share_pct": 25.0,
+          "reason": "Consumes 25.00% (>10%) of total runtime (137.69s / 550.73s)"
+        },
+        {
+          "type": "runtime",
+          "stage": "per_gene_msa",
+          "time_sec": 397.892901,
+          "share_pct": 72.25,
+          "reason": "Consumes 72.25% (>10%) of total runtime (397.89s / 550.73s)"
+        },
+        {
+          "type": "memory",
+          "contributor": "python_self",
+          "rss_mb": 3608.766,
+          "share_of_max_pct": 100.0,
+          "reason": "Python parent RSS reached 3608.77 MiB (max_mb=3608.77 MiB)"
+        },
+        {
+          "type": "memory",
+          "contributor": "child_subprocesses",
+          "rss_mb": 411.453,
+          "share_of_max_pct": 11.4,
+          "reason": "Child subprocess peak RSS reached 411.45 MiB (max_mb=3608.77 MiB)"
+        }
+      ]
+    },
+    "retroviridae": {
+      "family": "retroviridae",
+      "flags": [
+        "--overlap-mode",
+        "primary",
+        "--block-mode",
+        "union",
+        "--auto-orient"
+      ],
+      "threads": 4,
+      "total_wall_clock_s": 457.367,
+      "pipeline_total_sec": 456.938707,
+      "peak_rss_mb": {
+        "self_mb": 866.828,
+        "children_mb": 191.109,
+        "max_mb": 866.828,
+        "time_l_max_mb": 866.828
+      },
+      "timings_sec": {
+        "parse_io": 0.065746,
+        "preprocess": 1.147956,
+        "liftover": 10.929104,
+        "partition_and_collinearity": 220.468386,
+        "block_msa": 19.957917,
+        "frameshift_dp": 16.175796,
+        "stitch": 0.075665,
+        "per_gene_msa": 187.8615,
+        "export_io": 0.24033,
+        "total": 456.938707
+      },
+      "timings_sub_sec": {
+        "preprocess": {
+          "auto_orient": 1.147956,
+          "circular_rotate": 0.0,
+          "assign_segments": 0.0
+        },
+        "liftover_thread_sec": 42.982182,
+        "block_msa_wall_sec": 36.133712,
+        "frameshift_dp_thread_sec": 22.395116
+      },
+      "stage_share_pct": {
+        "parse_io": 0.01,
+        "preprocess": 0.25,
+        "liftover": 2.39,
+        "partition_and_collinearity": 48.25,
+        "block_msa": 4.37,
+        "frameshift_dp": 3.54,
+        "stitch": 0.02,
+        "per_gene_msa": 41.11,
+        "export_io": 0.05
+      },
+      "hotspots": [
+        {
+          "type": "runtime",
+          "stage": "partition_and_collinearity",
+          "time_sec": 220.468386,
+          "share_pct": 48.25,
+          "reason": "Consumes 48.25% (>10%) of total runtime (220.47s / 456.94s)"
+        },
+        {
+          "type": "runtime",
+          "stage": "per_gene_msa",
+          "time_sec": 187.8615,
+          "share_pct": 41.11,
+          "reason": "Consumes 41.11% (>10%) of total runtime (187.86s / 456.94s)"
+        },
+        {
+          "type": "memory",
+          "contributor": "python_self",
+          "rss_mb": 866.828,
+          "share_of_max_pct": 100.0,
+          "reason": "Python parent RSS reached 866.83 MiB (max_mb=866.83 MiB)"
+        }
+      ]
+    },
+    "orthomyxoviridae": {
+      "family": "orthomyxoviridae",
+      "flags": [
+        "--segmented",
+        "--overlap-mode",
+        "primary",
+        "--auto-orient"
+      ],
+      "threads": 4,
+      "total_wall_clock_s": 396.477,
+      "pipeline_total_sec": 396.142398,
+      "peak_rss_mb": {
+        "self_mb": 103.859,
+        "children_mb": 159.703,
+        "max_mb": 159.703,
+        "time_l_max_mb": 159.703
+      },
+      "timings_sec": {
+        "parse_io": 0.088379,
+        "preprocess": 252.113367,
+        "liftover": 36.75826,
+        "partition_and_collinearity": 82.853295,
+        "block_msa": 12.076597,
+        "frameshift_dp": 0.0,
+        "stitch": 0.069738,
+        "per_gene_msa": 11.853209,
+        "export_io": 0.250217,
+        "total": 396.142398
+      },
+      "timings_sub_sec": {
+        "preprocess": {
+          "auto_orient": 1.003244,
+          "circular_rotate": 0.0,
+          "assign_segments": 251.110123
+        },
+        "liftover_thread_sec": 138.462828,
+        "block_msa_wall_sec": 12.076597,
+        "frameshift_dp_thread_sec": 0.0
+      },
+      "stage_share_pct": {
+        "parse_io": 0.02,
+        "preprocess": 63.64,
+        "liftover": 9.28,
+        "partition_and_collinearity": 20.92,
+        "block_msa": 3.05,
+        "frameshift_dp": 0.0,
+        "stitch": 0.02,
+        "per_gene_msa": 2.99,
+        "export_io": 0.06
+      },
+      "hotspots": [
+        {
+          "type": "runtime",
+          "stage": "preprocess",
+          "time_sec": 252.113367,
+          "share_pct": 63.64,
+          "reason": "Consumes 63.64% (>10%) of total runtime (252.11s / 396.14s)"
+        },
+        {
+          "type": "runtime",
+          "stage": "partition_and_collinearity",
+          "time_sec": 82.853295,
+          "share_pct": 20.92,
+          "reason": "Consumes 20.92% (>10%) of total runtime (82.85s / 396.14s)"
+        },
+        {
+          "type": "memory",
+          "contributor": "python_self",
+          "rss_mb": 103.859,
+          "share_of_max_pct": 65.03,
+          "reason": "Python parent RSS reached 103.86 MiB (max_mb=159.70 MiB)"
+        },
+        {
+          "type": "memory",
+          "contributor": "child_subprocesses",
+          "rss_mb": 159.703,
+          "share_of_max_pct": 100.0,
+          "reason": "Child subprocess peak RSS reached 159.70 MiB (max_mb=159.70 MiB)"
+        }
+      ]
+    },
+    "arenaviridae": {
+      "family": "arenaviridae",
+      "flags": [
+        "--segmented",
+        "--auto-orient"
+      ],
+      "threads": 4,
+      "total_wall_clock_s": 372.468,
+      "pipeline_total_sec": 372.124747,
+      "peak_rss_mb": {
+        "self_mb": 845.484,
+        "children_mb": 622.859,
+        "max_mb": 845.484,
+        "time_l_max_mb": 845.484
+      },
+      "timings_sec": {
+        "parse_io": 0.030443,
+        "preprocess": 203.907235,
+        "liftover": 12.044491,
+        "partition_and_collinearity": 23.164531,
+        "block_msa": 66.220349,
+        "frameshift_dp": 0.0,
+        "stitch": 0.03682,
+        "per_gene_msa": 66.475993,
+        "export_io": 0.212359,
+        "total": 372.124747
+      },
+      "timings_sub_sec": {
+        "preprocess": {
+          "auto_orient": 0.548548,
+          "circular_rotate": 0.0,
+          "assign_segments": 203.358687
+        },
+        "liftover_thread_sec": 38.62682,
+        "block_msa_wall_sec": 66.220349,
+        "frameshift_dp_thread_sec": 0.0
+      },
+      "stage_share_pct": {
+        "parse_io": 0.01,
+        "preprocess": 54.8,
+        "liftover": 3.24,
+        "partition_and_collinearity": 6.22,
+        "block_msa": 17.8,
+        "frameshift_dp": 0.0,
+        "stitch": 0.01,
+        "per_gene_msa": 17.86,
+        "export_io": 0.06
+      },
+      "hotspots": [
+        {
+          "type": "runtime",
+          "stage": "preprocess",
+          "time_sec": 203.907235,
+          "share_pct": 54.8,
+          "reason": "Consumes 54.80% (>10%) of total runtime (203.91s / 372.12s)"
+        },
+        {
+          "type": "runtime",
+          "stage": "block_msa",
+          "time_sec": 66.220349,
+          "share_pct": 17.8,
+          "reason": "Consumes 17.80% (>10%) of total runtime (66.22s / 372.12s)"
+        },
+        {
+          "type": "runtime",
+          "stage": "per_gene_msa",
+          "time_sec": 66.475993,
+          "share_pct": 17.86,
+          "reason": "Consumes 17.86% (>10%) of total runtime (66.48s / 372.12s)"
+        },
+        {
+          "type": "memory",
+          "contributor": "python_self",
+          "rss_mb": 845.484,
+          "share_of_max_pct": 100.0,
+          "reason": "Python parent RSS reached 845.48 MiB (max_mb=845.48 MiB)"
+        },
+        {
+          "type": "memory",
+          "contributor": "child_subprocesses",
+          "rss_mb": 622.859,
+          "share_of_max_pct": 73.67,
+          "reason": "Child subprocess peak RSS reached 622.86 MiB (max_mb=845.48 MiB)"
+        }
+      ]
+    },
+    "flaviviridae": {
+      "family": "flaviviridae",
+      "flags": [
+        "--auto-orient"
+      ],
+      "threads": 4,
+      "total_wall_clock_s": 260.797,
+      "pipeline_total_sec": 260.404442,
+      "peak_rss_mb": {
+        "self_mb": 1314.562,
+        "children_mb": 901.812,
+        "max_mb": 1314.562,
+        "time_l_max_mb": 1314.562
+      },
+      "timings_sec": {
+        "parse_io": 0.102315,
+        "preprocess": 1.732729,
+        "liftover": 46.925325,
+        "partition_and_collinearity": 9.420163,
+        "block_msa": 103.63237,
+        "frameshift_dp": 0.0,
+        "stitch": 0.090241,
+        "per_gene_msa": 98.109864,
+        "export_io": 0.341487,
+        "total": 260.404442
+      },
+      "timings_sub_sec": {
+        "preprocess": {
+          "auto_orient": 1.732729,
+          "circular_rotate": 0.0,
+          "assign_segments": 0.0
+        },
+        "liftover_thread_sec": 183.985303,
+        "block_msa_wall_sec": 103.63237,
+        "frameshift_dp_thread_sec": 0.0
+      },
+      "stage_share_pct": {
+        "parse_io": 0.04,
+        "preprocess": 0.67,
+        "liftover": 18.02,
+        "partition_and_collinearity": 3.62,
+        "block_msa": 39.8,
+        "frameshift_dp": 0.0,
+        "stitch": 0.03,
+        "per_gene_msa": 37.68,
+        "export_io": 0.13
+      },
+      "hotspots": [
+        {
+          "type": "runtime",
+          "stage": "liftover",
+          "time_sec": 46.925325,
+          "share_pct": 18.02,
+          "reason": "Consumes 18.02% (>10%) of total runtime (46.93s / 260.40s)"
+        },
+        {
+          "type": "runtime",
+          "stage": "block_msa",
+          "time_sec": 103.63237,
+          "share_pct": 39.8,
+          "reason": "Consumes 39.80% (>10%) of total runtime (103.63s / 260.40s)"
+        },
+        {
+          "type": "runtime",
+          "stage": "per_gene_msa",
+          "time_sec": 98.109864,
+          "share_pct": 37.68,
+          "reason": "Consumes 37.68% (>10%) of total runtime (98.11s / 260.40s)"
+        },
+        {
+          "type": "memory",
+          "contributor": "python_self",
+          "rss_mb": 1314.562,
+          "share_of_max_pct": 100.0,
+          "reason": "Python parent RSS reached 1314.56 MiB (max_mb=1314.56 MiB)"
+        },
+        {
+          "type": "memory",
+          "contributor": "child_subprocesses",
+          "rss_mb": 901.812,
+          "share_of_max_pct": 68.6,
+          "reason": "Child subprocess peak RSS reached 901.81 MiB (max_mb=1314.56 MiB)"
+        }
+      ]
+    }
+  },
+  "hotspots_summary": [
+    {
+      "family": "coronaviridae",
+      "type": "runtime",
+      "stage": "block_msa",
+      "time_sec": 137.694704,
+      "share_pct": 25.0,
+      "reason": "Consumes 25.00% (>10%) of total runtime (137.69s / 550.73s)"
+    },
+    {
+      "family": "coronaviridae",
+      "type": "runtime",
+      "stage": "per_gene_msa",
+      "time_sec": 397.892901,
+      "share_pct": 72.25,
+      "reason": "Consumes 72.25% (>10%) of total runtime (397.89s / 550.73s)"
+    },
+    {
+      "family": "coronaviridae",
+      "type": "memory",
+      "contributor": "python_self",
+      "rss_mb": 3608.766,
+      "share_of_max_pct": 100.0,
+      "reason": "Python parent RSS reached 3608.77 MiB (max_mb=3608.77 MiB)"
+    },
+    {
+      "family": "coronaviridae",
+      "type": "memory",
+      "contributor": "child_subprocesses",
+      "rss_mb": 411.453,
+      "share_of_max_pct": 11.4,
+      "reason": "Child subprocess peak RSS reached 411.45 MiB (max_mb=3608.77 MiB)"
+    },
+    {
+      "family": "retroviridae",
+      "type": "runtime",
+      "stage": "partition_and_collinearity",
+      "time_sec": 220.468386,
+      "share_pct": 48.25,
+      "reason": "Consumes 48.25% (>10%) of total runtime (220.47s / 456.94s)"
+    },
+    {
+      "family": "retroviridae",
+      "type": "runtime",
+      "stage": "per_gene_msa",
+      "time_sec": 187.8615,
+      "share_pct": 41.11,
+      "reason": "Consumes 41.11% (>10%) of total runtime (187.86s / 456.94s)"
+    },
+    {
+      "family": "retroviridae",
+      "type": "memory",
+      "contributor": "python_self",
+      "rss_mb": 866.828,
+      "share_of_max_pct": 100.0,
+      "reason": "Python parent RSS reached 866.83 MiB (max_mb=866.83 MiB)"
+    },
+    {
+      "family": "orthomyxoviridae",
+      "type": "runtime",
+      "stage": "preprocess",
+      "time_sec": 252.113367,
+      "share_pct": 63.64,
+      "reason": "Consumes 63.64% (>10%) of total runtime (252.11s / 396.14s)"
+    },
+    {
+      "family": "orthomyxoviridae",
+      "type": "runtime",
+      "stage": "partition_and_collinearity",
+      "time_sec": 82.853295,
+      "share_pct": 20.92,
+      "reason": "Consumes 20.92% (>10%) of total runtime (82.85s / 396.14s)"
+    },
+    {
+      "family": "orthomyxoviridae",
+      "type": "memory",
+      "contributor": "python_self",
+      "rss_mb": 103.859,
+      "share_of_max_pct": 65.03,
+      "reason": "Python parent RSS reached 103.86 MiB (max_mb=159.70 MiB)"
+    },
+    {
+      "family": "orthomyxoviridae",
+      "type": "memory",
+      "contributor": "child_subprocesses",
+      "rss_mb": 159.703,
+      "share_of_max_pct": 100.0,
+      "reason": "Child subprocess peak RSS reached 159.70 MiB (max_mb=159.70 MiB)"
+    },
+    {
+      "family": "arenaviridae",
+      "type": "runtime",
+      "stage": "preprocess",
+      "time_sec": 203.907235,
+      "share_pct": 54.8,
+      "reason": "Consumes 54.80% (>10%) of total runtime (203.91s / 372.12s)"
+    },
+    {
+      "family": "arenaviridae",
+      "type": "runtime",
+      "stage": "block_msa",
+      "time_sec": 66.220349,
+      "share_pct": 17.8,
+      "reason": "Consumes 17.80% (>10%) of total runtime (66.22s / 372.12s)"
+    },
+    {
+      "family": "arenaviridae",
+      "type": "runtime",
+      "stage": "per_gene_msa",
+      "time_sec": 66.475993,
+      "share_pct": 17.86,
+      "reason": "Consumes 17.86% (>10%) of total runtime (66.48s / 372.12s)"
+    },
+    {
+      "family": "arenaviridae",
+      "type": "memory",
+      "contributor": "python_self",
+      "rss_mb": 845.484,
+      "share_of_max_pct": 100.0,
+      "reason": "Python parent RSS reached 845.48 MiB (max_mb=845.48 MiB)"
+    },
+    {
+      "family": "arenaviridae",
+      "type": "memory",
+      "contributor": "child_subprocesses",
+      "rss_mb": 622.859,
+      "share_of_max_pct": 73.67,
+      "reason": "Child subprocess peak RSS reached 622.86 MiB (max_mb=845.48 MiB)"
+    },
+    {
+      "family": "flaviviridae",
+      "type": "runtime",
+      "stage": "liftover",
+      "time_sec": 46.925325,
+      "share_pct": 18.02,
+      "reason": "Consumes 18.02% (>10%) of total runtime (46.93s / 260.40s)"
+    },
+    {
+      "family": "flaviviridae",
+      "type": "runtime",
+      "stage": "block_msa",
+      "time_sec": 103.63237,
+      "share_pct": 39.8,
+      "reason": "Consumes 39.80% (>10%) of total runtime (103.63s / 260.40s)"
+    },
+    {
+      "family": "flaviviridae",
+      "type": "runtime",
+      "stage": "per_gene_msa",
+      "time_sec": 98.109864,
+      "share_pct": 37.68,
+      "reason": "Consumes 37.68% (>10%) of total runtime (98.11s / 260.40s)"
+    },
+    {
+      "family": "flaviviridae",
+      "type": "memory",
+      "contributor": "python_self",
+      "rss_mb": 1314.562,
+      "share_of_max_pct": 100.0,
+      "reason": "Python parent RSS reached 1314.56 MiB (max_mb=1314.56 MiB)"
+    },
+    {
+      "family": "flaviviridae",
+      "type": "memory",
+      "contributor": "child_subprocesses",
+      "rss_mb": 901.812,
+      "share_of_max_pct": 68.6,
+      "reason": "Child subprocess peak RSS reached 901.81 MiB (max_mb=1314.56 MiB)"
+    }
+  ]
+}

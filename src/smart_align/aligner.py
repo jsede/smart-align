@@ -10,6 +10,7 @@ import concurrent.futures
 import re
 import tempfile
 import threading
+import time
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -37,6 +38,23 @@ _FS_PENALTY = -20
 _FS_N_PENALTY_1 = -1
 _FS_N_PENALTY_2 = -1
 _FS_MIN_GAIN = 15
+
+
+def _merge_time_intervals_sec(intervals: List[Tuple[float, float]]) -> float:
+    if not intervals:
+        return 0.0
+    sorted_iv = sorted(intervals)
+    total = 0.0
+    cur_s, cur_e = sorted_iv[0]
+    for s, e in sorted_iv[1:]:
+        if s <= cur_e:
+            if e > cur_e:
+                cur_e = e
+        else:
+            total += max(0.0, cur_e - cur_s)
+            cur_s, cur_e = s, e
+    total += max(0.0, cur_e - cur_s)
+    return total
 
 
 def _parse_fasta_dict(fasta_text: str) -> Dict[str, str]:
@@ -1156,6 +1174,7 @@ def align_codon_block(
     scale_mode: bool = False,
     core_size: int = 100,
     core_ids: Optional[Set[str]] = None,
+    _timing_acc: Optional[Dict[str, Any]] = None,
 ) -> AlignedBlock:
     """
     Aligns a coding block (CDS or CDS_OVERLAP) with:
@@ -2074,6 +2093,7 @@ def align_codon_block(
 
     # Step 5 (Case 3): Repair frameshifted sequences via builtin 3-frame DP or MACSE v2
     if frameshifted_seqs:
+        t_fs_0 = time.perf_counter()
         if frameshift_backend == "macse":
             aligned_body, body_len, stop_cols, prot_aln = _repair_frameshifts_macse(
                 block_name=block.name,
@@ -2096,6 +2116,11 @@ def align_codon_block(
                 enforce_stop_col=enforce_stop_col,
                 qc_per_seq=qc_per_seq,
             )
+        t_fs_1 = time.perf_counter()
+        if _timing_acc is not None:
+            with _timing_acc["lock"]:
+                _timing_acc["frameshift_dp_thread_sec"] += max(0.0, t_fs_1 - t_fs_0)
+                _timing_acc["frameshift_intervals"].append((t_fs_0, t_fs_1))
 
     # Combine prefix + aligned_body (incl. stop_cols) + suffix
     max_pfx = max((len(v) for v in prefixes.values()), default=0)
@@ -2642,6 +2667,7 @@ def align_block(
     scale_mode: bool = False,
     core_size: int = 100,
     core_ids: Optional[Set[str]] = None,
+    _timing_acc: Optional[Dict[str, Any]] = None,
 ) -> AlignedBlock:
     """Dispatches a GenomeBlock to the appropriate aligner based on its type."""
     if block.block_type in ("CDS", "CDS_OVERLAP"):
@@ -2660,6 +2686,8 @@ def align_block(
             kwargs["scale_mode"] = scale_mode
             kwargs["core_size"] = core_size
             kwargs["core_ids"] = core_ids
+        if _timing_acc is not None:
+            kwargs["_timing_acc"] = _timing_acc
         return align_codon_block(
             block,
             mafft_bin=mafft_bin,
@@ -2701,6 +2729,7 @@ def align_all_blocks_parallel(
     scale_mode: bool = False,
     core_size: int = 100,
     core_ids: Optional[Set[str]] = None,
+    _timing_out: Optional[Dict[str, Any]] = None,
 ) -> List[AlignedBlock]:
     """
     Aligns all blocks largest-first with proportional MAFFT --thread allocation
@@ -2708,6 +2737,23 @@ def align_all_blocks_parallel(
     """
     if not blocks:
         return []
+
+    t_wall_0 = time.perf_counter()
+    timing_acc: Optional[Dict[str, Any]] = (
+        {"lock": threading.Lock(), "frameshift_dp_thread_sec": 0.0, "frameshift_intervals": []}
+        if _timing_out is not None
+        else None
+    )
+
+    def _finalize_timing() -> None:
+        if _timing_out is None or timing_acc is None:
+            return
+        wall_sec = max(0.0, time.perf_counter() - t_wall_0)
+        fs_thread_sec = timing_acc["frameshift_dp_thread_sec"]
+        fs_wall_equiv = min(wall_sec, _merge_time_intervals_sec(timing_acc["frameshift_intervals"]))
+        _timing_out["block_msa_wall_sec"] = _timing_out.get("block_msa_wall_sec", 0.0) + wall_sec
+        _timing_out["frameshift_dp_thread_sec"] = _timing_out.get("frameshift_dp_thread_sec", 0.0) + fs_thread_sec
+        _timing_out["frameshift_dp_wall_sec"] = _timing_out.get("frameshift_dp_wall_sec", 0.0) + fs_wall_equiv
 
     total_threads = max(1, threads)
     work: List[int] = []
@@ -2733,9 +2779,11 @@ def align_all_blocks_parallel(
         extra_kw["scale_mode"] = scale_mode
         extra_kw["core_size"] = core_size
         extra_kw["core_ids"] = core_ids
+    if timing_acc is not None:
+        extra_kw["_timing_acc"] = timing_acc
 
     if len(blocks) == 1:
-        return [
+        res_single = [
             align_block(
                 blocks[0],
                 mafft_bin=mafft_bin,
@@ -2745,6 +2793,8 @@ def align_all_blocks_parallel(
                 **extra_kw,
             )
         ]
+        _finalize_timing()
+        return res_single
 
     order = sorted(range(len(blocks)), key=lambda i: (-work[i], i))
     total_work = sum(work)
@@ -2766,6 +2816,7 @@ def align_all_blocks_parallel(
                 threads=1,
                 **extra_kw,
             )
+        _finalize_timing()
         return [b for b in aligned_blocks if b is not None]
 
     aligned_blocks = [None] * len(blocks)
@@ -2813,6 +2864,7 @@ def align_all_blocks_parallel(
             idx = future_to_idx[future]
             aligned_blocks[idx] = future.result()
 
+    _finalize_timing()
     return [b for b in aligned_blocks if b is not None]
 
 
@@ -2831,6 +2883,7 @@ def refine_block_boundaries_pass2(
     scale_mode: bool = False,
     core_size: int = 100,
     core_ids: Optional[Set[str]] = None,
+    _timing_out: Optional[Dict[str, Any]] = None,
 ) -> Tuple[List[GenomeBlock], List[AlignedBlock]]:
     """
     Pass-2 stop-column boundary refinement (--refine-boundaries).
@@ -2838,6 +2891,7 @@ def refine_block_boundaries_pass2(
     an adjacent non-overlap NON_CODING block reaches an in-frame terminal stop)
     losslessly and re-aligns only dirty block pairs.
     """
+    t_p2_0 = time.perf_counter()
     dirty_indices: Set[int] = set()
     num_blocks = len(blocks)
 
@@ -3026,9 +3080,14 @@ def refine_block_boundaries_pass2(
                     dirty_indices.add(j + 1)
 
     if not dirty_indices:
+        if _timing_out is not None:
+            _timing_out["block_msa_wall_sec"] = _timing_out.get("block_msa_wall_sec", 0.0) + max(
+                0.0, time.perf_counter() - t_p2_0
+            )
         return blocks, aligned_blocks
 
     dirty_list = sorted(dirty_indices)
+    p2_msa_timing: Optional[Dict[str, Any]] = {} if _timing_out is not None else None
     realigned = align_all_blocks_parallel(
         blocks=[blocks[idx] for idx in dirty_list],
         threads=threads,
@@ -3043,6 +3102,7 @@ def refine_block_boundaries_pass2(
         scale_mode=scale_mode,
         core_size=core_size,
         core_ids=core_ids,
+        _timing_out=p2_msa_timing,
     )
     updated_aligned = list(aligned_blocks)
     for idx, new_aln in zip(dirty_list, realigned):
@@ -3063,5 +3123,15 @@ def refine_block_boundaries_pass2(
                 new_aln.metrics["boundary_trimmed_sequences"] = trimmed_list
                 new_aln.metrics["overrun_sequences"] = trimmed_list
         updated_aligned[idx] = new_aln
+
+    if _timing_out is not None and p2_msa_timing is not None:
+        p2_wall = max(0.0, time.perf_counter() - t_p2_0)
+        _timing_out["block_msa_wall_sec"] = _timing_out.get("block_msa_wall_sec", 0.0) + p2_wall
+        _timing_out["frameshift_dp_thread_sec"] = _timing_out.get("frameshift_dp_thread_sec", 0.0) + p2_msa_timing.get(
+            "frameshift_dp_thread_sec", 0.0
+        )
+        _timing_out["frameshift_dp_wall_sec"] = _timing_out.get("frameshift_dp_wall_sec", 0.0) + min(
+            p2_wall, p2_msa_timing.get("frameshift_dp_wall_sec", 0.0)
+        )
 
     return blocks, updated_aligned

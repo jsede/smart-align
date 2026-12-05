@@ -9,6 +9,7 @@ Partitions viral genomes into contiguous, non-overlapping blocks:
 from __future__ import annotations
 
 import concurrent.futures
+import time
 import warnings
 from collections import Counter, defaultdict
 from itertools import accumulate
@@ -1841,6 +1842,7 @@ class GenomePartitioner:
         self.liftovers: Dict[str, PairwiseLiftover] = {}
         self.skipped_records: List[Tuple[str, str]] = []
         self.active_records: List[ViralRecord] = list(self.records)
+        self.last_timings: Dict[str, float] = {}
 
     def _select_priority_feature(
         self,
@@ -1909,6 +1911,10 @@ class GenomePartitioner:
         """
         if self.block_mode == "union":
             return self._build_blocks_union()
+
+        t_build_0 = time.perf_counter()
+        liftover_wall_sec = 0.0
+        liftover_thread_sec = 0.0
 
         ref = self.reference
         ref_len = len(ref.seq)
@@ -2097,21 +2103,24 @@ class GenomePartitioner:
         failed_ids: Set[str] = set()
         records_to_align = [r for r in self.records if r.id not in self.liftovers or not self.liftovers[r.id]._aligned]
         if records_to_align:
+            t_lo_0 = time.perf_counter()
             for rec in records_to_align:
                 self.get_liftover(rec)
             max_workers = min(self.threads, len(records_to_align))
             with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-                def _precompute_lo(rec: ViralRecord) -> Tuple[str, Optional[LiftoverError]]:
+                def _precompute_lo(rec: ViralRecord) -> Tuple[str, Optional[LiftoverError], float]:
+                    t_rec_0 = time.perf_counter()
                     lo = self.liftovers[rec.id]
                     try:
                         lo._align()
-                        return rec.id, None
+                        return rec.id, None, time.perf_counter() - t_rec_0
                     except LiftoverError as exc:
                         if not self.skip_failed_liftover or exc.is_missing_binary:
                             raise
-                        return rec.id, exc
+                        return rec.id, exc, time.perf_counter() - t_rec_0
 
-                for rid, err in list(pool.map(_precompute_lo, records_to_align)):
+                for rid, err, rec_dur in list(pool.map(_precompute_lo, records_to_align)):
+                    liftover_thread_sec += max(0.0, rec_dur)
                     if err is not None:
                         failed_ids.add(rid)
                         self.skipped_records.append((rid, str(err)))
@@ -2121,6 +2130,7 @@ class GenomePartitioner:
                             UserWarning,
                             stacklevel=2,
                         )
+            liftover_wall_sec += max(0.0, time.perf_counter() - t_lo_0)
 
         self.active_records = [r for r in self.records if r.id not in failed_ids]
         if not self.active_records:
@@ -2632,6 +2642,13 @@ class GenomePartitioner:
                 stacklevel=2,
             )
 
+        build_blocks_wall_sec = max(0.0, time.perf_counter() - t_build_0)
+        self.last_timings = {
+            "liftover_wall_sec": round(liftover_wall_sec, 6),
+            "liftover_thread_sec": round(liftover_thread_sec, 6),
+            "build_blocks_wall_sec": round(build_blocks_wall_sec, 6),
+            "partition_and_collinearity_sec": round(max(0.0, build_blocks_wall_sec - liftover_wall_sec), 6),
+        }
         return merged_blocks
 
     def _build_blocks_union(self) -> List[GenomeBlock]:
@@ -2642,6 +2659,9 @@ class GenomePartitioner:
         reference timeline (Case 4A overlaps/extensions and Case 4B intergenic/terminal
         insertions), and resolves per-record coordinates with index-keyed breakpoints.
         """
+        t_build_0 = time.perf_counter()
+        liftover_wall_sec = 0.0
+        liftover_thread_sec = 0.0
         ref = self.reference
         ref_len = len(ref.seq)
         cds_features = ref.get_cds_features()
@@ -2660,21 +2680,24 @@ class GenomePartitioner:
             r for r in self.records if r.id not in self.liftovers or not self.liftovers[r.id]._aligned
         ]
         if records_to_align:
+            t_lo_0 = time.perf_counter()
             for rec in records_to_align:
                 self.get_liftover(rec)
             max_workers = min(self.threads, len(records_to_align))
             with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-                def _precompute_lo(rec: ViralRecord) -> Tuple[str, Optional[LiftoverError]]:
+                def _precompute_lo(rec: ViralRecord) -> Tuple[str, Optional[LiftoverError], float]:
+                    t_rec_0 = time.perf_counter()
                     lo = self.liftovers[rec.id]
                     try:
                         lo._align()
-                        return rec.id, None
+                        return rec.id, None, time.perf_counter() - t_rec_0
                     except LiftoverError as exc:
                         if not self.skip_failed_liftover or exc.is_missing_binary:
                             raise
-                        return rec.id, exc
+                        return rec.id, exc, time.perf_counter() - t_rec_0
 
-                for rid, err in list(pool.map(_precompute_lo, records_to_align)):
+                for rid, err, rec_dur in list(pool.map(_precompute_lo, records_to_align)):
+                    liftover_thread_sec += max(0.0, rec_dur)
                     if err is not None:
                         failed_ids.add(rid)
                         self.skipped_records.append((rid, str(err)))
@@ -2684,6 +2707,7 @@ class GenomePartitioner:
                             UserWarning,
                             stacklevel=2,
                         )
+            liftover_wall_sec += max(0.0, time.perf_counter() - t_lo_0)
 
         self.active_records = [r for r in self.records if r.id not in failed_ids]
         if not self.active_records:
@@ -5954,6 +5978,13 @@ class GenomePartitioner:
                 stacklevel=2,
             )
 
+        build_blocks_wall_sec = max(0.0, time.perf_counter() - t_build_0)
+        self.last_timings = {
+            "liftover_wall_sec": round(liftover_wall_sec, 6),
+            "liftover_thread_sec": round(liftover_thread_sec, 6),
+            "build_blocks_wall_sec": round(build_blocks_wall_sec, 6),
+            "partition_and_collinearity_sec": round(max(0.0, build_blocks_wall_sec - liftover_wall_sec), 6),
+        }
         return merged_blocks
 
     def _find_3p_stop_snap(

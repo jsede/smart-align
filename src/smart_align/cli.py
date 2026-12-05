@@ -9,7 +9,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from smart_align import (
     __version__,
@@ -196,6 +196,11 @@ Examples:
         help="Write ungapped sequences and coordinates in .gbk output",
     )
     parser.add_argument("--report", action="store_true", help="Print detailed block alignment QC report")
+    parser.add_argument(
+        "--profile",
+        action="store_true",
+        help="Print per-stage wall-clock timing and peak RSS profile",
+    )
     parser.add_argument("-v", "--version", action="version", version=f"smart-align {__version__}")
     return parser
 
@@ -230,6 +235,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     start_time = time.time()
 
     try:
+        t_parse_0 = time.perf_counter()
         records, _ = load_input_records(
             input_file=in_path,
             gff_file=args.gff,
@@ -242,6 +248,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             reference_id=args.reference,
             segmented=args.segmented,
         )
+        parse_io_sec = max(0.0, time.perf_counter() - t_parse_0)
         print(f"Loaded {len(records)} viral genome records.")
         if ref_records:
             print(f"Using specified reference: {', '.join(r.id for r in ref_records)}")
@@ -272,6 +279,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             core_size=args.core_size,
             block_mode=args.block_mode,
         )
+        t_map = dict(result.timings_sec or result.summary_report.get("timings_sec") or {})
+        t_map["parse_io"] = round(parse_io_sec, 6)
+        t_map["total"] = round(max(float(t_map.get("total", 0.0)) + parse_io_sec, parse_io_sec), 6)
+        result.timings_sec = dict(t_map)
+        result.summary_report["timings_sec"] = dict(t_map)
 
         in_paths: List[Path] = [in_path]
         if args.gff:
@@ -373,6 +385,50 @@ def main(argv: Optional[List[str]] = None) -> int:
             notes = f"{base_note}; {'; '.join(events)}" if events else base_note
             print(f"{aln_b.name:<38} {aln_b.block_type:<12} {span_str:<14} {frame_str:<6} {aln_b.aligned_length:<8} {nt_id:>6.1f}%  {notes}")
 
+    def _print_profile_report(summary_map: Dict[str, Any]) -> None:
+        timings = summary_map.get("timings_sec") or {}
+        sub = summary_map.get("timings_sub_sec") or {}
+        pp_sub = sub.get("preprocess") or {}
+        rss = summary_map.get("peak_rss_mb") or {}
+        total_s = max(0.0, float(timings.get("total", 0.0)))
+
+        def _pct(val: float) -> str:
+            if total_s <= 0.0:
+                return "0.0%"
+            return f"{(100.0 * val / total_s):.1f}%"
+
+        print("\n--- Stage Timing & Peak RSS Profile ---")
+        print(f"{'Stage':<30} {'Time (s)':>10} {'Share (%)':>10}")
+        print("-" * 52)
+        stage_rows = (
+            ("parse_io", False),
+            ("preprocess", False),
+            ("auto_orient", True),
+            ("circular_rotate", True),
+            ("assign_segments", True),
+            ("liftover", False),
+            ("partition_and_collinearity", False),
+            ("block_msa", False),
+            ("frameshift_dp", False),
+            ("stitch", False),
+            ("per_gene_msa", False),
+            ("export_io", False),
+        )
+        for st_name, is_sub in stage_rows:
+            if is_sub:
+                val = max(0.0, float(pp_sub.get(st_name, 0.0)))
+                label = f"  {st_name}"
+            else:
+                val = max(0.0, float(timings.get(st_name, 0.0)))
+                label = st_name
+            print(f"{label:<30} {val:>10.4f} {_pct(val):>10}")
+        print("-" * 52)
+        print(f"{'total':<30} {total_s:>10.4f} {('100.0%' if total_s > 0.0 else '0.0%'):>10}")
+        self_mb = float(rss.get("self_mb", 0.0))
+        child_mb = float(rss.get("children_mb", 0.0))
+        max_mb = float(rss.get("max_mb", max(self_mb, child_mb)))
+        print(f"Peak RSS (MB): self={self_mb:.2f}  children={child_mb:.2f}  max={max_mb:.2f}")
+
     summary = result.summary_report
     flipped_ids = summary.get("flipped_records") or []
     rotated_map = summary.get("rotated_records") or {}
@@ -399,6 +455,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.report:
             for seg_tag, seg_res in result.segment_results.items():
                 _print_block_report(seg_res.blocks, header=f"Syntenic Block QC Report [{seg_tag}]")
+        if args.profile or args.report:
+            _print_profile_report(summary)
     else:
         print(
             f"Selected reference genome: {summary.get('reference_id')} "
@@ -439,6 +497,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         if args.report:
             _print_block_report(result.blocks)
+        if args.profile or args.report:
+            _print_profile_report(summary)
 
     return 0
 
