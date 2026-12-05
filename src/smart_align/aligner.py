@@ -1310,6 +1310,11 @@ def align_codon_block(
         or (len(raw_active_seqs[anchor_id]) if anchor_id in raw_active_seqs else 0)
         or max((len(v) for v in raw_active_seqs.values()), default=0)
     )
+    ref_span_len = block.ref_end - block.ref_start
+    is_micro_overlap = (
+        (0 < ref_span_len < 3)
+        or (ref_span_len <= 0 and 0 < rep_nt_len < 3)
+    )
 
     # Step 2: 4-Case per-sequence classification
     prefixes: Dict[str, str] = {}
@@ -1339,10 +1344,19 @@ def align_codon_block(
 
         if len(raw_seq) <= seq_ref_pfx or (len(raw_seq) - seq_ref_pfx) < 3:
             # Too short for a single complete codon
-            if len(active_seqs) == 1 or all((len(v) - ((3 - (block.seq_frames.get(kid, block.reading_frame) % 3)) % 3)) < 3 for kid, v in active_seqs.items()):
+            if (
+                (
+                    is_micro_overlap
+                    and not binfo.get("is_split_gene")
+                    and not binfo.get("lacks_priority_union_gene")
+                )
+                or len(active_seqs) == 1
+                or all((len(v) - ((3 - (block.seq_frames.get(kid, block.reading_frame) % 3)) % 3)) < 3 for kid, v in active_seqs.items())
+            ):
                 prefixes[k] = raw_seq
                 core_dna[k] = ""
                 suffixes[k] = ""
+                qc_per_seq[k]["classification"] = "INTACT"
                 continue
             case4_seqs[k] = raw_seq
             cls = "ABSENT" if (not own_cds_matched and len(raw_seq) < 15) else "DEGRADED"
@@ -1353,6 +1367,15 @@ def align_codon_block(
             else:
                 degraded_seqs.append(k)
             continue
+
+        if is_micro_overlap:
+            # Reference <3 nt micro-overlap where an aberrant record expanded >= 3 nt
+            if binfo.get("is_split_gene") or binfo.get("lacks_priority_union_gene") or len(raw_seq) >= 3:
+                case4_seqs[k] = raw_seq
+                qc_per_seq[k]["classification"] = "DEGRADED"
+                qc_per_seq[k]["aa_identity"] = 0.0
+                degraded_seqs.append(k)
+                continue
 
         # Evaluate expected reading frame
         chosen_pfx_len = seq_ref_pfx
@@ -1868,7 +1891,7 @@ def align_codon_block(
 
     # Step 3: Check if any complete codons remain for protein MSA
     non_empty_cores = {k: v for k, v in core_dna.items() if len(v) >= 3}
-    if not non_empty_cores and not frameshifted_seqs:
+    if is_micro_overlap or (not non_empty_cores and not frameshifted_seqs):
         fallback_res = align_nucleotide_block(
             block,
             mafft_bin=mafft_bin,
@@ -1880,13 +1903,21 @@ def align_codon_block(
             core_size=core_size,
             core_ids=core_ids,
         )
-        if not case4_seqs:
+        has_intact_micro = is_micro_overlap and any(
+            qc_per_seq[k_fb].get("classification") == "INTACT"
+            for k_fb in active_seqs
+        )
+        if not case4_seqs or has_intact_micro:
             fallback_res.metrics["codon_fallback"] = "no_complete_codons"
-            for k_fb, seq_fb in seqs.items():
-                if seq_fb and qc_per_seq[k_fb].get("classification") in ("ABSENT", "DEGRADED"):
-                    qc_per_seq[k_fb]["classification"] = "INTACT"
-            fb_absent = [k_fb for k_fb, s_fb in seqs.items() if not s_fb]
-            fb_degraded: List[str] = []
+            if not case4_seqs:
+                for k_fb, seq_fb in seqs.items():
+                    if seq_fb and qc_per_seq[k_fb].get("classification") in ("ABSENT", "DEGRADED"):
+                        qc_per_seq[k_fb]["classification"] = "INTACT"
+                fb_absent = [k_fb for k_fb, s_fb in seqs.items() if not s_fb]
+                fb_degraded: List[str] = []
+            else:
+                fb_absent = absent_seqs
+                fb_degraded = degraded_seqs
         else:
             fallback_res.metrics["codon_fallback"] = "all_case4"
             fb_absent = absent_seqs
@@ -2652,6 +2683,708 @@ def _repair_frameshifts_macse(
     return converted, new_body_len, new_stop_cols, parsed_aa
 
 
+def _align_pair_protein_blosum62(p1: str, p2: str) -> Tuple[str, str]:
+    """Pure-Python global Needleman-Wunsch alignment for two short protein sequences."""
+    n, m = len(p1), len(p2)
+    gap_p = -6
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    bt = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        dp[i][0] = i * gap_p
+        bt[i][0] = 1
+    for j in range(1, m + 1):
+        dp[0][j] = j * gap_p
+        bt[0][j] = 2
+    for i in range(1, n + 1):
+        a1 = p1[i - 1]
+        dp_i = dp[i]
+        dp_prev = dp[i - 1]
+        bt_i = bt[i]
+        for j in range(1, m + 1):
+            sc_diag = dp_prev[j - 1] + blosum62_score(a1, p2[j - 1])
+            sc_up = dp_prev[j] + gap_p
+            sc_left = dp_i[j - 1] + gap_p
+            if sc_diag >= sc_up and sc_diag >= sc_left:
+                dp_i[j] = sc_diag
+                bt_i[j] = 0
+            elif sc_up >= sc_left:
+                dp_i[j] = sc_up
+                bt_i[j] = 1
+            else:
+                dp_i[j] = sc_left
+                bt_i[j] = 2
+    a_out: List[str] = []
+    b_out: List[str] = []
+    i, j = n, m
+    while i > 0 or j > 0:
+        op = bt[i][j]
+        if op == 0 and i > 0 and j > 0:
+            a_out.append(p1[i - 1])
+            b_out.append(p2[j - 1])
+            i -= 1
+            j -= 1
+        elif op == 1 and i > 0:
+            a_out.append(p1[i - 1])
+            b_out.append("-")
+            i -= 1
+        else:
+            a_out.append("-")
+            b_out.append(p2[j - 1])
+            j -= 1
+    return "".join(reversed(a_out)), "".join(reversed(b_out))
+
+
+def _align_seam_proteins(
+    prot_seqs: Dict[str, str],
+    anc_id: str,
+    mafft_bin: str = "mafft",
+) -> Dict[str, str]:
+    """Aligns short seam-window protein sequences (deduplicated, with pure-Python fallback)."""
+    unique_map: Dict[str, str] = {}
+    id_to_rep: Dict[str, str] = {}
+    for k, p in prot_seqs.items():
+        if p not in unique_map:
+            unique_map[p] = k
+        id_to_rep[k] = unique_map[p]
+    if len(unique_map) <= 1:
+        return dict(prot_seqs)
+
+    rep_seqs = {rep_k: p for p, rep_k in unique_map.items()}
+    resolved_mafft = resolve_executable(mafft_bin)
+    if resolved_mafft:
+        with tempfile.NamedTemporaryFile("w", delete=False, suffix=".fasta") as f_in:
+            for rk, rp in rep_seqs.items():
+                f_in.write(f">{rk}\n{rp.replace('*', 'X')}\n")
+            tmp_in = f_in.name
+        cmd = [resolved_mafft, "--amino", "--quiet", "--localpair", "--maxiterate", "1000", "--thread", "1", tmp_in]
+        try:
+            proc = run_external_command(cmd, context="Split-codon seam protein alignment")
+            rep_aln = _parse_fasta_dict(proc.stdout)
+            if rep_aln and all(rk in rep_aln for rk in rep_seqs):
+                rep_aln = _restore_masked_stars(rep_aln, rep_seqs)
+                return {k: rep_aln[id_to_rep[k]] for k in prot_seqs}
+        finally:
+            try:
+                Path(tmp_in).unlink()
+            except Exception:
+                pass
+
+    # Pure-Python star-alignment fallback against anchor protein
+    anc_rep = id_to_rep[anc_id]
+    anc_prot = rep_seqs[anc_rep]
+    anc_len = len(anc_prot)
+    ins_slots: Dict[str, Dict[int, List[str]]] = {}
+    ref_chars: Dict[str, Dict[int, str]] = {}
+    for rk, rp in rep_seqs.items():
+        if rk == anc_rep:
+            continue
+        aln_a, aln_b = _align_pair_protein_blosum62(anc_prot, rp)
+        r_map: Dict[int, str] = {}
+        i_map: Dict[int, List[str]] = defaultdict(list)
+        anc_pos = 0
+        for ca, cb in zip(aln_a, aln_b):
+            if ca == "-":
+                i_map[anc_pos].append(cb)
+            else:
+                anc_pos += 1
+                r_map[anc_pos] = cb
+        ins_slots[rk] = i_map
+        ref_chars[rk] = r_map
+    max_ins = [
+        max((len(ins_slots[rk].get(slot, ())) for rk in ins_slots), default=0)
+        for slot in range(anc_len + 1)
+    ]
+    rep_aln_fb: Dict[str, str] = {}
+    for rk in rep_seqs:
+        parts: List[str] = []
+        if max_ins[0] > 0:
+            ins0 = "".join(ins_slots.get(rk, {}).get(0, ()))
+            parts.append(ins0.ljust(max_ins[0], "-"))
+        for pos in range(1, anc_len + 1):
+            parts.append(anc_prot[pos - 1] if rk == anc_rep else ref_chars[rk].get(pos, "-"))
+            if max_ins[pos] > 0:
+                ins_p = "".join(ins_slots.get(rk, {}).get(pos, ()))
+                parts.append(ins_p.ljust(max_ins[pos], "-"))
+        rep_aln_fb[rk] = "".join(parts)
+    return {k: rep_aln_fb[id_to_rep[k]] for k in prot_seqs}
+
+
+def _restore_ungapped_chars(aln_str: str, orig_ungapped: str) -> str:
+    chars: List[str] = []
+    pos = 0
+    n_orig = len(orig_ungapped)
+    for ch in aln_str:
+        if ch == "-":
+            chars.append("-")
+        elif pos < n_orig:
+            chars.append(orig_ungapped[pos])
+            pos += 1
+        else:
+            chars.append(ch)
+    return "".join(chars)
+
+
+def _translate_codon_cols(nt_str: str, genetic_code: int) -> str:
+    chars: List[str] = []
+    for pos in range(0, len(nt_str) - (len(nt_str) % 3), 3):
+        cod = nt_str[pos:pos + 3]
+        if cod == "---":
+            chars.append("-")
+        elif "-" in cod:
+            chars.append("X")
+        else:
+            chars.append(translate_codon(cod, table=genetic_code))
+    return "".join(chars)
+
+
+def reconcile_split_codon_seams(
+    blocks: Optional[List[GenomeBlock]],
+    aligned_blocks: List[AlignedBlock],
+    genetic_code: int = 1,
+    mafft_bin: str = "mafft",
+    threads: int = 1,
+) -> None:
+    """
+    Jointly reconciles split-codon seams (suffix_cols | prefix_cols) across adjacent
+    continuous non-slippage CDS / CDS_OVERLAP blocks belonging to the same exon.
+    """
+    if len(aligned_blocks) < 2:
+        return
+
+    for j in range(len(aligned_blocks) - 1):
+        left_ab = aligned_blocks[j]
+        right_ab = aligned_blocks[j + 1]
+        if left_ab.block_type not in ("CDS", "CDS_OVERLAP") or right_ab.block_type not in ("CDS", "CDS_OVERLAP"):
+            continue
+        if left_ab.strand != right_ab.strand or left_ab.strand not in (1, -1):
+            continue
+        strand = left_ab.strand
+        left_m = left_ab.metrics if left_ab.metrics is not None else {}
+        right_m = right_ab.metrics if right_ab.metrics is not None else {}
+        if left_m.get("codon_fallback") or right_m.get("codon_fallback"):
+            continue
+        L_left = left_ab.aligned_length
+        L_right = right_ab.aligned_length
+        if L_left <= 0 or L_right <= 0:
+            continue
+        if strand == 1 and left_m.get("has_terminal_stop_col"):
+            continue
+        if strand == -1 and right_m.get("has_terminal_stop_col"):
+            continue
+
+        left_gb = blocks[j] if (blocks is not None and j < len(blocks)) else None
+        right_gb = blocks[j + 1] if (blocks is not None and (j + 1) < len(blocks)) else None
+
+        left_gene = str(
+            left_m.get("priority_gene")
+            or left_m.get("gene_name")
+            or ((left_gb.metadata or {}).get("priority_gene") or (left_gb.metadata or {}).get("gene") if left_gb else "")
+            or ""
+        ).strip()
+        right_gene = str(
+            right_m.get("priority_gene")
+            or right_m.get("gene_name")
+            or ((right_gb.metadata or {}).get("priority_gene") or (right_gb.metadata or {}).get("gene") if right_gb else "")
+            or ""
+        ).strip()
+
+        if left_gb is not None and right_gb is not None:
+            lm = left_gb.metadata or {}
+            rm = right_gb.metadata or {}
+            l_fi, r_fi = lm.get("feat_idx"), rm.get("feat_idx")
+            l_si = lm.get("priority_sub_idx" if left_gb.block_type == "CDS_OVERLAP" else "sub_idx", 0)
+            r_si = rm.get("priority_sub_idx" if right_gb.block_type == "CDS_OVERLAP" else "sub_idx", 0)
+            l_feat = lm.get("feature") or lm.get("union_rep_feat")
+            r_feat = rm.get("feature") or rm.get("union_rep_feat")
+
+            same_feat = l_fi is not None and l_fi == r_fi
+            same_union = lm.get("union_cluster_id") is not None and lm.get("union_cluster_id") == rm.get("union_cluster_id")
+            same_gene = bool(left_gene and right_gene and left_gene.lower() == right_gene.lower())
+            if not (same_feat or same_union or same_gene):
+                continue
+
+            if l_si != r_si:
+                if (l_feat is not None and l_feat.has_ribosomal_slippage) or (
+                    r_feat is not None and r_feat.has_ribosomal_slippage
+                ):
+                    continue
+
+            if not lm.get("ref_absent") and not rm.get("ref_absent"):
+                if left_gb.ref_end != right_gb.ref_start:
+                    continue
+                if left_gb.ref_end > left_gb.ref_start and right_gb.ref_end > right_gb.ref_start:
+                    if strand == 1:
+                        exp_rf = (left_gb.reading_frame + (left_gb.ref_end - left_gb.ref_start)) % 3
+                        if exp_rf != right_gb.reading_frame:
+                            continue
+                    else:
+                        exp_lf = (right_gb.reading_frame + (right_gb.ref_end - right_gb.ref_start)) % 3
+                        if exp_lf != left_gb.reading_frame:
+                            continue
+
+            shared_coord_keys = [
+                k for k in left_gb.seq_coords
+                if k in right_gb.seq_coords and (left_gb.sequences.get(k) or right_gb.sequences.get(k))
+            ]
+            if shared_coord_keys:
+                if any(abs(left_gb.seq_coords[k][1] - right_gb.seq_coords[k][0]) != 0 for k in shared_coord_keys):
+                    continue
+        else:
+            if not (left_gene and right_gene and left_gene.lower() == right_gene.lower()):
+                continue
+            if (
+                left_ab.ref_end > left_ab.ref_start
+                and right_ab.ref_end > right_ab.ref_start
+            ):
+                if left_ab.ref_end != right_ab.ref_start:
+                    continue
+                if strand == 1:
+                    if ((left_ab.reading_frame + (left_ab.ref_end - left_ab.ref_start)) % 3) != right_ab.reading_frame:
+                        continue
+                else:
+                    if ((right_ab.reading_frame + (right_ab.ref_end - right_ab.ref_start)) % 3) != left_ab.reading_frame:
+                        continue
+
+        left_sfx_total = int(left_m.get("suffix_cols", 0))
+        right_pfx_total = int(right_m.get("prefix_cols", 0))
+        if left_sfx_total == 0 and right_pfx_total == 0:
+            continue
+
+        left_pfx_total = int(left_m.get("prefix_cols", 0))
+        right_sfx_total = int(right_m.get("suffix_cols", 0))
+        left_c4 = {int(c) for c in (left_m.get("case4_insertion_cols") or ())}
+        right_c4 = {int(c) for c in (right_m.get("case4_insertion_cols") or ())}
+        left_stops = {int(c) for c in (left_m.get("stop_cols") or ())}
+        right_stops = {int(c) for c in (right_m.get("stop_cols") or ())}
+
+        left_body_start = left_pfx_total
+        left_body_end = max(left_body_start, L_left - left_sfx_total)
+        right_body_start = right_pfx_total
+        right_body_end = max(right_body_start, L_right - right_sfx_total)
+
+        left_sfx_cols = [c for c in range(left_body_end, L_left) if c not in left_c4]
+        left_tail_c4_cols = [c for c in range(left_body_end, L_left) if c in left_c4]
+        right_pfx_cols = [c for c in range(0, right_body_start) if c not in right_c4]
+        right_head_c4_cols = [c for c in range(0, right_body_start) if c in right_c4]
+
+        n_lsfx = len(left_sfx_cols)
+        n_rpfx = len(right_pfx_cols)
+        if n_lsfx == 0 and n_rpfx == 0:
+            continue
+
+        left_qc = left_m.get("qc_per_seq") or {}
+        right_qc = right_m.get("qc_per_seq") or {}
+        all_rids = list(dict.fromkeys(list(left_ab.aligned_seqs.keys()) + list(right_ab.aligned_seqs.keys())))
+        if not all_rids:
+            continue
+
+        if left_gb is None or right_gb is None:
+            # Verify no slippage/intron gap in AlignedBlock-only mode using qc_per_seq coordinates
+            slip_or_gap = False
+            for k in all_rids:
+                lq = left_qc.get(k, {})
+                rq = right_qc.get(k, {})
+                if "seq_end" in lq and "seq_start" in rq:
+                    l_s_end = int(lq["seq_end"])
+                    r_s_start = int(rq["seq_start"])
+                    if l_s_end != r_s_start and (
+                        left_ab.aligned_seqs.get(k, "").replace("-", "")
+                        or right_ab.aligned_seqs.get(k, "").replace("-", "")
+                    ):
+                        slip_or_gap = True
+                        break
+            if slip_or_gap:
+                continue
+
+        l_binfo_map = (left_gb.metadata or {}).get("boundary_info", {}) if left_gb else {}
+        r_binfo_map = (right_gb.metadata or {}).get("boundary_info", {}) if right_gb else {}
+
+        eligible: List[str] = []
+        edge_counts: Dict[str, Tuple[int, int]] = {}
+        needs_reconcile = (n_lsfx + n_rpfx) % 3 != 0
+
+        for k in all_rids:
+            l_seq = left_ab.aligned_seqs.get(k, "-" * L_left)
+            r_seq = right_ab.aligned_seqs.get(k, "-" * L_right)
+            l_ug = l_seq.replace("-", "")
+            r_ug = r_seq.replace("-", "")
+            if not l_ug or not r_ug:
+                continue
+            lq = left_qc.get(k, {})
+            rq = right_qc.get(k, {})
+            l_cls = lq.get("classification", "INTACT")
+            r_cls = rq.get("classification", "INTACT")
+            if l_cls not in ("INTACT", "PREMATURE_STOP") or r_cls not in ("INTACT", "PREMATURE_STOP"):
+                continue
+            if lq.get("boundary_source") == "OWN_CDS_SPLIT" or rq.get("boundary_source") == "OWN_CDS_SPLIT":
+                continue
+            l_bi = l_binfo_map.get(k, {})
+            r_bi = r_binfo_map.get(k, {})
+            if l_bi.get("is_split_gene") or r_bi.get("is_split_gene"):
+                continue
+            if l_bi.get("lacks_priority_union_gene") or r_bi.get("lacks_priority_union_gene"):
+                continue
+
+            n_l = sum(1 for c in left_sfx_cols if l_seq[c] != "-")
+            n_r = sum(1 for c in right_pfx_cols if r_seq[c] != "-")
+            if (n_l + n_r) % 3 != 0:
+                continue
+            eligible.append(k)
+            edge_counts[k] = (n_l, n_r)
+            total_seam_cols = n_lsfx + n_rpfx
+            seam_bases = n_l + n_r
+            if 0 < seam_bases < total_seam_cols:
+                needs_reconcile = True
+
+        if not needs_reconcile or not eligible:
+            continue
+
+        # Determine target split phase (tgt_sfx, tgt_pfx) from modal highest-tier intact carrier
+        def _carrier_tier_group(
+            rid: str,
+            _lqc: Dict[str, Dict[str, Any]] = left_qc,
+            _rqc: Dict[str, Dict[str, Any]] = right_qc,
+        ) -> int:
+            ls = str(_lqc.get(rid, {}).get("boundary_source", ""))
+            rs = str(_rqc.get(rid, {}).get("boundary_source", ""))
+            if ls in ("REFERENCE", "OWN_CDS") and rs in ("REFERENCE", "OWN_CDS"):
+                return 2
+            if ls in ("REFERENCE", "OWN_CDS", "MINIPROT", "CODON_SNAPPED") and rs in (
+                "REFERENCE",
+                "OWN_CDS",
+                "MINIPROT",
+                "CODON_SNAPPED",
+            ):
+                return 1
+            return 0
+
+        best_tg = max(_carrier_tier_group(k) for k in eligible)
+        tg_carriers = [k for k in eligible if _carrier_tier_group(k) == best_tg]
+        nonzero_pairs: Dict[Tuple[int, int], int] = defaultdict(int)
+        zero_count = 0
+        ref_pair_bonus: Dict[Tuple[int, int], int] = defaultdict(int)
+        for k in tg_carriers:
+            nl, nr = edge_counts[k]
+            if nl == 0 and nr == 0:
+                zero_count += 1
+            elif nl + nr == 3:
+                nonzero_pairs[(nl, nr)] += 1
+                if (
+                    left_qc.get(k, {}).get("boundary_source") == "REFERENCE"
+                    or right_qc.get(k, {}).get("boundary_source") == "REFERENCE"
+                ):
+                    ref_pair_bonus[(nl, nr)] += 1
+
+        if nonzero_pairs:
+            tgt_sfx, tgt_pfx = max(
+                nonzero_pairs.keys(),
+                key=lambda pr: (nonzero_pairs[pr], ref_pair_bonus[pr], pr[0] == n_lsfx),
+            )
+        elif zero_count > 0:
+            tgt_sfx, tgt_pfx = 0, 0
+        else:
+            continue
+
+        # Collect up to K=3 contiguous body codon triplets adjacent to the seam,
+        # stopping before any case4_insertion_cols or stop_cols so their indices stay clean.
+        max_k_codons = 3
+        left_win_start = left_body_end
+        k_left_taken = 0
+        pos_l = left_body_end
+        while k_left_taken < max_k_codons and pos_l - 3 >= left_body_start:
+            trip = (pos_l - 3, pos_l - 2, pos_l - 1)
+            if any(c in left_c4 or c in left_stops for c in trip):
+                break
+            left_win_start = pos_l - 3
+            pos_l -= 3
+            k_left_taken += 1
+
+        right_win_end = right_body_start
+        k_right_taken = 0
+        pos_r = right_body_start
+        while k_right_taken < max_k_codons and pos_r + 3 <= right_body_end:
+            trip = (pos_r, pos_r + 1, pos_r + 2)
+            if any(c in right_c4 or c in right_stops for c in trip):
+                break
+            right_win_end = pos_r + 3
+            pos_r += 3
+            k_right_taken += 1
+
+        left_win_body_cols = list(range(left_win_start, left_body_end))
+        right_win_body_cols = list(range(right_body_start, right_win_end))
+        left_replace_cols = left_win_body_cols + left_sfx_cols
+        right_replace_cols = right_pfx_cols + right_win_body_cols
+
+        seam_carriers: List[str] = []
+        bio_seam_nt: Dict[str, str] = {}
+        orig_seam_raw: Dict[str, str] = {}
+        left_raw_map: Dict[str, str] = {}
+        right_raw_map: Dict[str, str] = {}
+        bio_5p_len: Dict[str, int] = {}
+
+        for k in eligible:
+            l_seq = left_ab.aligned_seqs.get(k, "-" * L_left)
+            r_seq = right_ab.aligned_seqs.get(k, "-" * L_right)
+            l_raw_k = "".join(l_seq[c] for c in left_replace_cols).replace("-", "")
+            r_raw_k = "".join(r_seq[c] for c in right_replace_cols).replace("-", "")
+            comb_k = l_raw_k + r_raw_k
+            if not comb_k or len(comb_k) % 3 != 0:
+                continue
+            seam_carriers.append(k)
+            left_raw_map[k] = l_raw_k
+            right_raw_map[k] = r_raw_k
+            orig_seam_raw[k] = comb_k
+            if strand == 1:
+                bio_seam_nt[k] = comb_k.upper().replace("U", "T")
+                bio_5p_len[k] = len(l_raw_k)
+            else:
+                bio_seam_nt[k] = reverse_complement(comb_k).upper().replace("U", "T")
+                bio_5p_len[k] = len(r_raw_k)
+
+        if not seam_carriers:
+            continue
+
+        # Select anchor carrier matching (tgt_sfx, tgt_pfx)
+        anc_candidates = [
+            k for k in seam_carriers
+            if edge_counts[k] == (tgt_sfx, tgt_pfx)
+            and (
+                (tgt_sfx == 0 and tgt_pfx == 0)
+                or (bio_5p_len[k] > 0 and (len(bio_seam_nt[k]) - bio_5p_len[k]) > 0)
+            )
+        ]
+        if not anc_candidates:
+            anc_candidates = [k for k in seam_carriers if edge_counts[k] == (tgt_sfx, tgt_pfx)]
+        if not anc_candidates:
+            continue
+        anc_id = max(
+            anc_candidates,
+            key=lambda k: (
+                _carrier_tier_group(k),
+                1 if left_qc.get(k, {}).get("boundary_source") == "REFERENCE" else 0,
+                len(bio_seam_nt[k]),
+            ),
+        )
+
+        # Codon-align the seam window in biological 5'->3' order
+        if len(set(bio_seam_nt.values())) <= 1:
+            bio_seam_aln = dict(bio_seam_nt)
+        else:
+            prot_map = {
+                k: translate_dna(nt_s, table=genetic_code, allow_partial=False)
+                for k, nt_s in bio_seam_nt.items()
+            }
+            prot_aln = _align_seam_proteins(prot_map, anc_id=anc_id, mafft_bin=mafft_bin)
+            bio_seam_aln, _ = align_codons_with_gaps(prot_aln, bio_seam_nt)
+
+        bio_win_len = len(next(iter(bio_seam_aln.values())))
+        bio_tgt_5p_sfx = tgt_sfx if strand == 1 else tgt_pfx
+        bio_tgt_3p_pfx = tgt_pfx if strand == 1 else tgt_sfx
+
+        # Locate split column immediately after bio_5p_len[anc_id]-th non-gap base of anc_id
+        target_5p_bases = bio_5p_len[anc_id]
+        if target_5p_bases == 0:
+            bio_split_col = 0
+        else:
+            seen_b = 0
+            bio_split_col = bio_win_len
+            for ci, ch in enumerate(bio_seam_aln[anc_id]):
+                if ch != "-":
+                    seen_b += 1
+                    if seen_b == target_5p_bases:
+                        bio_split_col = ci + 1
+                        break
+
+        if (bio_split_col % 3) != bio_tgt_5p_sfx or ((bio_win_len - bio_split_col) % 3) != bio_tgt_3p_pfx:
+            continue
+
+        new_left_seam: Dict[str, str] = {}
+        new_right_seam: Dict[str, str] = {}
+        for k in seam_carriers:
+            b_aln = bio_seam_aln[k]
+            b_5p = b_aln[:bio_split_col]
+            b_3p = b_aln[bio_split_col:]
+            if strand == 1:
+                gen_l, gen_r = b_5p, b_3p
+            else:
+                gen_l = reverse_complement(b_3p)
+                gen_r = reverse_complement(b_5p)
+            n_l_new = len(gen_l.replace("-", ""))
+            orig_k = orig_seam_raw[k]
+            new_left_seam[k] = _restore_ungapped_chars(gen_l, orig_k[:n_l_new])
+            new_right_seam[k] = _restore_ungapped_chars(gen_r, orig_k[n_l_new:])
+
+        new_left_win_len = (bio_win_len - bio_split_col) if strand == -1 else bio_split_col
+        new_right_win_len = bio_split_col if strand == -1 else (bio_win_len - bio_split_col)
+
+        # Preserve non-seam_carriers 100% losslessly
+        extra_left = 0
+        extra_right = 0
+        non_seam_left_raw: Dict[str, str] = {}
+        non_seam_right_raw: Dict[str, str] = {}
+        for k in all_rids:
+            if k in new_left_seam:
+                continue
+            l_seq = left_ab.aligned_seqs.get(k, "-" * L_left)
+            r_seq = right_ab.aligned_seqs.get(k, "-" * L_right)
+            lr = "".join(l_seq[c] for c in left_replace_cols).replace("-", "")
+            rr = "".join(r_seq[c] for c in right_replace_cols).replace("-", "")
+            non_seam_left_raw[k] = lr
+            non_seam_right_raw[k] = rr
+            if len(lr) > new_left_win_len:
+                extra_left = max(extra_left, len(lr) - new_left_win_len)
+            if len(rr) > new_right_win_len:
+                extra_right = max(extra_right, len(rr) - new_right_win_len)
+
+        for k in all_rids:
+            if k in new_left_seam:
+                if extra_left > 0:
+                    new_left_seam[k] = ("-" * extra_left) + new_left_seam[k]
+                if extra_right > 0:
+                    new_right_seam[k] = new_right_seam[k] + ("-" * extra_right)
+            else:
+                lr = non_seam_left_raw[k]
+                rr = non_seam_right_raw[k]
+                new_left_seam[k] = lr.ljust(extra_left + new_left_win_len, "-")
+                new_right_seam[k] = rr.rjust(new_right_win_len + extra_right, "-")
+
+        # Rebuild left_ab and right_ab aligned_seqs and update all indices/metrics
+        new_left_aligned: Dict[str, str] = {}
+        new_right_aligned: Dict[str, str] = {}
+        for k in all_rids:
+            old_l = left_ab.aligned_seqs.get(k, "-" * L_left)
+            old_r = right_ab.aligned_seqs.get(k, "-" * L_right)
+            tail_c4_s = "".join(old_l[c] for c in left_tail_c4_cols)
+            head_c4_s = "".join(old_r[c] for c in right_head_c4_cols)
+            nl_s = old_l[:left_win_start] + new_left_seam[k] + tail_c4_s
+            nr_s = head_c4_s + new_right_seam[k] + old_r[right_win_end:]
+            if nl_s.replace("-", "") + nr_s.replace("-", "") != old_l.replace("-", "") + old_r.replace("-", ""):
+                raise AssertionError(
+                    f"Split-codon seam reconciliation lossless check failed for '{k}' "
+                    f"at '{left_ab.name}' | '{right_ab.name}'."
+                )
+            if k in left_ab.aligned_seqs:
+                new_left_aligned[k] = nl_s
+            if k in right_ab.aligned_seqs:
+                new_right_aligned[k] = nr_s
+
+        new_L_left = left_win_start + extra_left + new_left_win_len + len(left_tail_c4_cols)
+        new_L_right = len(right_head_c4_cols) + new_right_win_len + extra_right + (L_right - right_win_end)
+
+        left_ab.aligned_seqs = new_left_aligned
+        left_ab.aligned_length = new_L_left
+        right_ab.aligned_seqs = new_right_aligned
+        right_ab.aligned_length = new_L_right
+
+        # Update case4_insertion_cols & stop_cols & prefix/suffix/reading_frame
+        new_left_c4 = [c for c in left_c4 if c < left_win_start]
+        for idx_el in range(extra_left):
+            new_left_c4.append(left_win_start + idx_el)
+        tail_c4_base = left_win_start + extra_left + new_left_win_len
+        for idx_tc in range(len(left_tail_c4_cols)):
+            new_left_c4.append(tail_c4_base + idx_tc)
+        left_m["case4_insertion_cols"] = sorted(new_left_c4)
+        left_m["suffix_cols"] = tgt_sfx + len(left_tail_c4_cols)
+
+        delta_right = (len(right_head_c4_cols) + new_right_win_len + extra_right) - right_win_end
+        new_right_c4: List[int] = list(range(len(right_head_c4_cols)))
+        extra_r_base = len(right_head_c4_cols) + new_right_win_len
+        for idx_er in range(extra_right):
+            new_right_c4.append(extra_r_base + idx_er)
+        for c in right_c4:
+            if c >= right_win_end:
+                new_right_c4.append(c + delta_right)
+        right_m["case4_insertion_cols"] = sorted(new_right_c4)
+        if "stop_cols" in right_m:
+            right_m["stop_cols"] = [c + delta_right for c in right_stops if c >= right_win_end]
+        right_m["prefix_cols"] = len(right_head_c4_cols) + tgt_pfx
+
+        if strand == 1:
+            new_r_rf = (3 - tgt_pfx) % 3
+            right_ab.reading_frame = new_r_rf
+            right_m["reading_frame"] = new_r_rf
+            if right_gb is not None:
+                right_gb.reading_frame = new_r_rf
+        else:
+            new_l_rf = (3 - tgt_sfx) % 3
+            left_ab.reading_frame = new_l_rf
+            left_m["reading_frame"] = new_l_rf
+            if left_gb is not None:
+                left_gb.reading_frame = new_l_rf
+
+        # Update protein_seqs so protein_seqs remains synchronized with body columns
+        k_left_new_codons = (new_left_win_len - tgt_sfx) // 3
+        k_right_new_codons = (new_right_win_len - tgt_pfx) // 3
+        if left_ab.protein_seqs is not None:
+            for k, old_p in list(left_ab.protein_seqs.items()):
+                l_seam_str = new_left_seam.get(k, "")
+                l_body_nt = l_seam_str[extra_left: extra_left + 3 * k_left_new_codons]
+                if strand == -1:
+                    l_body_nt = reverse_complement(l_body_nt)
+                    new_p_seg = _translate_codon_cols(l_body_nt, genetic_code)
+                    left_ab.protein_seqs[k] = new_p_seg + old_p[k_left_taken:]
+                else:
+                    new_p_seg = _translate_codon_cols(l_body_nt, genetic_code)
+                    end_keep = len(old_p) - k_left_taken if k_left_taken > 0 else len(old_p)
+                    left_ab.protein_seqs[k] = old_p[:end_keep] + new_p_seg
+        if right_ab.protein_seqs is not None:
+            for k, old_p in list(right_ab.protein_seqs.items()):
+                r_seam_str = new_right_seam.get(k, "")
+                r_body_nt = r_seam_str[tgt_pfx: tgt_pfx + 3 * k_right_new_codons]
+                if strand == -1:
+                    r_body_nt = reverse_complement(r_body_nt)
+                    new_p_seg = _translate_codon_cols(r_body_nt, genetic_code)
+                    end_keep = len(old_p) - k_right_taken if k_right_taken > 0 else len(old_p)
+                    right_ab.protein_seqs[k] = old_p[:end_keep] + new_p_seg
+                else:
+                    new_p_seg = _translate_codon_cols(r_body_nt, genetic_code)
+                    right_ab.protein_seqs[k] = new_p_seg + old_p[k_right_taken:]
+
+        # Update per-sequence seq_coords, seq_frames, boundary_info, and qc_per_seq
+        for k in seam_carriers:
+            old_l_len = len(left_raw_map[k])
+            new_l_len = len(new_left_seam[k].replace("-", ""))
+            shift_to_right = old_l_len - new_l_len
+
+            if k in left_qc:
+                left_qc[k]["seq_nt_len"] = len(left_ab.aligned_seqs.get(k, "").replace("-", ""))
+                if "seq_end" in left_qc[k]:
+                    left_qc[k]["seq_end"] = int(left_qc[k]["seq_end"]) - shift_to_right
+                if strand == -1:
+                    old_cf = int(left_qc[k].get("chosen_frame", left_ab.reading_frame))
+                    left_qc[k]["chosen_frame"] = (old_cf + shift_to_right) % 3
+            if k in right_qc:
+                right_qc[k]["seq_nt_len"] = len(right_ab.aligned_seqs.get(k, "").replace("-", ""))
+                if "seq_start" in right_qc[k]:
+                    right_qc[k]["seq_start"] = int(right_qc[k]["seq_start"]) - shift_to_right
+                if strand == 1:
+                    old_cf = int(right_qc[k].get("chosen_frame", right_ab.reading_frame))
+                    right_qc[k]["chosen_frame"] = (old_cf - shift_to_right) % 3
+
+            if left_gb is not None and right_gb is not None:
+                left_gb.sequences[k] = left_ab.aligned_seqs.get(k, "").replace("-", "")
+                right_gb.sequences[k] = right_ab.aligned_seqs.get(k, "").replace("-", "")
+                if k in left_gb.seq_coords:
+                    l_qs, l_qe = left_gb.seq_coords[k]
+                    left_gb.seq_coords[k] = (l_qs, l_qe - shift_to_right)
+                    if k in l_binfo_map:
+                        l_binfo_map[k]["resolved_span"] = left_gb.seq_coords[k]
+                if k in right_gb.seq_coords:
+                    r_qs, r_qe = right_gb.seq_coords[k]
+                    right_gb.seq_coords[k] = (r_qs - shift_to_right, r_qe)
+                    if k in r_binfo_map:
+                        r_binfo_map[k]["resolved_span"] = right_gb.seq_coords[k]
+                if strand == 1:
+                    old_rf = right_gb.seq_frames.get(k, right_gb.reading_frame)
+                    right_gb.seq_frames[k] = (old_rf - shift_to_right) % 3
+                else:
+                    old_lf = left_gb.seq_frames.get(k, left_gb.reading_frame)
+                    left_gb.seq_frames[k] = (old_lf + shift_to_right) % 3
+
+        left_ab.metrics = left_m
+        right_ab.metrics = right_m
+
+
 def align_block(
     block: GenomeBlock,
     mafft_bin: str = "mafft",
@@ -2816,8 +3549,16 @@ def align_all_blocks_parallel(
                 threads=1,
                 **extra_kw,
             )
+        res_list = [b for b in aligned_blocks if b is not None]
+        reconcile_split_codon_seams(
+            blocks,
+            res_list,
+            genetic_code=genetic_code,
+            mafft_bin=mafft_bin,
+            threads=1,
+        )
         _finalize_timing()
-        return [b for b in aligned_blocks if b is not None]
+        return res_list
 
     aligned_blocks = [None] * len(blocks)
     budget_cond = threading.Condition()
@@ -2864,8 +3605,16 @@ def align_all_blocks_parallel(
             idx = future_to_idx[future]
             aligned_blocks[idx] = future.result()
 
+    res_list = [b for b in aligned_blocks if b is not None]
+    reconcile_split_codon_seams(
+        blocks,
+        res_list,
+        genetic_code=genetic_code,
+        mafft_bin=mafft_bin,
+        threads=total_threads,
+    )
     _finalize_timing()
-    return [b for b in aligned_blocks if b is not None]
+    return res_list
 
 
 def refine_block_boundaries_pass2(
@@ -3080,6 +3829,13 @@ def refine_block_boundaries_pass2(
                     dirty_indices.add(j + 1)
 
     if not dirty_indices:
+        reconcile_split_codon_seams(
+            blocks,
+            aligned_blocks,
+            genetic_code=genetic_code,
+            mafft_bin=mafft_bin,
+            threads=threads,
+        )
         if _timing_out is not None:
             _timing_out["block_msa_wall_sec"] = _timing_out.get("block_msa_wall_sec", 0.0) + max(
                 0.0, time.perf_counter() - t_p2_0
@@ -3123,6 +3879,14 @@ def refine_block_boundaries_pass2(
                 new_aln.metrics["boundary_trimmed_sequences"] = trimmed_list
                 new_aln.metrics["overrun_sequences"] = trimmed_list
         updated_aligned[idx] = new_aln
+
+    reconcile_split_codon_seams(
+        blocks,
+        updated_aligned,
+        genetic_code=genetic_code,
+        mafft_bin=mafft_bin,
+        threads=threads,
+    )
 
     if _timing_out is not None and p2_msa_timing is not None:
         p2_wall = max(0.0, time.perf_counter() - t_p2_0)

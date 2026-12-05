@@ -237,6 +237,7 @@ def _parse_geneious_for_validation(
                 "case4_insertion_cols": c4_cols,
                 "priority_gene": quals_map.get("priority_gene", ""),
                 "codon_fallback": fallback,
+                "_has_case4_meta": ("case4_insertion_cols" in quals_map),
             }
         )
 
@@ -1159,6 +1160,44 @@ def _resolve_block_anchor_cols(
     return best_cols, best_map
 
 
+def _is_prf_seam_gap(
+    feat: Optional[FeatureSpan],
+    per_seg: Sequence[Tuple[int, int, Dict[int, int]]],
+    g_s: int,
+    g_e: int,
+    non_excl_gap_len: int,
+    at_blk_edge: bool = False,
+) -> bool:
+    """
+    Returns True when a 1-2 nt edge/seam gap [g_s, g_e) occurs at (or within <= 60 cols
+    at a block edge of) the internal ribosomal-slippage junction of a multi-segment
+    PRF feature (`has_ribosomal_slippage=True`).
+    """
+    if feat is None or not feat.has_ribosomal_slippage or len(per_seg) < 2:
+        return False
+    if not (1 <= non_excl_gap_len <= 2):
+        return False
+    for idx in range(len(per_seg) - 1):
+        _sa, _ea, sm_a = per_seg[idx]
+        _sb, _eb, sm_b = per_seg[idx + 1]
+        if not sm_a or not sm_b:
+            continue
+        if feat.strand == -1:
+            jc_a, jc_b = min(sm_a), max(sm_b)
+        else:
+            jc_a, jc_b = max(sm_a), min(sm_b)
+        if (g_s - 2 <= jc_a <= g_e + 2) or (g_s - 2 <= jc_b <= g_e + 2):
+            return True
+        if at_blk_edge and (
+            abs(jc_a - g_s) <= 60
+            or abs(jc_b - g_s) <= 60
+            or abs(jc_a - g_e) <= 60
+            or abs(jc_b - g_e) <= 60
+        ):
+            return True
+    return False
+
+
 def _audit_coding_block(
     blk: Dict[str, Any],
     aln_seqs: Dict[str, str],
@@ -1173,6 +1212,8 @@ def _audit_coding_block(
     qc_by_aln_span: Optional[Dict[str, List[Tuple[int, int, str, str]]]] = None,
     seq_len_by_id: Optional[Dict[str, int]] = None,
     circular: bool = False,
+    qc_bsrc_by_bname: Optional[Dict[Tuple[str, str], str]] = None,
+    qc_bsrc_by_ref_span: Optional[Dict[str, List[Tuple[int, int, str]]]] = None,
 ) -> Optional[Dict[str, Any]]:
     b_name = str(blk["block_name"])
     b_type = str(blk["block_type"])
@@ -1190,7 +1231,7 @@ def _audit_coding_block(
 
     anchor_seg_cols: Set[int] = set(blk.get("_ref_seg_cols") or ())
     anchor_seg_map: Dict[int, int] = dict(blk.get("_ref_seg_map") or {})
-    if not anchor_seg_cols or (b_type == "CDS_OVERLAP" and not anchor_seg_map):
+    if not anchor_seg_cols or not anchor_seg_map:
         resolved_cols, resolved_map = _resolve_block_anchor_cols(
             blk,
             cds_maps_by_id=cds_maps_by_id,
@@ -1313,7 +1354,20 @@ def _audit_coding_block(
         if not overlapping_cds:
             continue
         same_strand = [item for item in overlapping_cds if item[0].strand == b_strand]
-        pool = same_strand if same_strand else overlapping_cds
+        pool = same_strand
+        if not pool:
+            continue
+
+        bsrc_r = ""
+        if qc_bsrc_by_bname:
+            bsrc_r = qc_bsrc_by_bname.get((rid, b_name), "")
+        if not bsrc_r and qc_bsrc_by_ref_span and blk_ref_s is not None and blk_ref_e is not None:
+            rs_i, re_i = int(blk_ref_s), int(blk_ref_e)
+            for r_s0, r_e0, bsrc0 in qc_bsrc_by_ref_span.get(rid, ()):
+                ov_bs = max(0, min(re_i, r_e0) - max(rs_i, r_s0))
+                if ov_bs / max(1, min(re_i - rs_i, r_e0 - r_s0)) >= 0.50:
+                    bsrc_r = bsrc0
+                    break
 
         scored: List[
             Tuple[
@@ -1403,6 +1457,36 @@ def _audit_coding_block(
                     if anc_jacc < 0.50 and max_frac < 0.85:
                         has_non_pri_overlap = True
                         continue
+                elif b_type == "CDS" and name_bonus == 0:
+                    shared_cols = (
+                        [ci for ci in best_seg_map if ci in anchor_seg_map]
+                        if anchor_seg_map
+                        else []
+                    )
+                    frame_ratio = (
+                        (
+                            sum(
+                                1
+                                for ci in shared_cols
+                                if best_seg_map[ci] == anchor_seg_map[ci]
+                            )
+                            / len(shared_cols)
+                        )
+                        if shared_cols
+                        else 1.0
+                    )
+                    anc_cov_of_anchor = anc_ov / max(1, len(anchor_seg_cols))
+                    is_unanchored_bsrc = (
+                        bsrc_r in ("LIFTOVER", "CODON_SNAPPED")
+                        if bsrc_r
+                        else (anc_jacc < 0.50 and anc_cov_of_anchor < 0.85)
+                    )
+                    feat_matches_blk = bool(
+                        feat.gene_name and _bname_has_gene_token(b_name, feat.gene_name)
+                    )
+                    if is_unanchored_bsrc and not feat_matches_blk:
+                        if frame_ratio < 0.50 or (anc_jacc < 0.50 and anc_cov_of_anchor < 0.85):
+                            continue
                 rank_key: Tuple[Any, ...] = (round(anc_jacc, 6), name_bonus, best_ov)
             else:
                 rank_key = (name_bonus, best_ov)
@@ -1432,16 +1516,49 @@ def _audit_coding_block(
                 colpos[ci][rid] = best_map[ci]
 
     # Detect Case-4 insertion columns when metadata wasn't supplied alongside DEGRADED/ABSENT records
-    if not interior_c4_cols and c_body_end > c_body_start:
+    if not interior_c4_cols and not bool(blk.get("_has_case4_meta")) and c_body_end > c_body_start:
         c4_excluded = {rid for rid, st_val in excluded_records.items() if st_val in _C4_QC_STATUSES}
         non_excl_rids = [rid for rid in aln_seqs if rid not in excluded_records]
         if c4_excluded and non_excl_rids:
-            for ci in range(c_body_start, c_body_end):
-                if all(aln_seqs[rid][ci] == "-" for rid in non_excl_rids) and any(
-                    aln_seqs[rid][ci] != "-" for rid in c4_excluded
-                ):
-                    interior_c4_cols.add(ci)
-                    colpos.pop(ci, None)
+            cand_c4_cols = [
+                ci
+                for ci in range(c_body_start, c_body_end)
+                if all(aln_seqs[rid][ci] == "-" for rid in non_excl_rids)
+                and any(aln_seqs[rid][ci] != "-" for rid in c4_excluded)
+            ]
+            if cand_c4_cols:
+                body_is_mod3 = ((c_body_end - c_body_start) % 3) == 0
+                c4_runs: List[Tuple[int, int]] = []
+                run_s = cand_c4_cols[0]
+                run_p = cand_c4_cols[0]
+                for ci_c4 in cand_c4_cols[1:]:
+                    if ci_c4 == run_p + 1:
+                        run_p = ci_c4
+                    else:
+                        c4_runs.append((run_s, run_p + 1))
+                        run_s = ci_c4
+                        run_p = ci_c4
+                c4_runs.append((run_s, run_p + 1))
+                for run_s, run_e in c4_runs:
+                    if body_is_mod3 and ((run_e - run_s) % 3) != 0:
+                        active_ex = [
+                            rid_e
+                            for rid_e in c4_excluded
+                            if any(aln_seqs[rid_e][ci_x] != "-" for ci_x in range(run_s, run_e))
+                        ]
+                        is_shifted_seam = False
+                        for adj_c in (run_s - 1, run_e):
+                            if c_body_start <= adj_c < c_body_end and any(
+                                aln_seqs[r_ne][adj_c] != "-" for r_ne in non_excl_rids
+                            ):
+                                if any(aln_seqs[rid_e][adj_c] == "-" for rid_e in active_ex):
+                                    is_shifted_seam = True
+                                    break
+                        if not is_shifted_seam:
+                            continue
+                    for ci_c4 in range(run_s, run_e):
+                        interior_c4_cols.add(ci_c4)
+                        colpos.pop(ci_c4, None)
 
     body_cols = [
         ci for ci in range(c_body_start, c_body_end)
@@ -1559,6 +1676,8 @@ def _audit_coding_block(
             seg_maps_list: List[Dict[int, int]],
             gap_col_start: int,
             gap_col_end: int,
+            feat_edge: Optional[FeatureSpan] = None,
+            per_seg_edge: Optional[Sequence[Tuple[int, int, Dict[int, int]]]] = None,
         ) -> bool:
             if not seg_maps_list or gap_col_end <= gap_col_start:
                 return False
@@ -1585,6 +1704,10 @@ def _audit_coding_block(
                     for r_o in matched_feat_by_rid
                 )
             )
+            if per_seg_edge is not None and _is_prf_seam_gap(
+                feat_edge, per_seg_edge, g_s, g_e, non_excl_gap_len, at_blk_edge=True
+            ):
+                return False
             return (non_excl_gap_len % 3) != 0
 
         for rid, aln_seq in aln_seqs.items():
@@ -1645,7 +1768,12 @@ def _audit_coding_block(
                                 )
                                 if is_interior_left:
                                     is_valid_edge_partial = not _is_non_mod3_continuous_edge_gap(
-                                        aln_seq, seg_maps_r, first_c - 1, first_c
+                                        aln_seq,
+                                        seg_maps_r,
+                                        first_c - 1,
+                                        first_c,
+                                        feat_edge=f_m,
+                                        per_seg_edge=per_seg_r,
                                     )
                                 elif f_m.strand == -1:
                                     is_valid_edge_partial = bool(f_m.is_partial_start)
@@ -1666,7 +1794,12 @@ def _audit_coding_block(
                                 )
                                 if is_interior_right:
                                     is_valid_edge_partial = not _is_non_mod3_continuous_edge_gap(
-                                        aln_seq, seg_maps_r, last_c + 1, last_c + 2
+                                        aln_seq,
+                                        seg_maps_r,
+                                        last_c + 1,
+                                        last_c + 2,
+                                        feat_edge=f_m,
+                                        per_seg_edge=per_seg_r,
                                     )
                                 elif f_m.strand == 1:
                                     is_valid_edge_partial = bool(f_m.is_partial_end)
@@ -1698,6 +1831,9 @@ def _audit_coding_block(
             if not cds_g:
                 continue
             has_spanning_same_cds = False
+            spanning_prf_cands: List[
+                Tuple[FeatureSpan, List[Tuple[int, int, Dict[int, int]]]]
+            ] = []
             for feat_g, full_mg, per_seg_g in cds_g:
                 if feat_g.strand != b_strand:
                     continue
@@ -1714,6 +1850,7 @@ def _audit_coding_block(
                     for sm_seg in seg_maps_g
                 ):
                     has_spanning_same_cds = True
+                    spanning_prf_cands.append((feat_g, per_seg_g))
                     break
             if not has_spanning_same_cds:
                 continue
@@ -1733,7 +1870,10 @@ def _audit_coding_block(
                     if r_o not in excluded_records
                 )
             )
-            if (non_excl_gap_len % 3) != 0:
+            if (non_excl_gap_len % 3) != 0 and not any(
+                _is_prf_seam_gap(fg_p, ps_p, g_s, g_e, non_excl_gap_len, at_blk_edge=True)
+                for fg_p, ps_p in spanning_prf_cands
+            ):
                 for ci in range(c0, c1):
                     if ci in col_consistent or any(
                         aln_seqs[r_o][ci] != "-"
@@ -1792,6 +1932,8 @@ def _audit_coding_block(
                         for r_o in matched_feat_by_rid
                     )
                 )
+                if _is_prf_seam_gap(_f_e, per_seg_e, g_s, g_e, non_excl_gap_len, at_blk_edge=True):
+                    continue
                 if (non_excl_gap_len % 3) != 0:
                     for cg in range(max(c0, g_s), min(c1, g_e)):
                         if cg in col_consistent or (
@@ -2442,6 +2584,31 @@ def _load_qc_statuses(
     return by_bname, dict(by_ref_span)
 
 
+def _load_qc_boundary_sources(
+    qc_tsv_path: Path,
+) -> Tuple[Dict[Tuple[str, str], str], Dict[str, List[Tuple[int, int, str]]]]:
+    by_bname: Dict[Tuple[str, str], str] = {}
+    by_ref_span: Dict[str, List[Tuple[int, int, str]]] = defaultdict(list)
+    with qc_tsv_path.open("r", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh, delimiter="\t")
+        for row in reader:
+            rid = (row.get("record_id") or "").strip()
+            bname = (row.get("block_name") or "").strip()
+            bsrc = (row.get("boundary_source") or "").strip().upper()
+            if not (rid and bsrc):
+                continue
+            if bname:
+                by_bname[(rid, bname)] = bsrc
+            try:
+                rs = int(row.get("ref_start") or 0)
+                re = int(row.get("ref_end") or 0)
+                if re > rs:
+                    by_ref_span[rid].append((rs, re, bsrc))
+            except ValueError:
+                pass
+    return by_bname, dict(by_ref_span)
+
+
 def _load_qc_boundary_deltas(
     qc_tsv_path: Path,
 ) -> Tuple[Dict[Tuple[str, str], int], Dict[Tuple[str, str], int]]:
@@ -2541,6 +2708,10 @@ def _load_blocks_tsv(tsv_path: Path) -> List[Dict[str, Any]]:
                 "case4_insertion_cols": _parse_int_list(row.get("case4_insertion_cols")),
                 "priority_gene": (row.get("priority_gene") or "").strip(),
                 "codon_fallback": fallback,
+                "_has_case4_meta": (
+                    "case4_insertion_cols" in fieldnames
+                    and row.get("case4_insertion_cols") is not None
+                ),
             }
             rs_raw = (row.get("ref_start") or "").strip()
             re_raw = (row.get("ref_end") or "").strip()
@@ -4565,7 +4736,7 @@ def validate_alignment(
                     best_seg = seg_tag
             if best_seg is not None:
                 manifest_blocks = [
-                    b
+                    dict(b, _has_case4_meta=("case4_insertion_cols" in b))
                     for b in raw_man_blocks[best_seg]
                     if b.get("block_type") in ("CDS", "CDS_OVERLAP") and not b.get("codon_fallback")
                 ]
@@ -4573,7 +4744,7 @@ def validate_alignment(
                     manifest_ref_id = str(raw_man_ref.get(best_seg, ""))
         elif isinstance(raw_man_blocks, list):
             manifest_blocks = [
-                b
+                dict(b, _has_case4_meta=("case4_insertion_cols" in b))
                 for b in raw_man_blocks
                 if b.get("block_type") in ("CDS", "CDS_OVERLAP") and not b.get("codon_fallback")
             ]
@@ -4842,9 +5013,12 @@ def validate_alignment(
     qc_rows_meta: List[
         Tuple[str, str, str, Optional[int], Optional[int], Optional[int], Optional[int], str]
     ] = []
+    qc_bsrc_by_bname: Dict[Tuple[str, str], str] = {}
+    qc_bsrc_by_ref_span: Dict[str, List[Tuple[int, int, str]]] = {}
     qc_by_aln_span: Dict[str, List[Tuple[int, int, str, str]]] = defaultdict(list)
     if qc_tsv_path is not None:
         tsv_bname, tsv_rspan = _load_qc_statuses(Path(qc_tsv_path))
+        qc_bsrc_by_bname, qc_bsrc_by_ref_span = _load_qc_boundary_sources(Path(qc_tsv_path))
         non_collinear_rids.update(_load_qc_non_collinear(Path(qc_tsv_path)))
         qc_by_bname.update(tsv_bname)
         for rid_t, spans_t in tsv_rspan.items():
@@ -8429,6 +8603,8 @@ def validate_alignment(
             qc_by_aln_span=qc_by_aln_span,
             seq_len_by_id=seq_len_by_id,
             circular=eff_circular,
+            qc_bsrc_by_bname=qc_bsrc_by_bname,
+            qc_bsrc_by_ref_span=qc_bsrc_by_ref_span,
         )
         if audit is None:
             continue
@@ -8533,8 +8709,20 @@ def validate_alignment(
                                         or _bname_has_gene_token(b_name, qf_c.gene_name)
                                     )
                                 if name_hit:
-                                    non_collinear_rids.add(rid_chk)
-                                    break
+                                    from .partitioner import _has_rc_homology
+
+                                    q_feat_seq_c = "".join(
+                                        aln_s_chk[ci_c]
+                                        for ci_c in sorted(_fm_c)
+                                        if 0 <= ci_c < len(aln_s_chk) and aln_s_chk[ci_c] != "-"
+                                    )
+                                    if _has_rc_homology(
+                                        ref_blk_ungapped,
+                                        q_feat_seq_c,
+                                        mafft_bin=mafft_exe_all or "mafft",
+                                    ):
+                                        non_collinear_rids.add(rid_chk)
+                                        break
                         if rid_chk in non_collinear_rids:
                             continue
                     inv_hit_v = False
@@ -8665,10 +8853,60 @@ def validate_alignment(
 
                         left_u = aln_s_chk[:c0].replace("-", "")
                         right_u = aln_s_chk[c1:].replace("-", "")
-                        flank_buf = 45
-                        left_far_rc = left_u[:-flank_buf] if len(left_u) > flank_buf else ""
-                        right_far_rc = right_u[flank_buf:] if len(right_u) > flank_buf else ""
-                        km_out_fwd = _outside_far_fwd_kmers(km_ref_fwd, left_u, right_u, len(ref_blk_ungapped))
+                        qs_u = len(left_u)
+                        qe_u = qs_u + len(blk_u)
+                        full_u = left_u + blk_u + right_u
+                        flank_buf = len(ref_blk_ungapped) + 150
+                        left_cut = max(0, qs_u - flank_buf)
+                        right_cut = min(len(full_u), qe_u + flank_buf)
+                        left_adj = False
+                        right_adj = False
+                        for b_o in coding_blocks:
+                            o0 = max(0, int(b_o["aln_start"]))
+                            o1 = min(aln_len, int(b_o["aln_end"]))
+                            if o1 - o0 < 30:
+                                continue
+                            if o1 <= c0:
+                                n_u = aln_s_chk[o0:o1].replace("-", "")
+                                if len(n_u) >= 30 and len(n_u) >= int(0.70 * (o1 - o0)):
+                                    n_s = len(aln_s_chk[:o0].replace("-", ""))
+                                    if left_cut < n_s < qs_u:
+                                        span_km = _extract_acgt_11mers(n_u)
+                                        if len(km_ref_fwd & span_km) / len(km_ref_fwd) < 0.25:
+                                            if n_s > left_cut:
+                                                left_cut = n_s
+                                                left_adj = True
+                            elif o0 >= c1:
+                                n_u = aln_s_chk[o0:o1].replace("-", "")
+                                if len(n_u) >= 30 and len(n_u) >= int(0.70 * (o1 - o0)):
+                                    n_s = len(aln_s_chk[:o0].replace("-", ""))
+                                    n_e = n_s + len(n_u)
+                                    if qe_u < n_e < right_cut:
+                                        span_km = _extract_acgt_11mers(n_u)
+                                        if len(km_ref_fwd & span_km) / len(km_ref_fwd) < 0.25:
+                                            if n_e < right_cut:
+                                                right_cut = n_e
+                                                right_adj = True
+                        left_far_rc = full_u[:left_cut]
+                        right_far_rc = full_u[right_cut:]
+                        if left_adj or right_adj:
+                            km_out_fwd = set()
+                            if left_adj:
+                                km_out_fwd |= _extract_acgt_11mers(left_far_rc)
+                            else:
+                                km_out_fwd |= _outside_far_fwd_kmers(
+                                    km_ref_fwd, left_far_rc, "", len(ref_blk_ungapped)
+                                )
+                            if right_adj:
+                                km_out_fwd |= _extract_acgt_11mers(right_far_rc)
+                            else:
+                                km_out_fwd |= _outside_far_fwd_kmers(
+                                    km_ref_fwd, "", right_far_rc, len(ref_blk_ungapped)
+                                )
+                        else:
+                            km_out_fwd = _outside_far_fwd_kmers(
+                                km_ref_fwd, left_far_rc, right_far_rc, len(ref_blk_ungapped)
+                            )
                         km_out_rc = _extract_acgt_11mers(left_far_rc) | _extract_acgt_11mers(right_far_rc)
                         c_fwd = (len(km_ref_fwd & km_out_fwd) / len(km_ref_fwd)) if km_out_fwd else 0.0
                         c_rc = (len(km_ref_rc & km_out_rc) / max(1, len(km_ref_rc))) if (km_ref_rc and km_out_rc) else 0.0

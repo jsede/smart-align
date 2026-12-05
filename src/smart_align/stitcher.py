@@ -107,6 +107,10 @@ def stitch_alignment(
         raise ValueError("No aligned blocks to stitch.")
 
     validate_records(original_records)
+    if len(aligned_blocks) >= 2:
+        from smart_align.aligner import reconcile_split_codon_seams
+
+        reconcile_split_codon_seams(None, aligned_blocks)
     aligned_records: List[ViralRecord] = []
 
     # Compute total aligned length from blocks

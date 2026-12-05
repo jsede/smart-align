@@ -1076,6 +1076,86 @@ def _detect_partial_or_short_inversion(
     return False, ""
 
 
+def _has_rc_homology(
+    ref_blk_seq: str,
+    q_feat_seq: str,
+    mafft_bin: str = "mafft",
+) -> bool:
+    """
+    Verifies genuine reverse-complement sequence homology between `q_feat_seq`
+    and `ref_blk_seq` before firing `opposite_strand_cds_match` (prevents
+    mislabeled GenBank gene names on opposite-strand CDSs from triggering false NON_COLLINEAR).
+    """
+    r_norm = ref_blk_seq.upper().replace("U", "T")
+    q_norm = q_feat_seq.upper().replace("U", "T")
+    if not r_norm or not q_norm:
+        return False
+    rc_q = reverse_complement(q_norm)
+    rc_ref = reverse_complement(r_norm)
+    ref_len = len(r_norm)
+    q_len = len(q_norm)
+
+    if ref_len < 60 or q_len < 60:
+        if q_len <= ref_len:
+            id_f = _semiglobal_nt_identity(q_norm, r_norm)
+            id_r = _semiglobal_nt_identity(rc_q, r_norm)
+        else:
+            id_f = _semiglobal_nt_identity(r_norm, q_norm)
+            id_r = _semiglobal_nt_identity(rc_ref, q_norm)
+        return id_r >= 0.70 and id_r > id_f + 0.10
+
+    km_ref_fwd = _extract_acgt_11mers(r_norm)
+    km_ref_rc = _extract_acgt_11mers(rc_ref)
+    km_q = _extract_acgt_11mers(q_norm)
+    denom = max(1, min(len(km_ref_rc), len(km_q)))
+    if len(km_ref_rc) >= 10 and len(km_q) >= 10:
+        rc_k_cov = len(km_ref_rc & km_q) / denom
+        fwd_k_cov = len(km_ref_fwd & km_q) / max(1, min(len(km_ref_fwd), len(km_q)))
+        if rc_k_cov >= 0.15 and rc_k_cov > fwd_k_cov:
+            return True
+
+    def _aa_5mers(dna_s: str) -> Set[str]:
+        out: Set[str] = set()
+        for fr in (0, 1, 2):
+            sub = dna_s[fr:]
+            cod_len = (len(sub) // 3) * 3
+            if cod_len >= 15:
+                aa = translate_dna(sub[:cod_len], table=1, allow_partial=False)
+                for i_a in range(len(aa) - 4):
+                    km_a = aa[i_a : i_a + 5]
+                    if "*" not in km_a and "X" not in km_a:
+                        out.add(km_a)
+        return out
+
+    aa_rc_ref = _aa_5mers(rc_ref)
+    aa_fwd_ref = _aa_5mers(r_norm)
+    aa_q = _aa_5mers(q_norm)
+    if aa_rc_ref and aa_q:
+        aa_denom = max(1, min(len(aa_rc_ref), len(aa_q)))
+        aa_rc_cov = len(aa_rc_ref & aa_q) / aa_denom
+        aa_fwd_cov = len(aa_fwd_ref & aa_q) / max(1, min(len(aa_fwd_ref), len(aa_q)))
+        if aa_rc_cov >= 0.15 and aa_rc_cov > aa_fwd_cov:
+            return True
+
+    if min(ref_len, q_len) / max(ref_len, q_len) >= 0.40 and max(ref_len, q_len) <= 5000:
+        id_r = _nw_nt_identity(r_norm, rc_q, mafft_bin=mafft_bin)
+        id_f = _nw_nt_identity(r_norm, q_norm, mafft_bin=mafft_bin)
+        if id_r >= 0.55 and id_r > id_f + 0.05:
+            return True
+    elif min(ref_len, q_len) >= 60 and max(ref_len, q_len) <= 8000 and resolve_executable(mafft_bin):
+        shorter, longer = (rc_ref, q_norm) if ref_len <= q_len else (rc_q, r_norm)
+        lo_rc = PairwiseLiftover(longer, shorter, mafft_bin=mafft_bin, accuracy="fast")
+        _rs, _re, ident_rc, cov_rc = lo_rc.aligned_query_span_identity()
+        if ident_rc >= 55.0 and cov_rc >= 0.50:
+            shorter_f = r_norm if ref_len <= q_len else q_norm
+            lo_f = PairwiseLiftover(longer, shorter_f, mafft_bin=mafft_bin, accuracy="fast")
+            _rsf, _ref, ident_f, cov_f = lo_f.aligned_query_span_identity()
+            if ident_rc > (ident_f if cov_f >= 0.30 else 0.0) + 5.0:
+                return True
+
+    return False
+
+
 def _detect_non_collinear_for_block(
     *,
     rec: ViralRecord,
@@ -1091,8 +1171,9 @@ def _detect_non_collinear_for_block(
     own_anchor_span: Optional[Tuple[int, int]],
     mafft_bin: str,
     aligned_pair: Optional[Tuple[str, str]] = None,
+    intact_neighbor_spans: Optional[List[Tuple[int, int]]] = None,
 ) -> Tuple[bool, str]:
-    if not is_split_gene and own_anchor_span is not None:
+    if own_matched and not is_split_gene and own_anchor_span is not None:
         a_ps, a_pe = own_anchor_span
         if a_pe - a_ps >= 30 and (a_pe <= qs - 15 or a_ps >= qe + 15):
             return True, "anchor_order_inversion"
@@ -1139,7 +1220,12 @@ def _detect_non_collinear_for_block(
     if target_genes:
         for qf in rec.get_cds_features():
             if qf.strand == -block.strand and any(_feature_matches_name(qf, tg) for tg in target_genes):
-                return True, "opposite_strand_cds_match"
+                if qf.sub_locations:
+                    q_feat_seq = "".join(rec.seq[s:e] for s, e in qf.sub_locations if e > s)
+                else:
+                    q_feat_seq = rec.seq[qf.start:qf.end]
+                if _has_rc_homology(ref_blk_seq, q_feat_seq, mafft_bin=mafft_bin):
+                    return True, "opposite_strand_cds_match"
 
     ref_len_b = len(ref_blk_seq)
     if ref_len_b < 60:
@@ -1161,13 +1247,42 @@ def _detect_non_collinear_for_block(
         km_ref_fwd = _extract_acgt_11mers(ref_blk_seq)
         if len(km_ref_fwd) >= 20:
             km_ref_rc = _extract_acgt_11mers(reverse_complement(ref_blk_seq))
-            left_u = rec.seq[:qs]
-            right_u = rec.seq[qe:]
-            flank_buf = 45
-            left_far_rc = left_u[:-flank_buf] if len(left_u) > flank_buf else ""
-            right_far_rc = right_u[flank_buf:] if len(right_u) > flank_buf else ""
-            km_out_fwd = _outside_far_fwd_kmers(km_ref_fwd, left_u, right_u, ref_len_b)
-            km_out_rc = _extract_acgt_11mers(left_far_rc) | _extract_acgt_11mers(right_far_rc)
+            flank_buf = ref_len_b + 150
+            left_cut = max(0, qs - flank_buf)
+            right_cut = min(len(rec.seq), qe + flank_buf)
+            left_adjusted = False
+            right_adjusted = False
+            if intact_neighbor_spans:
+                for n_s, n_e in intact_neighbor_spans:
+                    if n_e - n_s < 30:
+                        continue
+                    if n_e <= qs and left_cut < n_s < qs:
+                        span_km = _extract_acgt_11mers(rec.seq[n_s:n_e])
+                        if len(km_ref_fwd & span_km) / len(km_ref_fwd) < 0.25:
+                            if n_s > left_cut:
+                                left_cut = n_s
+                                left_adjusted = True
+                    if n_s >= qe and qe < n_e < right_cut:
+                        span_km = _extract_acgt_11mers(rec.seq[n_s:n_e])
+                        if len(km_ref_fwd & span_km) / len(km_ref_fwd) < 0.25:
+                            if n_e < right_cut:
+                                right_cut = n_e
+                                right_adjusted = True
+            left_u = rec.seq[:left_cut]
+            right_u = rec.seq[right_cut:]
+            if left_adjusted or right_adjusted:
+                km_out_fwd: Set[str] = set()
+                if left_adjusted:
+                    km_out_fwd |= _extract_acgt_11mers(left_u)
+                else:
+                    km_out_fwd |= _outside_far_fwd_kmers(km_ref_fwd, left_u, "", ref_len_b)
+                if right_adjusted:
+                    km_out_fwd |= _extract_acgt_11mers(right_u)
+                else:
+                    km_out_fwd |= _outside_far_fwd_kmers(km_ref_fwd, "", right_u, ref_len_b)
+            else:
+                km_out_fwd = _outside_far_fwd_kmers(km_ref_fwd, left_u, right_u, ref_len_b)
+            km_out_rc = _extract_acgt_11mers(left_u) | _extract_acgt_11mers(right_u)
             c_fwd = (len(km_ref_fwd & km_out_fwd) / len(km_ref_fwd)) if km_out_fwd else 0.0
             c_rc = (len(km_ref_rc & km_out_rc) / max(1, len(km_ref_rc))) if (km_ref_rc and km_out_rc) else 0.0
             if max(c_fwd, c_rc) >= 0.25:
@@ -1551,15 +1666,169 @@ def _match_cds_segments_by_overlap(
                         score = 0.99 * (min(ov, paired_ref) / max(q_len, ref_orig_len))
                         candidates.append((score, paired_ref, (feat_idx, sub_idx), q_idx))
 
-    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    pair_seg_hits: Dict[Tuple[int, int], Set[int]] = defaultdict(set)
+    for _sc, _pr, (fi, si), q_idx in candidates:
+        pair_seg_hits[(fi, id(query_segs[q_idx][0]))].add(si)
+
+    enriched: List[Tuple[int, int, float, int, Tuple[int, int], int]] = []
+    for sc, pr, (fi, si), q_idx in candidates:
+        qf = query_segs[q_idx][0]
+        rf = ref_cds_features[fi]
+        is_multi_seg = (
+            1
+            if (
+                len(ref_adj_subs[fi]) >= 2
+                and len(qf.sub_locations) >= 2
+                and len(pair_seg_hits[(fi, id(qf))]) >= 2
+            )
+            else 0
+        )
+        is_prf = (
+            1
+            if (is_multi_seg and rf.has_ribosomal_slippage and qf.has_ribosomal_slippage)
+            else 0
+        )
+        enriched.append((is_prf, is_multi_seg, sc, pr, (fi, si), q_idx))
+
+    enriched.sort(key=lambda item: (item[0], item[1], item[2], item[3]), reverse=True)
     matched: Dict[Tuple[int, int], Tuple[FeatureSpan, int, int, int, int, int]] = {}
     used_q: Set[int] = set()
-    for _jacc, _ov, ref_key, q_idx in candidates:
+    for _iprf, _imulti, _jacc, _ov, ref_key, q_idx in enriched:
         if ref_key in matched or q_idx in used_q:
             continue
         matched[ref_key] = query_segs[q_idx]
         used_q.add(q_idx)
     return matched
+
+
+def _identify_prf_breakpoints(
+    cds_features: List[FeatureSpan],
+    adjusted_sub_locs: Dict[int, List[Tuple[int, int, int, int]]],
+    ref_len: int,
+    circular: bool = False,
+) -> Tuple[Dict[int, Set[int]], Dict[Tuple[int, int], Tuple[int, int]]]:
+    """
+    Identifies internal ribosomal-slippage (PRF) breakpoints across reference CDSs.
+    Returns:
+      - `prf_bp_feats`: mapping `bp -> set of feat_idx` having an internal PRF join at `bp`.
+      - `prf_3p_bp_by_seg`: mapping `(feat_idx, sub_idx) -> (bp, next_sub_idx)` when segment
+        `sub_idx` ends (in 5'->3' coding order) at an internal PRF breakpoint `bp`.
+    """
+    prf_bp_feats: Dict[int, Set[int]] = defaultdict(set)
+    prf_3p_bp_by_seg: Dict[Tuple[int, int], Tuple[int, int]] = {}
+    for feat_idx, f in enumerate(cds_features):
+        segs = adjusted_sub_locs.get(feat_idx) or []
+        if len(segs) < 2 or not f.has_ribosomal_slippage:
+            continue
+        subs_raw = f.sub_locations
+        if len(subs_raw) != len(segs):
+            continue
+        ordered_idx = bio_order_indices(f, seq_len=ref_len, circular=circular)
+        for pos_i in range(len(segs) - 1):
+            ps_a, pe_a, _fo_a, _sp_a = segs[pos_i]
+            ps_b, pe_b, _fo_b, _sp_b = segs[pos_i + 1]
+            rs_a, re_a = subs_raw[ordered_idx[pos_i]]
+            rs_b, re_b = subs_raw[ordered_idx[pos_i + 1]]
+            if f.strand == -1:
+                is_wrap = rs_b > re_a and (re_a == 0 or rs_b == ref_len)
+                if is_wrap:
+                    continue
+                if abs(rs_a - re_b) <= 2 or (rs_a == re_b and f.has_ribosomal_slippage):
+                    bp_a = max(0, min(ps_a, ref_len))
+                    bp_b = max(0, min(pe_b, ref_len))
+                    prf_bp_feats[bp_a].add(feat_idx)
+                    prf_bp_feats[bp_b].add(feat_idx)
+                    prf_3p_bp_by_seg[(feat_idx, pos_i)] = (bp_a, pos_i + 1)
+            else:
+                is_wrap = rs_b < rs_a and (re_a == ref_len or rs_b == 0)
+                if is_wrap:
+                    continue
+                if abs(re_a - rs_b) <= 2 or (re_a == rs_b and f.has_ribosomal_slippage):
+                    bp_a = max(0, min(pe_a, ref_len))
+                    bp_b = max(0, min(ps_b, ref_len))
+                    prf_bp_feats[bp_a].add(feat_idx)
+                    prf_bp_feats[bp_b].add(feat_idx)
+                    prf_3p_bp_by_seg[(feat_idx, pos_i)] = (bp_a, pos_i + 1)
+    return dict(prf_bp_feats), prf_3p_bp_by_seg
+
+
+def _prf_raw_lifted_is_clean(
+    *,
+    rec_seq: str,
+    strand: int,
+    bp: int,
+    raw_pos: int,
+    best_coord: int,
+    feat_idx: int,
+    sub_i: int,
+    adjusted_sub_locs: Dict[int, List[Tuple[int, int, int, int]]],
+    seg_anchors: Dict[Tuple[int, int], Tuple[str, int, FeatureSpan, int, int, int, int, int]],
+    genetic_code: int = 1,
+) -> bool:
+    """
+    Returns True when `raw_pos` (lifted homologous PRF site) is within <= 60 nt of a
+    multi-segment query feature's drifted join offset `best_coord`, preserves both part1
+    and part2 reading frames at the breakpoint, and yields 0 premature stop codons in both.
+    """
+    if raw_pos == best_coord or abs(best_coord - raw_pos) > 60:
+        return False
+    segs = adjusted_sub_locs.get(feat_idx) or []
+    if sub_i < 0 or sub_i + 1 >= len(segs):
+        return False
+    anc1 = seg_anchors.get((feat_idx, sub_i))
+    anc2 = seg_anchors.get((feat_idx, sub_i + 1))
+    if anc1 is None or anc2 is None:
+        return False
+    qf1, _qsi1, qps1, qpe1, qfo1, qsp1 = anc1[2:]
+    qf2, _qsi2, qps2, qpe2, qfo2, qsp2 = anc2[2:]
+    if len(qf1.sub_locations) < 2 and not qf1.has_ribosomal_slippage:
+        return False
+    if len(qf2.sub_locations) < 2 and not qf2.has_ribosomal_slippage:
+        return False
+    _rps1, _rpe1, rfo1, rsp1 = segs[sub_i]
+    _rps2, _rpe2, rfo2, rsp2 = segs[sub_i + 1]
+    is_last_seg2 = (sub_i + 1) == (len(segs) - 1)
+
+    if strand == -1:
+        if qpe1 - raw_pos < 3 or raw_pos - qps2 < 3:
+            return False
+        ref_p1_end_rem = (rfo1 - bp - rsp1) % 3
+        ref_p2_start_fr = (rfo2 - bp - rsp2) % 3
+        q_p1_end_rem = (qfo1 - raw_pos - qsp1) % 3
+        q_p2_start_fr = (qfo2 - raw_pos - qsp2) % 3
+        if q_p1_end_rem != ref_p1_end_rem or q_p2_start_fr != ref_p2_start_fr:
+            return False
+        nt1 = _slice_seg_bio_coding_nt(rec_seq, -1, raw_pos, qpe1, qfo1, qsp1)
+        nt2 = _slice_seg_bio_coding_nt(rec_seq, -1, qps2, raw_pos, qfo2, qsp2)
+    else:
+        if raw_pos - qps1 < 3 or qpe2 - raw_pos < 3:
+            return False
+        ref_p1_end_rem = (bp - rfo1 - rsp1) % 3
+        ref_p2_start_fr = (bp - rfo2 - rsp2) % 3
+        q_p1_end_rem = (raw_pos - qfo1 - qsp1) % 3
+        q_p2_start_fr = (raw_pos - qfo2 - qsp2) % 3
+        if q_p1_end_rem != ref_p1_end_rem or q_p2_start_fr != ref_p2_start_fr:
+            return False
+        nt1 = _slice_seg_bio_coding_nt(rec_seq, 1, qps1, raw_pos, qfo1, qsp1)
+        nt2 = _slice_seg_bio_coding_nt(rec_seq, 1, raw_pos, qpe2, qfo2, qsp2)
+
+    cod1 = nt1[: (len(nt1) // 3) * 3]
+    if len(cod1) >= 3:
+        aa1 = translate_dna(cod1, table=genetic_code, allow_partial=False)
+        if "*" in aa1:
+            return False
+    cod2 = nt2[: (len(nt2) // 3) * 3]
+    if len(cod2) >= 3:
+        aa2 = translate_dna(cod2, table=genetic_code, allow_partial=False)
+        has_term = (
+            is_last_seg2
+            and len(nt2) % 3 == 0
+            and is_stop_codon(cod2[-3:], table=genetic_code, allow_ambiguous=True)
+        )
+        istops2 = aa2[:-1].count("*") if (has_term and aa2.endswith("*")) else aa2.count("*")
+        if istops2 > 0:
+            return False
+    return True
 
 
 def _nw_aa_identity(aa1: str, aa2: str) -> float:
@@ -1939,6 +2208,10 @@ class GenomePartitioner:
                 bp_starts[bp_s].add((feat_idx, sub_idx))
                 bp_ends[bp_e].add((feat_idx, sub_idx))
 
+        prf_bp_feats, prf_3p_bp_by_seg = _identify_prf_breakpoints(
+            cds_features, adjusted_sub_locs, ref_len, circular=self.circular
+        )
+
         sorted_bp = sorted(breakpoints)
 
         # Build raw intervals
@@ -2225,6 +2498,7 @@ class GenomePartitioner:
         num_blocks = len(merged_blocks)
 
         rearranged_rids: Set[str] = set()
+        internal_sep_by_boundary: Dict[int, Dict[str, Tuple[int, int]]] = defaultdict(dict)
         for r in self.active_records:
             lo = self.get_liftover(r)
             if r.id == ref.id:
@@ -2297,6 +2571,7 @@ class GenomePartitioner:
 
             # Handle overlap-to-gap inversions cleanly (e.g., ref OVERLAP_E_M -> query E..spacer..M)
             inverted_handled: Set[int] = set()
+            decoupled_ov_blocks: Set[int] = set()
             for k in range(1, num_blocks - 1):
                 mid_blk = merged_blocks[k]
                 if not mid_blk.metadata.get("overlapping_genes"):
@@ -2333,27 +2608,82 @@ class GenomePartitioner:
                         coord_tier[k + 1] = tier_B
                         inverted_handled.add(k)
                         inverted_handled.add(k + 1)
+                        if mid_blk.block_type == "CDS_OVERLAP":
+                            decoupled_ov_blocks.add(k)
 
             # Apply Tier 1/2 anchors at all remaining internal breakpoints
             for k in range(1, num_blocks):
                 if k in inverted_handled:
                     continue
                 bp = merged_bps[k]
-                cands: List[Tuple[int, int, str, int]] = []
+                prf_fset = prf_bp_feats.get(bp, set())
+                cands: List[Tuple[int, int, str, int, int, Optional[FeatureSpan]]] = []
                 for key in bp_ends.get(bp, set()):
                     if key in seg_anchors:
                         tier_s, pri_s, _qf, _qsidx, _qps, qpe, _qfs, _qsp = seg_anchors[key]
-                        cands.append((pri_s, 1, tier_s, qpe))
+                        if (
+                            key[0] in prf_fset
+                            and not _qf.has_ribosomal_slippage
+                            and len(_qf.sub_locations) < 2
+                        ):
+                            continue
+                        cands.append((pri_s, 1, tier_s, qpe, key[0], _qf))
                     elif key in outer_ends:
-                        cands.append((2, 1, "OWN_CDS", outer_ends[key]))
+                        if key[0] in prf_fset:
+                            continue
+                        cands.append((2, 1, "OWN_CDS", outer_ends[key], key[0], None))
                 for key in bp_starts.get(bp, set()):
                     if key in seg_anchors:
                         tier_s, pri_s, _qf, _qsidx, qps, _qpe, _qfs, _qsp = seg_anchors[key]
-                        cands.append((pri_s, 0, tier_s, qps))
+                        if (
+                            key[0] in prf_fset
+                            and not _qf.has_ribosomal_slippage
+                            and len(_qf.sub_locations) < 2
+                        ):
+                            continue
+                        cands.append((pri_s, 0, tier_s, qps, key[0], _qf))
                     elif key in outer_starts:
-                        cands.append((2, 0, "OWN_CDS", outer_starts[key]))
+                        if key[0] in prf_fset:
+                            continue
+                        cands.append((2, 0, "OWN_CDS", outer_starts[key], key[0], None))
                 if cands:
-                    best_pri, _is_end, best_tier, best_coord = max(cands, key=lambda x: (x[0], x[1], -x[3]))
+                    best_pri, _is_end, best_tier, best_coord, best_fidx, best_qf = max(
+                        cands, key=lambda x: (x[0], x[1], -x[3])
+                    )
+                    if (
+                        best_fidx in prf_fset
+                        and best_qf is not None
+                        and (best_qf.has_ribosomal_slippage or len(best_qf.sub_locations) >= 2)
+                    ):
+                        # Snap drifted PRF join back to clean homologous raw_lifted position
+                        for (pf_i, ps_i), (p_bp_a, p_ns_i) in prf_3p_bp_by_seg.items():
+                            if pf_i != best_fidx:
+                                continue
+                            segs_pf = adjusted_sub_locs.get(pf_i) or []
+                            if p_ns_i >= len(segs_pf):
+                                continue
+                            p_bp_b = (
+                                max(0, min(segs_pf[p_ns_i][1], ref_len))
+                                if cds_features[pf_i].strand == -1
+                                else max(0, min(segs_pf[p_ns_i][0], ref_len))
+                            )
+                            if bp not in (p_bp_a, p_bp_b):
+                                continue
+                            if _prf_raw_lifted_is_clean(
+                                rec_seq=r.seq,
+                                strand=cds_features[pf_i].strand,
+                                bp=bp,
+                                raw_pos=raw_lifted[k],
+                                best_coord=best_coord,
+                                feat_idx=pf_i,
+                                sub_i=ps_i,
+                                adjusted_sub_locs=adjusted_sub_locs,
+                                seg_anchors=seg_anchors,
+                                genetic_code=self.genetic_code,
+                            ):
+                                best_coord = raw_lifted[k]
+                                best_tier = "LIFTOVER"
+                                break
                     mapped_coords[k] = best_coord
                     coord_priority[k] = best_pri
                     coord_tier[k] = best_tier
@@ -2439,9 +2769,29 @@ class GenomePartitioner:
                     collapsed_blocks.add(j)
 
             # Populate sequences, coordinates, per-record start frame overrides, and boundary_info
+            nc_pending_ref: List[
+                Tuple[
+                    int,
+                    GenomeBlock,
+                    int,
+                    int,
+                    bool,
+                    bool,
+                    str,
+                    float,
+                    str,
+                    Optional[Tuple[int, int]],
+                    Optional[Tuple[str, str]],
+                ]
+            ] = []
+            verified_spans_ref: List[Tuple[int, int, int]] = []
             for j, block in enumerate(merged_blocks):
                 qs = mapped_coords[j]
                 qe = mapped_coords[j + 1]
+                if j in decoupled_ov_blocks and qe > qs:
+                    internal_sep_by_boundary[j][r.id] = (qs, qe)
+                    qs = qe
+                    collapsed_blocks.add(j)
                 block.seq_coords[r.id] = (qs, qe)
                 block.sequences[r.id] = r.seq[qs:qe]
 
@@ -2584,23 +2934,25 @@ class GenomePartitioner:
                             <= max(30, int(0.10 * (qe - qs)))
                         ):
                             ap_ref = cand_ap
-                    is_nc, nc_reason = _detect_non_collinear_for_block(
-                        rec=r,
-                        block=block,
-                        qs=qs,
-                        qe=qe,
-                        own_matched=own_matched,
-                        is_split_gene=is_split_gene,
-                        lacks_pri_union=False,
-                        tier_label=tier_label,
-                        lo_ident=lo_ident,
-                        ref_blk_seq=ref_blk_sub,
-                        own_anchor_span=(anchor_entry[4], anchor_entry[5]) if anchor_entry is not None else None,
-                        mafft_bin=self.mafft_bin,
-                        aligned_pair=ap_ref,
+                    if qe > qs and (own_matched or (lo_ident >= 70.0 and qe - qs >= 30)):
+                        verified_spans_ref.append((j, qs, qe))
+                    nc_pending_ref.append(
+                        (
+                            j,
+                            block,
+                            qs,
+                            qe,
+                            own_matched,
+                            is_split_gene,
+                            tier_label,
+                            lo_ident,
+                            ref_blk_sub,
+                            (anchor_entry[4], anchor_entry[5])
+                            if (own_matched and anchor_entry is not None)
+                            else None,
+                            ap_ref,
+                        )
                     )
-                    if is_nc:
-                        rearranged_rids.add(r.id)
                     block.metadata.setdefault("boundary_info", {})[r.id] = {
                         "tier": tier_label,
                         "matched_gene": matched_gene,
@@ -2617,9 +2969,45 @@ class GenomePartitioner:
                         "liftover_identity": round(lo_ident, 2),
                         "is_5p_partial": is_5p_partial,
                         "is_3p_partial": is_3p_partial,
-                        "non_collinear": is_nc,
-                        "non_collinear_reason": nc_reason,
+                        "non_collinear": False,
+                        "non_collinear_reason": "",
                     }
+
+            for (
+                j_nc,
+                blk_nc,
+                qs_nc,
+                qe_nc,
+                om_nc,
+                is_sg_nc,
+                tl_nc,
+                li_nc,
+                rseq_nc,
+                anc_sp_nc,
+                ap_nc,
+            ) in nc_pending_ref:
+                nbr_spans = [(ns_r, ne_r) for jj_r, ns_r, ne_r in verified_spans_ref if jj_r != j_nc]
+                is_nc, nc_reason = _detect_non_collinear_for_block(
+                    rec=r,
+                    block=blk_nc,
+                    qs=qs_nc,
+                    qe=qe_nc,
+                    own_matched=om_nc,
+                    is_split_gene=is_sg_nc,
+                    lacks_pri_union=False,
+                    tier_label=tl_nc,
+                    lo_ident=li_nc,
+                    ref_blk_seq=rseq_nc,
+                    own_anchor_span=anc_sp_nc,
+                    mafft_bin=self.mafft_bin,
+                    aligned_pair=ap_nc,
+                    intact_neighbor_spans=nbr_spans,
+                )
+                if is_nc:
+                    rearranged_rids.add(r.id)
+                bi_nc = blk_nc.metadata["boundary_info"][r.id]
+                bi_nc["non_collinear"] = is_nc
+                bi_nc["non_collinear_reason"] = nc_reason
 
             # If record had no CDS annotations, lift over features from reference using cached liftover
             if not r.get_cds_features() and self.reference.get_cds_features():
@@ -2633,6 +3021,29 @@ class GenomePartitioner:
                     )
                     if lifted_f is not None:
                         r.features.append(lifted_f)
+
+        if internal_sep_by_boundary:
+            for ins_idx in sorted(internal_sep_by_boundary.keys(), reverse=True):
+                rec_spans = internal_sep_by_boundary[ins_idx]
+                ref_blk_at = merged_blocks[ins_idx]
+                ins_pos = int(ref_blk_at.ref_start)
+                sep_blk = GenomeBlock(
+                    name=f"INTERGENIC_{ins_pos}_{ins_pos}_sep_int_{ins_idx}",
+                    block_type="NON_CODING",
+                    ref_start=ins_pos,
+                    ref_end=ins_pos,
+                    reading_frame=0,
+                    metadata={"union_spacer_sep": True, "union_int_sep": True},
+                )
+                for r_act in self.active_records:
+                    if r_act.id in rec_spans:
+                        sp_s, sp_e = rec_spans[r_act.id]
+                    else:
+                        sp_p = ref_blk_at.seq_coords[r_act.id][0]
+                        sp_s, sp_e = sp_p, sp_p
+                    sep_blk.seq_coords[r_act.id] = (sp_s, sp_e)
+                    sep_blk.sequences[r_act.id] = r_act.seq[sp_s:sp_e]
+                merged_blocks.insert(ins_idx, sep_blk)
 
         if rearranged_rids:
             warnings.warn(
@@ -2672,6 +3083,10 @@ class GenomePartitioner:
             adjusted_sub_locs[feat_idx] = _extract_cds_segments(
                 f, seq_len=ref_len, circular=self.circular
             )
+
+        prf_bp_feats, prf_3p_bp_by_seg = _identify_prf_breakpoints(
+            cds_features, adjusted_sub_locs, ref_len, circular=self.circular
+        )
 
         # Step 1: Precompute pairwise MAFFT liftovers in parallel
         self.skipped_records = []
@@ -2925,25 +3340,68 @@ class GenomePartitioner:
 
             # Build Tier-1 anchor list for record r: (q_s, q_e, ref_s, ref_e, ref_fidx, ref_sidx)
             r_anchors: List[Tuple[int, int, int, int, int, int]] = []
+            clipped_t1_spans: Dict[Tuple[int, int], Tuple[int, int]] = {}
+            tail_pieces: List[Tuple[FeatureSpan, int, int, int, int, int, int]] = []
             for (r_fidx, r_sidx), val in t1.items():
                 r_ps, r_pe = adjusted_sub_locs[r_fidx][r_sidx][:2]
-                r_anchors.append((val[2], val[3], r_ps, r_pe, r_fidx, r_sidx))
+                q_f_t1, q_si_t1, q_ps_t1, q_pe_t1, q_fo_t1, q_sp_t1 = val
+                clip_ps, clip_pe = q_ps_t1, q_pe_t1
+                if (
+                    (r_fidx, r_sidx) in prf_3p_bp_by_seg
+                    and not q_f_t1.has_ribosomal_slippage
+                    and len(q_f_t1.sub_locations) < 2
+                ):
+                    bp_prf, _ = prf_3p_bp_by_seg[(r_fidx, r_sidx)]
+                    prf_q_bp = lo.map_ref_position(bp_prf)
+                    if q_f_t1.strand == -1:
+                        if q_ps_t1 < prf_q_bp < q_pe_t1 and (prf_q_bp - q_ps_t1) >= 3:
+                            clip_ps = prf_q_bp
+                            tail_pieces.append(
+                                (
+                                    q_f_t1,
+                                    q_si_t1,
+                                    len(q_f_t1.sub_locations) or 1,
+                                    q_ps_t1,
+                                    prf_q_bp,
+                                    q_fo_t1,
+                                    q_sp_t1,
+                                )
+                            )
+                    else:
+                        if q_ps_t1 < prf_q_bp < q_pe_t1 and (q_pe_t1 - prf_q_bp) >= 3:
+                            clip_pe = prf_q_bp
+                            tail_pieces.append(
+                                (
+                                    q_f_t1,
+                                    q_si_t1,
+                                    len(q_f_t1.sub_locations) or 1,
+                                    prf_q_bp,
+                                    q_pe_t1,
+                                    q_fo_t1,
+                                    q_sp_t1,
+                                )
+                            )
+                clipped_t1_spans[(r_fidx, r_sidx)] = (clip_ps, clip_pe)
+                r_anchors.append((clip_ps, clip_pe, r_ps, r_pe, r_fidx, r_sidx))
             for (r_fidx, r_sidx), (o_qs, o_qe, _) in splits_r.items():
                 r_ps, r_pe = adjusted_sub_locs[r_fidx][r_sidx][:2]
                 r_anchors.append((o_qs, o_qe, r_ps, r_pe, r_fidx, r_sidx))
 
             # Precompute effective reference CDS spans in query coordinates for redundancy checks
             # (use Tier-1 matched query coords when available so smeared liftovers never hide ORFs)
-            ref_lifted_segs: List[Tuple[int, int, int, int, int, int, int, int]] = []
+            ref_lifted_segs: List[Tuple[int, int, int, int, int, int, int, int, int]] = []
             for r_fidx, rf in enumerate(cds_features):
                 for r_sidx, (r_ps, r_pe, r_fo, r_sp) in enumerate(adjusted_sub_locs[r_fidx]):
                     r_key = (r_fidx, r_sidx)
-                    if r_key in t1:
+                    if r_key in clipped_t1_spans:
+                        ls, le = clipped_t1_spans[r_key]
+                    elif r_key in t1:
                         ls, le = t1[r_key][2], t1[r_key][3]
                     else:
                         ls, le = lo.map_ref_span(r_ps, r_pe)
-                    ref_lifted_segs.append((r_ps, r_pe, r_fo, r_sp, rf.strand, ls, le, r_fidx))
+                    ref_lifted_segs.append((r_ps, r_pe, r_fo, r_sp, rf.strand, ls, le, r_fidx, r_sidx))
 
+            pending_q_segs: List[Tuple[FeatureSpan, int, int, int, int, int, int, bool]] = []
             for q_feat in q_cds:
                 q_segs = _extract_cds_segments(q_feat, seq_len=len(r.seq), circular=self.circular)
                 for q_sidx, (q_ps, q_pe, q_fo, q_sp) in enumerate(q_segs):
@@ -2951,86 +3409,117 @@ class GenomePartitioner:
                         continue
                     if (id(q_feat), q_sidx) in matched_q_keys:
                         continue
+                    pending_q_segs.append((q_feat, q_sidx, len(q_segs), q_ps, q_pe, q_fo, q_sp, False))
+            for q_feat, q_sidx, q_scnt, t_ps, t_pe, q_fo, q_sp in tail_pieces:
+                pending_q_segs.append((q_feat, q_sidx, q_scnt, t_ps, t_pe, q_fo, q_sp, True))
 
-                    # Redundancy check: skip same-strand + same-frame overlap with any ref CDS
-                    is_redundant = False
-                    q_len = q_pe - q_ps
-                    for r_ps, r_pe, r_fo, r_sp, r_strand, ls, le, _rfidx in ref_lifted_segs:
-                        if r_strand != q_feat.strand or le <= ls:
-                            continue
-                        ov = max(0, min(q_pe, le) - max(q_ps, ls))
-                        if ov <= 0:
-                            continue
-                        if (ov / q_len >= 0.50 or ov / max(1, le - ls) >= 0.80) and _has_same_frame_overlap(
-                            lo, r_ps, r_pe, r_fo, r_sp, r_strand, q_ps, q_pe, q_fo, q_sp, q_feat.strand
-                        ):
-                            is_redundant = True
-                            break
-                    if is_redundant:
+            idx_pq = 0
+            while idx_pq < len(pending_q_segs):
+                q_feat, q_sidx, q_sub_cnt, q_ps, q_pe, q_fo, q_sp, is_prf_tail_cand = pending_q_segs[idx_pq]
+                idx_pq += 1
+                if q_pe - q_ps < 3:
+                    continue
+
+                # Redundancy check: skip same-strand + same-frame overlap with any ref CDS
+                is_redundant = False
+                redundant_ref_key: Optional[Tuple[int, int]] = None
+                q_len = q_pe - q_ps
+                for r_ps, r_pe, r_fo, r_sp, r_strand, ls, le, _rfidx, _rsidx in ref_lifted_segs:
+                    if r_strand != q_feat.strand or le <= ls:
                         continue
+                    ov = max(0, min(q_pe, le) - max(q_ps, ls))
+                    if ov <= 0:
+                        continue
+                    if (ov / q_len >= 0.50 or ov / max(1, le - ls) >= 0.80) and _has_same_frame_overlap(
+                        lo, r_ps, r_pe, r_fo, r_sp, r_strand, q_ps, q_pe, q_fo, q_sp, q_feat.strand
+                    ):
+                        is_redundant = True
+                        redundant_ref_key = (_rfidx, _rsidx)
+                        break
+                if is_redundant:
+                    if (
+                        not is_prf_tail_cand
+                        and redundant_ref_key is not None
+                        and redundant_ref_key in prf_3p_bp_by_seg
+                        and not q_feat.has_ribosomal_slippage
+                        and q_sub_cnt < 2
+                    ):
+                        bp_prf, _ = prf_3p_bp_by_seg[redundant_ref_key]
+                        prf_q_bp = lo.map_ref_position(bp_prf)
+                        if q_feat.strand == -1:
+                            if q_ps < prf_q_bp < q_pe and (prf_q_bp - q_ps) >= 3:
+                                pending_q_segs.append(
+                                    (q_feat, q_sidx, q_sub_cnt, q_ps, prf_q_bp, q_fo, q_sp, True)
+                                )
+                        elif q_ps < prf_q_bp < q_pe and (q_pe - prf_q_bp) >= 3:
+                            pending_q_segs.append(
+                                (q_feat, q_sidx, q_sub_cnt, prf_q_bp, q_pe, q_fo, q_sp, True)
+                            )
+                    continue
 
-                    # Compute biological NT & AA
-                    bio_nt = _slice_seg_bio_coding_nt(
-                        r.seq, q_feat.strand, q_ps, q_pe, q_fo, q_sp
-                    )
-                    aa = translate_dna(bio_nt, table=self.genetic_code, allow_partial=False)
-                    has_term = (
-                        len(bio_nt) >= 3
-                        and len(bio_nt) % 3 == 0
-                        and is_stop_codon(bio_nt[-3:], table=self.genetic_code, allow_ambiguous=True)
-                    )
-                    istops = aa[:-1].count("*") if (has_term and aa.endswith("*")) else aa.count("*")
-                    is_clean = 1 if (istops == 0 and len(bio_nt) % 3 == 0 and len(bio_nt) >= 3) else 0
+                # Compute biological NT & AA
+                bio_nt = _slice_seg_bio_coding_nt(
+                    r.seq, q_feat.strand, q_ps, q_pe, q_fo, q_sp
+                )
+                aa = translate_dna(bio_nt, table=self.genetic_code, allow_partial=False)
+                has_term = (
+                    len(bio_nt) >= 3
+                    and len(bio_nt) % 3 == 0
+                    and is_stop_codon(bio_nt[-3:], table=self.genetic_code, allow_ambiguous=True)
+                )
+                istops = aa[:-1].count("*") if (has_term and aa.endswith("*")) else aa.count("*")
+                is_clean = 1 if (istops == 0 and len(bio_nt) % 3 == 0 and len(bio_nt) >= 3) else 0
 
-                    # Anchor-bounded syntenic window [L_ref, R_ref] and overlapping ref anchors
-                    ov_anchors: List[Tuple[int, int, int, int, int, int]] = []
-                    left_r_ancs: List[Tuple[int, int]] = []
-                    right_r_ancs: List[Tuple[int, int]] = []
-                    for anc in r_anchors:
-                        q_as, q_ae, ref_as, ref_ae, rf_i, rs_i = anc
-                        ov_a = min(q_pe, q_ae) - max(q_ps, q_as)
-                        if ov_a >= 3:
-                            ov_anchors.append(anc)
-                        elif q_ae <= q_ps:
-                            left_r_ancs.append((q_ae, ref_ae))
-                        elif q_as >= q_pe:
-                            right_r_ancs.append((q_as, ref_as))
+                # Anchor-bounded syntenic window [L_ref, R_ref] and overlapping ref anchors
+                ov_anchors: List[Tuple[int, int, int, int, int, int]] = []
+                left_r_ancs: List[Tuple[int, int]] = []
+                right_r_ancs: List[Tuple[int, int]] = []
+                for anc in r_anchors:
+                    q_as, q_ae, ref_as, ref_ae, rf_i, rs_i = anc
+                    ov_a = min(q_pe, q_ae) - max(q_ps, q_as)
+                    if ov_a >= 3:
+                        ov_anchors.append(anc)
+                    elif q_ae <= q_ps:
+                        left_r_ancs.append((q_ae, ref_ae))
+                    elif q_as >= q_pe:
+                        right_r_ancs.append((q_as, ref_as))
 
-                    L_q = max((qa for qa, _ in left_r_ancs), default=0)
-                    L_ref = max((ra for _, ra in left_r_ancs), default=0)
-                    R_q = min((qa for qa, _ in right_r_ancs), default=len(r.seq))
-                    R_ref = min((ra for _, ra in right_r_ancs), default=ref_len)
-                    if ov_anchors:
-                        L_ref = min([L_ref] + [a[2] for a in ov_anchors])
-                        R_ref = max([R_ref] + [a[3] for a in ov_anchors])
-                    if R_ref < L_ref:
-                        L_ref, R_ref = min(L_ref, R_ref), max(L_ref, R_ref)
+                L_q = max((qa for qa, _ in left_r_ancs), default=0)
+                L_ref = max((ra for _, ra in left_r_ancs), default=0)
+                R_q = min((qa for qa, _ in right_r_ancs), default=len(r.seq))
+                R_ref = min((ra for _, ra in right_r_ancs), default=ref_len)
+                if ov_anchors:
+                    L_ref = min([L_ref] + [a[2] for a in ov_anchors])
+                    R_ref = max([R_ref] + [a[3] for a in ov_anchors])
+                if R_ref < L_ref:
+                    L_ref, R_ref = min(L_ref, R_ref), max(L_ref, R_ref)
 
-                    candidates.append(
-                        {
-                            "record": r,
-                            "rec_idx": rec_order_map[r.id],
-                            "feat": q_feat,
-                            "sub_idx": q_sidx,
-                            "sub_count": len(q_segs),
-                            "strand": q_feat.strand,
-                            "q_ps": q_ps,
-                            "q_pe": q_pe,
-                            "q_fo": q_fo,
-                            "q_sp": q_sp,
-                            "len": q_len,
-                            "is_clean": is_clean,
-                            "bio_nt": bio_nt,
-                            "aa": aa.rstrip("*") if has_term else aa,
-                            "L_ref": L_ref,
-                            "R_ref": R_ref,
-                            "L_q": L_q,
-                            "R_q": R_q,
-                            "ov_anchors": ov_anchors,
-                            "ov_ref_keys": {(a[4], a[5]) for a in ov_anchors},
-                            "gene_name": q_feat.gene_name or f"CDS_{q_ps}",
-                        }
-                    )
+                candidates.append(
+                    {
+                        "record": r,
+                        "rec_idx": rec_order_map[r.id],
+                        "feat": q_feat,
+                        "sub_idx": q_sidx,
+                        "sub_count": q_sub_cnt,
+                        "strand": q_feat.strand,
+                        "q_ps": q_ps,
+                        "q_pe": q_pe,
+                        "q_fo": q_fo,
+                        "q_sp": q_sp,
+                        "len": q_len,
+                        "is_clean": is_clean,
+                        "is_prf_tail": is_prf_tail_cand,
+                        "bio_nt": bio_nt,
+                        "aa": aa.rstrip("*") if has_term else aa,
+                        "L_ref": L_ref,
+                        "R_ref": R_ref,
+                        "L_q": L_q,
+                        "R_q": R_q,
+                        "ov_anchors": ov_anchors,
+                        "ov_ref_keys": {(a[4], a[5]) for a in ov_anchors},
+                        "gene_name": q_feat.gene_name or f"CDS_{q_ps}",
+                    }
+                )
 
         # Step 3: Greedy homology- & locus-based clustering of accessory CDS candidates
         candidates.sort(
@@ -4588,9 +5077,8 @@ class GenomePartitioner:
                 ref_bp_starts[max(0, min(phys_s, ref_len))].add((feat_idx, sub_idx))
                 ref_bp_ends[max(0, min(phys_e, ref_len))].add((feat_idx, sub_idx))
 
-        internal_sep_by_boundary: Dict[int, Dict[str, Tuple[int, int]]] = defaultdict(dict)
-
         rearranged_rids: Set[str] = set()
+        internal_sep_by_boundary: Dict[int, Dict[str, Tuple[int, int]]] = defaultdict(dict)
         for r in self.active_records:
             lo = self.get_liftover(r)
             if r.id == ref.id:
@@ -4779,6 +5267,7 @@ class GenomePartitioner:
 
             # Overlap-to-gap inversions on reference-derived overlap blocks
             inverted_handled: Set[int] = set()
+            decoupled_ov_blocks: Set[int] = set()
             for k in range(1, num_blocks - 1):
                 mid_blk = merged_blocks[k]
                 if mid_blk.metadata.get("ref_absent") or not mid_blk.metadata.get("overlapping_genes"):
@@ -4815,6 +5304,8 @@ class GenomePartitioner:
                         coord_tier[k + 1] = tier_B
                         inverted_handled.add(k)
                         inverted_handled.add(k + 1)
+                        if mid_blk.block_type == "CDS_OVERLAP":
+                            decoupled_ov_blocks.add(k)
 
             # Index-keyed anchor candidates per boundary k (0..num_blocks)
             comp_lo_cache: Dict[Tuple[Any, int, int, int, int], PairwiseLiftover] = {}
@@ -4865,7 +5356,9 @@ class GenomePartitioner:
                     )
                 return q_ps_m + lo_cache[cache_k].map_ref_position(tl_p - cl_ts)
 
-            boundary_cands: Dict[int, List[Tuple[int, int, str, int]]] = defaultdict(list)
+            boundary_cands: Dict[
+                int, List[Tuple[int, int, str, int, Optional[int], Optional[FeatureSpan]]]
+            ] = defaultdict(list)
             for j, block in enumerate(merged_blocks):
                 if block.metadata.get("ref_absent"):
                     if "union_comp_spans" in block.metadata:
@@ -4879,8 +5372,8 @@ class GenomePartitioner:
                             q_sub_s = _map_comp_tl_pos(tl_s, c_spans, c_tpl, pri_cid_pref)
                             q_sub_e = _map_comp_tl_pos(tl_e, c_spans, c_tpl, pri_cid_pref)
                             if q_sub_s is not None and q_sub_e is not None and q_sub_e > q_sub_s:
-                                boundary_cands[j].append((2, 0, "OWN_CDS", q_sub_s))
-                                boundary_cands[j + 1].append((2, 1, "OWN_CDS", q_sub_e))
+                                boundary_cands[j].append((2, 0, "OWN_CDS", q_sub_s, None, None))
+                                boundary_cands[j + 1].append((2, 1, "OWN_CDS", q_sub_e, None, None))
                     else:
                         u_cl = block.metadata.get("union_cluster")
                         if u_cl is not None and r.id in u_cl["members"]:
@@ -4888,27 +5381,27 @@ class GenomePartitioner:
                             ext_side = u_cl.get("ext_side")
                             has_core_b = m.get("core_anc_bound", True)
                             if ext_side == "left":
-                                boundary_cands[j].append((2, 0, "OWN_CDS", m["q_ps"]))
+                                boundary_cands[j].append((2, 0, "OWN_CDS", m["q_ps"], None, None))
                                 if has_core_b:
-                                    boundary_cands[j + 1].append((2, 1, "OWN_CDS", m["q_pe"]))
+                                    boundary_cands[j + 1].append((2, 1, "OWN_CDS", m["q_pe"], None, None))
                                 else:
-                                    boundary_cands[j + 1].append((0, 1, "LIFTOVER", m["q_pe"]))
+                                    boundary_cands[j + 1].append((0, 1, "LIFTOVER", m["q_pe"], None, None))
                             elif ext_side == "right":
                                 if has_core_b:
-                                    boundary_cands[j].append((2, 0, "OWN_CDS", m["q_ps"]))
+                                    boundary_cands[j].append((2, 0, "OWN_CDS", m["q_ps"], None, None))
                                 else:
-                                    boundary_cands[j].append((0, 0, "LIFTOVER", m["q_ps"]))
-                                boundary_cands[j + 1].append((2, 1, "OWN_CDS", m["q_pe"]))
+                                    boundary_cands[j].append((0, 0, "LIFTOVER", m["q_ps"], None, None))
+                                boundary_cands[j + 1].append((2, 1, "OWN_CDS", m["q_pe"], None, None))
                             elif ext_side == "mid":
                                 pri_l = 2 if m.get("core_anc_left_bound", True) else 0
                                 tier_l = "OWN_CDS" if pri_l == 2 else "LIFTOVER"
                                 pri_r = 2 if m.get("core_anc_right_bound", True) else 0
                                 tier_r = "OWN_CDS" if pri_r == 2 else "LIFTOVER"
-                                boundary_cands[j].append((pri_l, 0, tier_l, m["q_ps"]))
-                                boundary_cands[j + 1].append((pri_r, 1, tier_r, m["q_pe"]))
+                                boundary_cands[j].append((pri_l, 0, tier_l, m["q_ps"], None, None))
+                                boundary_cands[j + 1].append((pri_r, 1, tier_r, m["q_pe"], None, None))
                             else:
-                                boundary_cands[j].append((2, 0, "OWN_CDS", m["q_ps"]))
-                                boundary_cands[j + 1].append((2, 1, "OWN_CDS", m["q_pe"]))
+                                boundary_cands[j].append((2, 0, "OWN_CDS", m["q_ps"], None, None))
+                                boundary_cands[j + 1].append((2, 1, "OWN_CDS", m["q_pe"], None, None))
                     continue
 
                 for key in block.metadata.get("covering_keys") or []:
@@ -4916,16 +5409,44 @@ class GenomePartitioner:
                     if key in seg_anchors:
                         tier_s, pri_s, _qf, _qsidx, qps, qpe, _qfs, _qsp = seg_anchors[key]
                         if block.ref_start == r_ps:
-                            boundary_cands[j].append((pri_s, 0, tier_s, qps))
+                            bp_l = max(0, min(r_ps, ref_len))
+                            prf_l = prf_bp_feats.get(bp_l, set())
+                            if not (
+                                key[0] in prf_l
+                                and not _qf.has_ribosomal_slippage
+                                and len(_qf.sub_locations) < 2
+                            ):
+                                boundary_cands[j].append((pri_s, 0, tier_s, qps, key[0], _qf))
                         if block.ref_end == r_pe:
-                            boundary_cands[j + 1].append((pri_s, 1, tier_s, qpe))
+                            bp_r = max(0, min(r_pe, ref_len))
+                            prf_r = prf_bp_feats.get(bp_r, set())
+                            if not (
+                                key[0] in prf_r
+                                and not _qf.has_ribosomal_slippage
+                                and len(_qf.sub_locations) < 2
+                            ):
+                                boundary_cands[j + 1].append((pri_s, 1, tier_s, qpe, key[0], _qf))
                     elif key in outer_starts or key in outer_ends:
                         if key in outer_starts and block.ref_start == r_ps:
-                            boundary_cands[j].append((2, 0, "OWN_CDS", outer_starts[key]))
+                            bp_l = max(0, min(r_ps, ref_len))
+                            if key[0] not in prf_bp_feats.get(bp_l, set()):
+                                boundary_cands[j].append((2, 0, "OWN_CDS", outer_starts[key], key[0], None))
                         if key in outer_ends and block.ref_end == r_pe:
-                            boundary_cands[j + 1].append((2, 1, "OWN_CDS", outer_ends[key]))
+                            bp_r = max(0, min(r_pe, ref_len))
+                            if key[0] not in prf_bp_feats.get(bp_r, set()):
+                                boundary_cands[j + 1].append((2, 1, "OWN_CDS", outer_ends[key], key[0], None))
 
                 # Also anchor internal overlap boundaries from union accessory carriers (pri=1 so core Tier-1 wins ties)
+                pri_fidx_blk = block.metadata.get("feat_idx")
+                pri_sidx_blk = block.metadata.get(
+                    "priority_sub_idx" if block.block_type == "CDS_OVERLAP" else "sub_idx", 0
+                )
+                has_real_pri_span = (
+                    block.block_type == "CDS_OVERLAP"
+                    and pri_fidx_blk is not None
+                    and pri_fidx_blk < num_real_ref_cds
+                    and (pri_fidx_blk, pri_sidx_blk) in seg_anchors
+                )
                 u_spans = block.metadata.get("union_cluster_spans") or {}
                 for u_cl in block.metadata.get("union_clusters") or []:
                     if r.id in u_cl["members"]:
@@ -4934,28 +5455,67 @@ class GenomePartitioner:
                         if u_span is None:
                             continue
                         u_vs, u_ve = u_span
+                        skip_prf_tail_u = bool(u_cl["rep"].get("is_prf_tail")) and has_real_pri_span
                         if u_cl.get("is_seg_start", True) and block.ref_start == u_vs and j > 0:
                             # Only anchor if this boundary came from the virtual union segment
                             if not any(
                                 adjusted_sub_locs[k_r[0]][k_r[1]][0] == block.ref_start
                                 for k_r in (block.metadata.get("covering_keys") or [])
                             ):
-                                boundary_cands[j].append((1, 0, "OWN_CDS", m["q_ps"]))
+                                if not skip_prf_tail_u:
+                                    boundary_cands[j].append((1, 0, "OWN_CDS", m["q_ps"], None, None))
                         if u_cl.get("is_seg_end", True) and block.ref_end == u_ve and j + 1 < num_blocks:
                             if not any(
                                 adjusted_sub_locs[k_r[0]][k_r[1]][1] == block.ref_end
                                 for k_r in (block.metadata.get("covering_keys") or [])
                             ):
-                                boundary_cands[j + 1].append((1, 1, "OWN_CDS", m["q_pe"]))
+                                if not skip_prf_tail_u:
+                                    boundary_cands[j + 1].append((1, 1, "OWN_CDS", m["q_pe"], None, None))
 
             for k in range(1, num_blocks):
                 if k in inverted_handled:
                     continue
                 cands = boundary_cands.get(k)
                 if cands:
-                    best_pri, _is_end, best_tier, best_coord = max(
+                    best_pri, _is_end, best_tier, best_coord, best_fidx, best_qf = max(
                         cands, key=lambda x: (x[0], x[1], -x[3])
                     )
+                    bp_k = merged_bps[k]
+                    prf_fset_k = prf_bp_feats.get(bp_k, set())
+                    if (
+                        best_fidx is not None
+                        and best_fidx in prf_fset_k
+                        and best_qf is not None
+                        and (best_qf.has_ribosomal_slippage or len(best_qf.sub_locations) >= 2)
+                    ):
+                        for (pf_i, ps_i), (p_bp_a, p_ns_i) in prf_3p_bp_by_seg.items():
+                            if pf_i != best_fidx:
+                                continue
+                            segs_pf = adjusted_sub_locs.get(pf_i) or []
+                            if p_ns_i >= len(segs_pf):
+                                continue
+                            p_bp_b = (
+                                max(0, min(segs_pf[p_ns_i][1], ref_len))
+                                if cds_features[pf_i].strand == -1
+                                else max(0, min(segs_pf[p_ns_i][0], ref_len))
+                            )
+                            if bp_k not in (p_bp_a, p_bp_b):
+                                continue
+                            if _prf_raw_lifted_is_clean(
+                                rec_seq=r.seq,
+                                strand=cds_features[pf_i].strand,
+                                bp=bp_k,
+                                raw_pos=raw_lifted[k],
+                                best_coord=best_coord,
+                                feat_idx=pf_i,
+                                sub_i=ps_i,
+                                adjusted_sub_locs=adjusted_sub_locs,
+                                seg_anchors=seg_anchors,
+                                genetic_code=self.genetic_code,
+                            ):
+                                best_coord = raw_lifted[k]
+                                best_tier = "LIFTOVER"
+                                break
                     mapped_coords[k] = best_coord
                     coord_priority[k] = best_pri
                     coord_tier[k] = best_tier
@@ -5318,6 +5878,23 @@ class GenomePartitioner:
                     collapsed_blocks.add(j)
 
             # Populate sequences, coordinates, per-record start frame overrides, and boundary_info
+            nc_pending_u: List[
+                Tuple[
+                    int,
+                    GenomeBlock,
+                    int,
+                    int,
+                    bool,
+                    bool,
+                    bool,
+                    str,
+                    float,
+                    str,
+                    Optional[Tuple[int, int]],
+                    Optional[Tuple[str, str]],
+                ]
+            ] = []
+            verified_spans_u: List[Tuple[int, int, int]] = []
             for j, block in enumerate(merged_blocks):
                 if j in absent_internal_empty_coord:
                     empty_p = absent_internal_empty_coord[j]
@@ -5325,6 +5902,10 @@ class GenomePartitioner:
                 else:
                     qs = mapped_coords[j]
                     qe = mapped_coords[j + 1]
+                    if j in decoupled_ov_blocks and qe > qs:
+                        internal_sep_by_boundary[j][r.id] = (qs, qe)
+                        qs = qe
+                        collapsed_blocks.add(j)
                 block.seq_coords[r.id] = (qs, qe)
                 block.sequences[r.id] = r.seq[qs:qe]
 
@@ -5538,30 +6119,32 @@ class GenomePartitioner:
                                 is_3p_partial = True
 
                     u_anchor_span: Optional[Tuple[int, int]] = None
-                    if u_cl is not None and r.id in u_cl["members"]:
-                        _mu = u_cl["members"][r.id]
-                        u_anchor_span = (int(_mu["q_ps"]), int(_mu["q_pe"]))
-                    elif cov_member_cl is not None and r.id in cov_member_cl["members"]:
-                        _ma = cov_member_cl["members"][r.id]
-                        u_anchor_span = (int(_ma["q_ps"]), int(_ma["q_pe"]))
+                    if own_matched:
+                        if u_cl is not None and r.id in u_cl["members"]:
+                            _mu = u_cl["members"][r.id]
+                            u_anchor_span = (int(_mu["q_ps"]), int(_mu["q_pe"]))
+                        elif cov_member_cl is not None and r.id in cov_member_cl["members"]:
+                            _ma = cov_member_cl["members"][r.id]
+                            u_anchor_span = (int(_ma["q_ps"]), int(_ma["q_pe"]))
 
-                    is_nc_u, nc_reason_u = _detect_non_collinear_for_block(
-                        rec=r,
-                        block=block,
-                        qs=qs,
-                        qe=qe,
-                        own_matched=own_matched,
-                        is_split_gene=False,
-                        lacks_pri_union=lacks_pri_union,
-                        tier_label=tier_label,
-                        lo_ident=lo_ident,
-                        ref_blk_seq=rep_rec.seq[rep_s:rep_e],
-                        own_anchor_span=u_anchor_span,
-                        mafft_bin=self.mafft_bin,
-                        aligned_pair=ap_u,
+                    if qe > qs and (own_matched or (lo_ident >= 70.0 and qe - qs >= 30)):
+                        verified_spans_u.append((j, qs, qe))
+                    nc_pending_u.append(
+                        (
+                            j,
+                            block,
+                            qs,
+                            qe,
+                            own_matched,
+                            False,
+                            lacks_pri_union,
+                            tier_label,
+                            lo_ident,
+                            rep_rec.seq[rep_s:rep_e],
+                            u_anchor_span,
+                            ap_u,
+                        )
                     )
-                    if is_nc_u:
-                        rearranged_rids.add(r.id)
                     block.metadata.setdefault("boundary_info", {})[r.id] = {
                         "tier": tier_label,
                         "matched_gene": matched_gene,
@@ -5579,8 +6162,8 @@ class GenomePartitioner:
                         "liftover_identity": round(lo_ident, 2),
                         "is_5p_partial": is_5p_partial,
                         "is_3p_partial": is_3p_partial,
-                        "non_collinear": is_nc_u,
-                        "non_collinear_reason": nc_reason_u,
+                        "non_collinear": False,
+                        "non_collinear_reason": "",
                     }
                     continue
 
@@ -5783,11 +6366,12 @@ class GenomePartitioner:
                         ):
                             is_3p_partial = True
                 r_anchor_span: Optional[Tuple[int, int]] = None
-                if anchor_entry is not None:
-                    r_anchor_span = (anchor_entry[4], anchor_entry[5])
-                elif pri_union_cl is not None and r.id in pri_union_cl["members"]:
-                    _mp = pri_union_cl["members"][r.id]
-                    r_anchor_span = (int(_mp["q_ps"]), int(_mp["q_pe"]))
+                if own_matched:
+                    if anchor_entry is not None:
+                        r_anchor_span = (anchor_entry[4], anchor_entry[5])
+                    elif pri_union_cl is not None and r.id in pri_union_cl["members"]:
+                        _mp = pri_union_cl["members"][r.id]
+                        r_anchor_span = (int(_mp["q_ps"]), int(_mp["q_pe"]))
 
                 ref_blk_sub_r = ref.seq[block.ref_start : block.ref_end]
                 ap_ref_r: Optional[Tuple[str, str]] = None
@@ -5808,23 +6392,24 @@ class GenomePartitioner:
                         <= max(30, int(0.10 * (qe - qs)))
                     ):
                         ap_ref_r = cand_ap_r
-                is_nc_r, nc_reason_r = _detect_non_collinear_for_block(
-                    rec=r,
-                    block=block,
-                    qs=qs,
-                    qe=qe,
-                    own_matched=own_matched,
-                    is_split_gene=is_split_gene,
-                    lacks_pri_union=lacks_pri_union,
-                    tier_label=tier_label,
-                    lo_ident=lo_ident,
-                    ref_blk_seq=ref_blk_sub_r,
-                    own_anchor_span=r_anchor_span,
-                    mafft_bin=self.mafft_bin,
-                    aligned_pair=ap_ref_r,
+                if qe > qs and (own_matched or (lo_ident >= 70.0 and qe - qs >= 30)):
+                    verified_spans_u.append((j, qs, qe))
+                nc_pending_u.append(
+                    (
+                        j,
+                        block,
+                        qs,
+                        qe,
+                        own_matched,
+                        is_split_gene,
+                        lacks_pri_union,
+                        tier_label,
+                        lo_ident,
+                        ref_blk_sub_r,
+                        r_anchor_span,
+                        ap_ref_r,
+                    )
                 )
-                if is_nc_r:
-                    rearranged_rids.add(r.id)
                 block.metadata.setdefault("boundary_info", {})[r.id] = {
                     "tier": tier_label,
                     "matched_gene": matched_gene,
@@ -5842,9 +6427,46 @@ class GenomePartitioner:
                     "liftover_identity": round(lo_ident, 2),
                     "is_5p_partial": is_5p_partial,
                     "is_3p_partial": is_3p_partial,
-                    "non_collinear": is_nc_r,
-                    "non_collinear_reason": nc_reason_r,
+                    "non_collinear": False,
+                    "non_collinear_reason": "",
                 }
+
+            for (
+                j_nc_u,
+                blk_nc_u,
+                qs_nc_u,
+                qe_nc_u,
+                om_nc_u,
+                is_sg_nc_u,
+                lp_nc_u,
+                tl_nc_u,
+                li_nc_u,
+                rseq_nc_u,
+                anc_sp_nc_u,
+                ap_nc_u,
+            ) in nc_pending_u:
+                nbr_spans_u = [(ns_u, ne_u) for jj_u, ns_u, ne_u in verified_spans_u if jj_u != j_nc_u]
+                is_nc_fin, nc_reason_fin = _detect_non_collinear_for_block(
+                    rec=r,
+                    block=blk_nc_u,
+                    qs=qs_nc_u,
+                    qe=qe_nc_u,
+                    own_matched=om_nc_u,
+                    is_split_gene=is_sg_nc_u,
+                    lacks_pri_union=lp_nc_u,
+                    tier_label=tl_nc_u,
+                    lo_ident=li_nc_u,
+                    ref_blk_seq=rseq_nc_u,
+                    own_anchor_span=anc_sp_nc_u,
+                    mafft_bin=self.mafft_bin,
+                    aligned_pair=ap_nc_u,
+                    intact_neighbor_spans=nbr_spans_u,
+                )
+                if is_nc_fin:
+                    rearranged_rids.add(r.id)
+                bi_nc_u = blk_nc_u.metadata["boundary_info"][r.id]
+                bi_nc_u["non_collinear"] = is_nc_fin
+                bi_nc_u["non_collinear_reason"] = nc_reason_fin
 
             # Lift features onto originally unannotated records (including discovered union ORFs)
             if was_unannotated:
