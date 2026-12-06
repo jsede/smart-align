@@ -1,5 +1,6 @@
 # Smart-Align: Codon-Aware Partitioned Viral Genome Multiple Sequence Aligner
 
+[![PyPI version](https://img.shields.io/pypi/v/smart-align.svg)](https://pypi.org/project/smart-align/)
 [![CI](https://github.com/jsede/smart-align/actions/workflows/ci.yml/badge.svg)](https://github.com/jsede/smart-align/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
@@ -103,19 +104,28 @@ conda install -c bioconda iqtree hyphy
 *(See [Optional External Tools & Built-in Fallbacks](#optional-external-tools--built-in-fallbacks) for exact behavior when any optional binary is omitted.)*
 
 ### 3. Install Smart-Align
+
+Install the latest release from PyPI:
+```bash
+pip install smart-align
+
+# Or install/run in an isolated tool environment with uv
+uv tool install smart-align
+uvx smart-align --version
+```
+
+#### Install from source / development
 ```bash
 git clone https://github.com/jsede/smart-align.git
 cd smart-align
 
-# Standard user installation
+# Standard user installation from source
 pip install .
 
 # Or editable installation for local development
 pip install -e .
-```
 
-For development, linting, and running the test suite (installs `pytest>=7.0`, `ruff>=0.4`, `biopython>=1.80`):
-```bash
+# With dev/lint/test extras (pytest>=7.0, ruff>=0.4, biopython>=1.80)
 pip install -e ".[dev]"
 ```
 
